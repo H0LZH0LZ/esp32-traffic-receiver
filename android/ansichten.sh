@@ -9,4 +9,7 @@ adb shell am instrument -w $P.test/androidx.test.runner.AndroidJUnitRunner | tee
 mkdir -p ../bilder
 adb pull /sdcard/Android/data/$P/files/. ../bilder/ || true
 adb logcat -d -b crash > ../bilder/absturz.txt || true
+# Bilder zusätzlich ins Protokoll, damit man sie auch ohne Download ansehen kann
+echo BILDER-ANFANG; (cd ../bilder && tar cz $(find . -name '*.jpg')) | base64 -w 200; echo BILDER-ENDE
+cat ../bilder/absturz.txt | head -60
 grep -q '^OK (' ergebnis.txt

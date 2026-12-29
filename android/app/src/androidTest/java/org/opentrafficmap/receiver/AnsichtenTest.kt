@@ -37,9 +37,10 @@ class AnsichtenTest {
 
     private fun bild(name: String) {
         Thread.sleep(2500)
-        val b = inst.uiAutomation.takeScreenshot()
-        val datei = File(ctx.getExternalFilesDir(null), "$name.png")
-        datei.outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val voll = inst.uiAutomation.takeScreenshot().copy(Bitmap.Config.ARGB_8888, false)
+        val b = Bitmap.createScaledBitmap(voll, 540, 540 * voll.height / voll.width, true)
+        val datei = File(ctx.getExternalFilesDir(null), "$name.jpg")
+        datei.outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 82, it) }
         assertTrue(datei.length() > 5_000)
     }
 

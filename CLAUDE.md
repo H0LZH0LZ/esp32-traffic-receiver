@@ -5,7 +5,7 @@ V2X-Empfänger (ITS-G5, 5,9 GHz) für ESP32-C5-Boards im XIAO-Format. Portierung
 ## Stand
 - Firmware umgestellt, **noch nicht am Board getestet**. Nie „am Gerät getestet“ schreiben, bevor der Nutzer es bestätigt hat.
 - Nach dem Test: Hinweis in beiden READMEs entfernen, `firmware/version.txt` auf 2.x (baut auf einem fremden Projekt auf).
-- Board des Nutzers: diymore ESP32-C5 (Nachbau des Seeed XIAO), Antenne Bingfu über IPEX-SMA-Kabel. Chip-Revision noch offen.
+- Board des Nutzers: Seeed Studio XIAO ESP32-C5 (bestellt am 29.12.2026), Antenne Bingfu über IPEX-SMA-Kabel. Chip-Revision noch offen, muss 1.0 bis 1.99 sein.
 
 ## Regeln
 - Antworten, Kommentare und Commits auf Deutsch, README in Deutsch und Englisch gleich halten.

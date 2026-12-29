@@ -1,0 +1,8 @@
+firmware/build/
+firmware/managed_components/
+firmware/sdkconfig.old
+tests/build/
+*.pem
+*.key
+.vscode/
+.DS_Store

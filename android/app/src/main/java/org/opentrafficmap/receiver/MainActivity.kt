@@ -333,8 +333,9 @@ class MainActivity : AppCompatActivity() {
         binding.map.setTileSource(tileSourceForKey(key))
         binding.map.overlayManager.tilesOverlay.run {
             setColorFilter(if (key == "DARK") DUNKLE_KARTE else null)
-            loadingBackgroundColor = ContextCompat.getColor(this@MainActivity, R.color.bg)
-            loadingLineColor       = ContextCompat.getColor(this@MainActivity, R.color.border)
+            // Noch nicht geladene Flächen laufen auch durch den Filter: hell gesetzt, erscheinen sie dunkel
+            loadingBackgroundColor = 0xFFF2F2F5.toInt()
+            loadingLineColor       = 0xFFE3E3E8.toInt()
         }
         binding.map.invalidate()
     }

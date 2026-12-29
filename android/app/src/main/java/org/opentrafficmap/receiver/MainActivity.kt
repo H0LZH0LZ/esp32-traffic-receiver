@@ -457,7 +457,6 @@ class MainActivity : AppCompatActivity() {
             UsbSerialController.State.ERROR -> R.color.danger
         })
     }
-    }
 
     private fun farbe(id: Int) = ColorStateList.valueOf(ContextCompat.getColor(this, id))
 
@@ -509,7 +508,6 @@ class MainActivity : AppCompatActivity() {
             BluetoothController.State.CONNECTED -> R.color.ok
             BluetoothController.State.ERROR -> R.color.danger
         })
-    }
     }
 
     // ---------------------------------------------------------- Location

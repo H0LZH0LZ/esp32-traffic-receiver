@@ -8,10 +8,11 @@
     <color name="border">#2C2C2E</color>
     <color name="text">#FFFFFF</color>
     <color name="text_dim">#D0D0D6</color>
-    <color name="accent">#5AB0FF</color>
+    <color name="accent">#C4C7CC</color>
     <color name="on_accent">#000000</color>
     <color name="ok">#30D158</color>
     <color name="warn">#FF9F0A</color>
     <color name="danger">#FF6961</color>
     <color name="on_state">#000000</color>
+    <color name="route">#5AB0FF</color>
 </resources>

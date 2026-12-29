@@ -8,11 +8,13 @@
     <color name="border">#E3E3E8</color>
     <color name="text">#000000</color>
     <color name="text_dim">#38383D</color>
-    <color name="accent">#0B5CAD</color>
+    <color name="accent">#3F4348</color>
     <color name="on_accent">#FFFFFF</color>
     <color name="ok">#1E7E34</color>
     <color name="warn">#A33A06</color>
     <color name="danger">#C62828</color>
     <color name="on_state">#FFFFFF</color>
     <color name="overlay">#CC111111</color>
+    <!-- Eigene Route auf der Karte -->
+    <color name="route">#0B5CAD</color>
 </resources>

@@ -402,7 +402,7 @@ class MainActivity : AppCompatActivity() {
         ownTrackPoints.add(pt)
         if (ownTrackPoints.size > OWN_TRACK_MAX) ownTrackPoints.removeAt(0)
         val line = ownTrackLine ?: Polyline().also { poly ->
-            poly.outlinePaint.color       = ContextCompat.getColor(this, R.color.accent)
+            poly.outlinePaint.color       = ContextCompat.getColor(this, R.color.route)
             poly.outlinePaint.strokeWidth = 5f
             poly.outlinePaint.alpha       = 200
             binding.map.overlays.add(0, poly)

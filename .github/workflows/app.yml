@@ -30,10 +30,6 @@ jobs:
   ansichten:
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        sprache: [de-DE, en-US]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -58,8 +54,8 @@ jobs:
           arch: x86_64
           profile: pixel_6
           emulator-boot-timeout: 300
-          emulator-options: -no-metrics -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -change-locale ${{ matrix.sprache }}
+          emulator-options: -no-metrics -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: bash android/ansichten.sh
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'ansichten-${{ matrix.sprache }}', path: bilder/ }
+        with: { name: ansichten, path: bilder/ }

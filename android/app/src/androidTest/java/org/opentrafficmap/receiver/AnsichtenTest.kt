@@ -4,6 +4,8 @@ import android.Manifest
 import android.app.Activity
 import android.graphics.Bitmap
 import android.view.View
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -17,8 +19,8 @@ import org.junit.runner.RunWith
 import java.io.File
 
 /**
- * Öffnet alle Ansichten in hell und dunkel und legt Bilder davon ab. Die Nachrichten sind
- * erfunden und kommen nur in diesem Test vor. Die Sprache stellt der Emulator ein.
+ * Öffnet alle Ansichten auf Deutsch und Englisch, in hell und dunkel, und legt Bilder davon ab.
+ * Die Nachrichten sind erfunden und kommen nur in diesem Test vor.
  */
 @RunWith(AndroidJUnit4::class)
 class AnsichtenTest {
@@ -46,9 +48,18 @@ class AnsichtenTest {
 
     private fun <A : Activity> in_(k: Class<A>, tun: (ActivityScenario<A>) -> Unit) = ActivityScenario.launch(k).use(tun)
 
-    private fun alle(theme: String) {
-        Prefs.setTheme(ctx, theme)
+    private fun alle(sprache: String, darstellung: String) {
+        val theme = "$sprache-$darstellung"
+        Prefs.setTheme(ctx, darstellung)
         inst.runOnMainSync { App.applyTheme(ctx) }
+        // Sprache wie in den Einstellungen umschalten, das braucht eine offene Ansicht
+        in_(AboutActivity::class.java) { s ->
+            s.onActivity { AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(sprache)) }
+            Thread.sleep(2000)
+            s.onActivity {
+                assertEquals(if (sprache == "de") "Über die App" else "About this app", it.getString(R.string.about_title))
+            }
+        }
         in_(MainActivity::class.java) { s ->
             bild("$theme-leer")
             s.onActivity {
@@ -83,6 +94,8 @@ class AnsichtenTest {
         in_(AboutActivity::class.java) { bild("$theme-ueber") }
     }
 
-    @Test fun hell() = alle("light")
-    @Test fun dunkel() = alle("dark")
+    @Test fun deutschHell() = alle("de", "light")
+    @Test fun deutschDunkel() = alle("de", "dark")
+    @Test fun englischHell() = alle("en", "light")
+    @Test fun englischDunkel() = alle("en", "dark")
 }

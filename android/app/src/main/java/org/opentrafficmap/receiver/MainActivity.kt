@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
+import android.graphics.ColorMatrixColorFilter
 import android.location.Location
 import android.os.Build
 import android.os.Bundle
@@ -156,7 +157,7 @@ class MainActivity : AppCompatActivity() {
         setSupportActionBar(binding.toolbar)
         binding.toolbar.setOnMenuItemClickListener(::onMenuItemClick)
 
-        binding.map.setTileSource(tileSourceForKey(Prefs.mapLayer(this)))
+        applyMapLayer(Prefs.mapLayer(this))
         binding.map.setMultiTouchControls(true)
         binding.map.controller.setZoom(6.0)
         binding.map.controller.setCenter(GeoPoint(51.0, 10.0))
@@ -321,23 +322,25 @@ class MainActivity : AppCompatActivity() {
             .setSingleChoiceItems(labels, current) { dlg, which ->
                 val key = keys[which]
                 Prefs.setMapLayer(this, key)
-                binding.map.setTileSource(tileSourceForKey(key))
+                applyMapLayer(key)
                 dlg.dismiss()
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 
+    private fun applyMapLayer(key: String) {
+        binding.map.setTileSource(tileSourceForKey(key))
+        binding.map.overlayManager.tilesOverlay.run {
+            setColorFilter(if (key == "DARK") DUNKLE_KARTE else null)
+            loadingBackgroundColor = ContextCompat.getColor(this@MainActivity, R.color.bg)
+            loadingLineColor       = ContextCompat.getColor(this@MainActivity, R.color.border)
+        }
+        binding.map.invalidate()
+    }
+
+    /** "DARK" ist die Standardkarte mit [DUNKLE_KARTE], sie braucht keinen eigenen Anbieter. */
     private fun tileSourceForKey(key: String): ITileSource = when (key) {
-        "DARK" -> XYTileSource(
-            "CartoDB_DarkMatter", 0, 19, 256, ".png",
-            arrayOf(
-                "https://a.basemaps.cartocdn.com/dark_all/",
-                "https://b.basemaps.cartocdn.com/dark_all/",
-                "https://c.basemaps.cartocdn.com/dark_all/",
-                "https://d.basemaps.cartocdn.com/dark_all/"
-            )
-        )
         "SATELLITE" -> object : OnlineTileSourceBase("Esri_WorldImagery", 0, 19, 256, "",
             arrayOf("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/")
         ) {
@@ -725,6 +728,13 @@ class MainActivity : AppCompatActivity() {
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
 
     companion object {
+        /** Kehrt die Helligkeit um und nimmt die Farbe heraus: helles Land wird dunkelgrau, Schrift hell. */
+        private val DUNKLE_KARTE = ColorMatrixColorFilter(floatArrayOf(
+            -0.30f, -0.50f, -0.10f, 0f, 245f,
+            -0.30f, -0.50f, -0.10f, 0f, 245f,
+            -0.28f, -0.48f, -0.10f, 0f, 245f,
+             0f,     0f,     0f,    1f, 0f))
+
         private const val OWN_TRACK_MAX  = 2000
         private const val LOG_REFRESH_MS = 300L  // log drain interval
     }

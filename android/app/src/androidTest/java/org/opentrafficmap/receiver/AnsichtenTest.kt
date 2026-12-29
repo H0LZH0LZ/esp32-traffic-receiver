@@ -37,8 +37,8 @@ class AnsichtenTest {
         headingDeg = kmh?.let { 80.0 }, speedMps = kmh?.div(3.6), secured = true,
         spatPhase = if (typ == ItsG5Decoder.MsgType.SPATEM) SpatTemParser.Phase.GREEN else null)
 
-    private fun bild(name: String) {
-        Thread.sleep(2500)
+    private fun bild(name: String, warten: Long = 2500) {
+        Thread.sleep(warten)
         val voll = inst.uiAutomation.takeScreenshot().copy(Bitmap.Config.ARGB_8888, false)
         val b = Bitmap.createScaledBitmap(voll, 540, 540 * voll.height / voll.width, true)
         val datei = File(ctx.getExternalFilesDir(null), "$name.jpg")
@@ -72,7 +72,7 @@ class AnsichtenTest {
                 it.findViewById<org.osmdroid.views.MapView>(R.id.map).controller.run {
                     setZoom(14.0); setCenter(org.osmdroid.util.GeoPoint(48.136, 11.576)) }
             }
-            bild("$theme-karte")
+            bild("$theme-karte", 12_000)
             s.onActivity {
                 val log = it.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.log)
                 assertEquals(4, log.adapter!!.itemCount)

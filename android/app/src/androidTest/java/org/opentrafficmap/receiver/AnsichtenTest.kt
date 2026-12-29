@@ -1,0 +1,87 @@
+package org.opentrafficmap.receiver
+
+import android.Manifest
+import android.app.Activity
+import android.graphics.Bitmap
+import android.view.View
+import androidx.test.core.app.ActivityScenario
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.rule.GrantPermissionRule
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+
+/**
+ * Öffnet alle Ansichten in hell und dunkel und legt Bilder davon ab. Die Nachrichten sind
+ * erfunden und kommen nur in diesem Test vor. Die Sprache stellt der Emulator ein.
+ */
+@RunWith(AndroidJUnit4::class)
+class AnsichtenTest {
+    @get:Rule val rechte: GrantPermissionRule = GrantPermissionRule.grant(Manifest.permission.ACCESS_FINE_LOCATION)
+
+    private val inst = InstrumentationRegistry.getInstrumentation()
+    private val ctx get() = inst.targetContext
+
+    @Before fun zustimmen() = Prefs.setLegalAccepted(ctx, true)
+
+    private fun beispiel(n: Long, typ: ItsG5Decoder.MsgType, lat: Double, lon: Double, kmh: Double?) = Frame(
+        seq = n, sec = 1_000 + n, usec = 0, payload = ByteArray(180) { (it * 7 + n).toByte() },
+        etherType = 0x8947, msgType = typ, stationId = 0x1400_0000L + n, latLon = lat to lon,
+        headingDeg = kmh?.let { 80.0 }, speedMps = kmh?.div(3.6), secured = true,
+        spatPhase = if (typ == ItsG5Decoder.MsgType.SPATEM) SpatTemParser.Phase.GREEN else null)
+
+    private fun bild(name: String) {
+        Thread.sleep(2500)
+        val b = inst.uiAutomation.takeScreenshot()
+        val datei = File(ctx.getExternalFilesDir(null), "$name.png")
+        datei.outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        assertTrue(datei.length() > 5_000)
+    }
+
+    private fun <A : Activity> in_(k: Class<A>, tun: (ActivityScenario<A>) -> Unit) = ActivityScenario.launch(k).use(tun)
+
+    private fun alle(theme: String) {
+        Prefs.setTheme(ctx, theme)
+        inst.runOnMainSync { App.applyTheme(ctx) }
+        in_(MainActivity::class.java) { s ->
+            bild("$theme-leer")
+            s.onActivity {
+                val t = ItsG5Decoder.MsgType.values().associateBy { it.name }
+                it.handleFrames(listOf(
+                    beispiel(1, t.getValue("CAM"), 48.137, 11.575, 48.0),
+                    beispiel(2, t.getValue("SPATEM"), 48.139, 11.565, null),
+                    beispiel(3, t.getValue("DENM"), 48.130, 11.590, null),
+                    beispiel(4, t.getValue("MAPEM"), 48.139, 11.565, null)))
+                it.findViewById<org.osmdroid.views.MapView>(R.id.map).controller.run {
+                    setZoom(14.0); setCenter(org.osmdroid.util.GeoPoint(48.136, 11.576)) }
+            }
+            bild("$theme-karte")
+            s.onActivity {
+                val log = it.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.log)
+                assertEquals(4, log.adapter!!.itemCount)
+                log.getChildAt(0).performClick()
+            }
+            bild("$theme-aufgeklappt")
+        }
+        in_(SettingsActivity::class.java) { s ->
+            bild("$theme-einstellungen")
+            s.onActivity {
+                val liste = it.findViewById<android.view.ViewGroup>(R.id.abschnitte)
+                val kopf = liste.getChildAt(1); val karte = liste.getChildAt(2)
+                kopf.performClick(); assertEquals(View.GONE, karte.visibility)
+                kopf.performClick(); assertEquals(View.VISIBLE, karte.visibility)
+                (liste.parent as androidx.core.widget.NestedScrollView).scrollTo(0, liste.height)
+            }
+            bild("$theme-einstellungen-unten")
+        }
+        in_(AboutActivity::class.java) { bild("$theme-ueber") }
+    }
+
+    @Test fun hell() = alle("light")
+    @Test fun dunkel() = alle("dark")
+}

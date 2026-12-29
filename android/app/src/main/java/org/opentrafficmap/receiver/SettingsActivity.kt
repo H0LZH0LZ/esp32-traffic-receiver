@@ -4,9 +4,11 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import com.google.android.material.textfield.TextInputEditText
 import org.opentrafficmap.receiver.databinding.ActivitySettingsBinding
 
@@ -27,16 +29,19 @@ class SettingsActivity : AppCompatActivity() {
             SettingsBus.keepScreenOnChanged()
         }
 
-        // --- Dark mode ------------------------------------------------------
-        binding.swDarkMode.isChecked = Prefs.forceDarkMode(this)
-        binding.swDarkMode.setOnCheckedChangeListener { _, c ->
-            Prefs.setForceDarkMode(this, c)
-            SettingsBus.darkModeChanged(c)
-            AppCompatDelegate.setDefaultNightMode(
-                if (c) AppCompatDelegate.MODE_NIGHT_YES
-                else   AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-            )
-            recreate()
+        // --- Language and appearance ----------------------------------------
+        Abschnitte.einrichten(binding.abschnitte)
+        val sprachen = listOf("", "de", "en")
+        auswahl(binding.spSprache, listOf(getString(R.string.system_default), "Deutsch", "English"),
+            sprachen.indexOf(AppCompatDelegate.getApplicationLocales().toLanguageTags().take(2))) {
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(sprachen[it]))
+        }
+        val themen = listOf("auto", "light", "dark")
+        auswahl(binding.spDarstellung,
+            listOf(R.string.system_default, R.string.theme_light, R.string.theme_dark).map(::getString),
+            themen.indexOf(Prefs.theme(this))) {
+            Prefs.setTheme(this, themen[it])
+            App.applyTheme(this)
         }
 
         // --- Reset ----------------------------------------------------------
@@ -129,6 +134,12 @@ class SettingsActivity : AppCompatActivity() {
             ?.let { Prefs.setMarkerTtlMinutes(this, it) }
     }
 
+    private fun auswahl(feld: MaterialAutoCompleteTextView, texte: List<String>, aktuell: Int, onWahl: (Int) -> Unit) {
+        feld.setSimpleItems(texte.toTypedArray())
+        feld.setText(texte[aktuell.coerceAtLeast(0)], false)
+        feld.setOnItemClickListener { _, _, i, _ -> onWahl(i) }
+    }
+
     // ── Broker row management ────────────────────────────────────────────────
 
     private fun loadBrokerRows() {
@@ -174,7 +185,7 @@ class SettingsActivity : AppCompatActivity() {
         val allTypes = ItsG5Decoder.MsgType.values()
         val allowed  = Prefs.mqttFilterTypes(this)
         val checked  = allTypes.map { it.name in allowed }.toBooleanArray()
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle(R.string.mqtt_filter_btn)
             .setMultiChoiceItems(allTypes.map { mqttTypeLabel(it) }.toTypedArray(), checked) { _, i, on ->
                 checked[i] = on

@@ -2,7 +2,7 @@
 
 [English](README.en.md)
 
-Empfängt mit einem kleinen **ESP32-C5-Board im XIAO-Format** die Funknachrichten, die Autos, Ampeln und Baustellen auf 5,9 GHz senden (V2X / ITS-G5), und schickt sie per USB oder Bluetooth an die Android-App von [V2X2MAP](https://github.com/pit711/v2x2map).
+Empfängt mit einem kleinen **ESP32-C5-Board im XIAO-Format** die Funknachrichten, die Autos, Ampeln und Baustellen auf 5,9 GHz senden (V2X / ITS-G5), und schickt sie per USB oder Bluetooth an eine Android-App. Firmware und App bauen auf [V2X2MAP](https://github.com/pit711/v2x2map) auf.
 
 > **Noch nicht am Board getestet.** Die Firmware wird automatisch gebaut, der Empfang ist noch nicht bestätigt.
 
@@ -16,7 +16,7 @@ Die Belegung stammt vom Seeed XIAO ESP32-C5. Dass der Nachbau dieselbe hat, ist 
 
 ## Installation
 
-1. Auf GitHub unter **Actions** den neuesten grünen Lauf öffnen, unten **firmware-xiao-esp32c5** laden und entpacken.
+1. Auf GitHub unter **Actions** den neuesten grünen Lauf von **Firmware** öffnen, unten **firmware-xiao-esp32c5** laden und entpacken.
 2. Board per USB-C anschließen und im entpackten Ordner:
 
 ```
@@ -28,7 +28,7 @@ esptool --chip esp32c5 write-flash 0x2000 bootloader.bin 0x8000 partition-table.
 
 `chip-id` zeigt die Revision. `erase-flash` ist nur beim ersten Mal nötig und löscht alle Einstellungen. Findet `esptool` das Board nicht: **B** halten, **R** kurz drücken, **B** loslassen.
 
-3. Die Android-App von der [V2X2MAP-Seite](https://github.com/pit711/v2x2map) installieren und per USB oder Bluetooth verbinden (Name: `ITS-G5-RX`).
+3. Die Android-App installieren: unter **Actions** den neuesten grünen Lauf von **Android-App** öffnen, **TrafficReceiver-App** laden, entpacken und `TrafficReceiver.apk` auf dem Handy öffnen. Dann per USB oder Bluetooth verbinden (Name: `ITS-G5-RX`). Meldet Android bei einem Update einen Konflikt, die alte Version vorher deinstallieren.
 
 Den Windows-Installer von V2X2MAP hier nicht benutzen, er spielt die Firmware für das Waveshare-Board auf.
 
@@ -70,7 +70,7 @@ Für Empfang und Weitergabe dieser Funkdaten können Fernmelde- und Datenschutzr
 
 ## Herkunft und Lizenzen
 
-- Firmware: [pit711/v2x2map](https://github.com/pit711/v2x2map) (MIT), Stand `c143be5`
+- Firmware und Android-App: [pit711/v2x2map](https://github.com/pit711/v2x2map) (MIT), Stand `c143be5`
 - Diese baut auf [opentrafficmap/its-g5-receiver-firmware](https://codeberg.org/opentrafficmap/its-g5-receiver-firmware) auf
 - Pinbelegung: Board-Dateien von [arduino-esp32](https://github.com/espressif/arduino-esp32/tree/master/variants/XIAO_ESP32C5) und [Zephyr](https://docs.zephyrproject.org/latest/boards/seeed/xiao_esp32c5/doc/index.html)
 

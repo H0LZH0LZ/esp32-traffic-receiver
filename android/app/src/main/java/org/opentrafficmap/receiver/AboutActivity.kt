@@ -13,6 +13,7 @@ class AboutActivity : AppCompatActivity() {
         val binding = ActivityAboutBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.toolbar.setNavigationOnClickListener { finish() }
+        Abschnitte.einrichten(binding.abschnitte)
 
         try {
             @Suppress("DEPRECATION")

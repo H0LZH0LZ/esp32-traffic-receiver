@@ -22,7 +22,7 @@ object Prefs {
     private const val KEY_KEEP_SCREEN_ON  = "keep_screen_on"
     private const val KEY_MAP_LAYER       = "map_layer"
     private const val KEY_MQTT_FILTER     = "mqtt_filter"
-    private const val KEY_FORCE_DARK      = "force_dark_mode"
+    private const val KEY_THEME           = "theme"
     private const val KEY_OWN_TRACK       = "own_track"
     private const val KEY_COMPASS_MODE    = "compass_mode"
 
@@ -103,8 +103,10 @@ object Prefs {
     fun setKeepScreenOn(ctx: Context, on: Boolean) =
         prefs(ctx).edit { putBoolean(KEY_KEEP_SCREEN_ON, on) }
 
+    /** Ohne eigene Wahl passt sich die Karte der Darstellung an. */
     fun mapLayer(ctx: Context): String =
-        prefs(ctx).getString(KEY_MAP_LAYER, "MAPNIK") ?: "MAPNIK"
+        prefs(ctx).getString(KEY_MAP_LAYER, null)
+            ?: if (ctx.resources.getBoolean(R.bool.heller_modus)) "MAPNIK" else "DARK"
 
     fun setMapLayer(ctx: Context, layer: String) =
         prefs(ctx).edit { putString(KEY_MAP_LAYER, layer) }
@@ -116,11 +118,11 @@ object Prefs {
     fun setMqttFilterTypes(ctx: Context, types: Set<String>) =
         prefs(ctx).edit { putStringSet(KEY_MQTT_FILTER, types) }
 
-    fun forceDarkMode(ctx: Context): Boolean =
-        prefs(ctx).getBoolean(KEY_FORCE_DARK, false)
+    /** "auto", "light" oder "dark" */
+    fun theme(ctx: Context): String = prefs(ctx).getString(KEY_THEME, null) ?: "auto"
 
-    fun setForceDarkMode(ctx: Context, on: Boolean) =
-        prefs(ctx).edit { putBoolean(KEY_FORCE_DARK, on) }
+    fun setTheme(ctx: Context, theme: String) =
+        prefs(ctx).edit { putString(KEY_THEME, theme) }
 
     fun ownTrackEnabled(ctx: Context): Boolean =
         prefs(ctx).getBoolean(KEY_OWN_TRACK, false)

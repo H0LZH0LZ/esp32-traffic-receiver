@@ -1,7 +1,6 @@
 package org.opentrafficmap.receiver
 
 import android.content.res.ColorStateList
-import android.graphics.Color
 import android.location.Location
 import android.view.LayoutInflater
 import android.view.View
@@ -138,7 +137,6 @@ class FrameLogAdapter(
         // Station title: type badge + ID
         val sid = entry.stationId?.let { "#%08x".format(it.toInt()) } ?: "—"
         vh.title.text = "${entry.msgType.short}  $sid"
-        vh.title.setTextColor(entry.msgType.color)
 
         // Summary
         vh.summary.text = buildSummary(entry)
@@ -217,16 +215,16 @@ class FrameLogAdapter(
     // ── expanded frame row ───────────────────────────────────────────────────
 
     private fun bindFrame(vh: FrameVH, frame: Frame) {
-        vh.itemView.setBackgroundColor(0x0A000000)   // faint tint to visually indent
+        vh.itemView.setBackgroundColor(ContextCompat.getColor(context, R.color.card2))
         vh.itemView.setOnClickListener { onFrameClick(frame) }
         vh.time.text = timeFmt.format(Date(frame.sec * 1000L + frame.usec / 1000L))
         vh.len.text  = frame.len.toString()
         vh.hex.text  = frame.hexPreview()
         when (frame.etherType) {
-            null   -> { vh.et.text = "?";      vh.et.setTextColor(Color.parseColor("#F0883E")) }
-            0x8947 -> { vh.et.text = "ITS-G5"; vh.et.setTextColor(Color.parseColor("#7EE787")) }
+            null   -> { vh.et.text = "?";      vh.et.setTextColor(ContextCompat.getColor(context, R.color.warn)) }
+            0x8947 -> { vh.et.text = "ITS-G5"; vh.et.setTextColor(ContextCompat.getColor(context, R.color.ok)) }
             else   -> { vh.et.text = "0x%04x".format(frame.etherType)
-                        vh.et.setTextColor(Color.parseColor("#8B949E")) }
+                        vh.et.setTextColor(ContextCompat.getColor(context, R.color.text_dim)) }
         }
     }
 

@@ -14,9 +14,7 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.constraintlayout.widget.ConstraintSet
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -26,6 +24,8 @@ import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import org.opentrafficmap.receiver.databinding.ActivityMainBinding
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.cachemanager.CacheManager
@@ -62,10 +62,6 @@ class MainActivity : AppCompatActivity() {
     @Volatile private var followEnabled: Boolean = false
     @Volatile private var spatLightEnabled: Boolean = true
     private var logExpanded = true
-
-    // Button default tints (restored on IDLE)
-    private var defaultBtnTintUsb: ColorStateList? = null
-    private var defaultBtnTintBt:  ColorStateList? = null
 
     // Own GPS track
     private val ownTrackPoints = mutableListOf<GeoPoint>()
@@ -131,7 +127,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showLegalDialog() {
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle(R.string.legal_title)
             .setMessage(R.string.legal_body)
             .setCancelable(false)
@@ -171,16 +167,13 @@ class MainActivity : AppCompatActivity() {
         binding.log.layoutManager = LinearLayoutManager(this)
         binding.log.adapter = adapter
 
-        // Cache default button tints before any programmatic change
-        defaultBtnTintUsb = binding.btnConnect.backgroundTintList
-        defaultBtnTintBt  = binding.btnConnectBt.backgroundTintList
-
         binding.btnConnect.setOnClickListener { toggleUsb() }
         binding.btnConnectBt.setOnClickListener { toggleBt() }
         binding.fabLocate.setOnClickListener { onLocateClick() }
         binding.fabLayers.setOnClickListener { showLayerPicker() }
         binding.fabCompass.setOnClickListener { toggleCompassMode() }
         binding.logCollapseBtn.setOnClickListener { toggleLogPanel() }
+        binding.logHeader.setOnClickListener { toggleLogPanel() }
 
         // Reflect saved compass mode on FAB immediately
         applyCompassFabTint()
@@ -258,11 +251,6 @@ class MainActivity : AppCompatActivity() {
             toast(getString(if (ok) R.string.cycle_saved else R.string.cycle_not_connected))
         }
         SettingsBus.onKeepScreenOnChanged = SettingsBus.OnKeepScreenOnChanged { applyKeepScreenOn() }
-        SettingsBus.onDarkModeChanged = SettingsBus.OnDarkModeChanged { on ->
-            AppCompatDelegate.setDefaultNightMode(
-                if (on) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-            )
-        }
         SettingsBus.onOwnTrackChanged = SettingsBus.OnOwnTrackChanged { on ->
             ownTrackEnabled = on
             if (!on) {
@@ -308,7 +296,7 @@ class MainActivity : AppCompatActivity() {
         logExpanded = !logExpanded
         val cs = ConstraintSet()
         cs.clone(binding.root)
-        cs.setGuidelinePercent(R.id.logSplit, if (logExpanded) 0.70f else 0.96f)
+        cs.setGuidelinePercent(R.id.logSplit, if (logExpanded) 0.70f else 0.93f)
         cs.applyTo(binding.root)
         binding.log.visibility = if (logExpanded) View.VISIBLE else View.GONE
         if (!logExpanded) binding.emptyLog.visibility = View.GONE
@@ -328,7 +316,7 @@ class MainActivity : AppCompatActivity() {
             getString(R.string.map_layer_humanitarian)
         )
         val current = keys.indexOf(Prefs.mapLayer(this)).coerceAtLeast(0)
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle(R.string.map_layer_title)
             .setSingleChoiceItems(labels, current) { dlg, which ->
                 val key = keys[which]
@@ -388,10 +376,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun applyCompassFabTint() {
         if (!::binding.isInitialized) return
-        binding.fabCompass.backgroundTintList = if (compassMode)
-            ColorStateList.valueOf(0xFF2196F3.toInt())   // blue = active
-        else
-            defaultBtnTintUsb  // same neutral tint as other FABs
+        // Aktiv: Akzentfarbe als Fläche, sonst wie die anderen Knöpfe
+        binding.fabCompass.backgroundTintList = farbe(if (compassMode) R.color.accent else R.color.card)
+        binding.fabCompass.imageTintList      = farbe(if (compassMode) R.color.on_accent else R.color.accent)
     }
 
     // ------------------------------------------ Speed overlay
@@ -415,7 +402,7 @@ class MainActivity : AppCompatActivity() {
         ownTrackPoints.add(pt)
         if (ownTrackPoints.size > OWN_TRACK_MAX) ownTrackPoints.removeAt(0)
         val line = ownTrackLine ?: Polyline().also { poly ->
-            poly.outlinePaint.color       = 0xFF2196F3.toInt()
+            poly.outlinePaint.color       = ContextCompat.getColor(this, R.color.accent)
             poly.outlinePaint.strokeWidth = 5f
             poly.outlinePaint.alpha       = 200
             binding.map.overlays.add(0, poly)
@@ -463,12 +450,22 @@ class MainActivity : AppCompatActivity() {
             UsbSerialController.State.CONNECTED  -> "${getString(R.string.disconnect)} ${info ?: ""}"
             UsbSerialController.State.ERROR      -> "${getString(R.string.usb_error_btn)}  ${info?.take(22) ?: ""}"
         }
-        binding.btnConnect.backgroundTintList = when (state) {
-            UsbSerialController.State.IDLE       -> defaultBtnTintUsb
-            UsbSerialController.State.REQUESTING -> ColorStateList.valueOf(0xFFFF9800.toInt())
-            UsbSerialController.State.CONNECTED  -> ColorStateList.valueOf(0xFF4CAF50.toInt())
-            UsbSerialController.State.ERROR      -> ColorStateList.valueOf(0xFFF44336.toInt())
-        }
+        zustandsfarbe(binding.btnConnect, when (state) {
+            UsbSerialController.State.IDLE -> null
+            UsbSerialController.State.REQUESTING -> R.color.warn
+            UsbSerialController.State.CONNECTED -> R.color.ok
+            UsbSerialController.State.ERROR -> R.color.danger
+        })
+    }
+    }
+
+    private fun farbe(id: Int) = ColorStateList.valueOf(ContextCompat.getColor(this, id))
+
+    /** Verbindungsknopf einfärben; null = Ruhezustand */
+    private fun zustandsfarbe(btn: MaterialButton, farbe: Int?) {
+        btn.backgroundTintList = farbe(farbe ?: R.color.card2)
+        btn.strokeColor        = farbe(farbe ?: R.color.border)
+        btn.setTextColor(farbe(if (farbe == null) R.color.text else R.color.on_state))
     }
 
     // --------------------------------------------------------------- BT
@@ -505,13 +502,14 @@ class MainActivity : AppCompatActivity() {
             BluetoothController.State.CONNECTED  -> "${getString(R.string.disconnect_bt)} ${info ?: ""}"
             BluetoothController.State.ERROR      -> "${getString(R.string.bt_error_btn)}  ${info?.take(22) ?: ""}"
         }
-        binding.btnConnectBt.backgroundTintList = when (state) {
-            BluetoothController.State.IDLE       -> defaultBtnTintBt
+        zustandsfarbe(binding.btnConnectBt, when (state) {
+            BluetoothController.State.IDLE -> null
             BluetoothController.State.SCANNING,
-            BluetoothController.State.CONNECTING -> ColorStateList.valueOf(0xFFFF9800.toInt())
-            BluetoothController.State.CONNECTED  -> ColorStateList.valueOf(0xFF4CAF50.toInt())
-            BluetoothController.State.ERROR      -> ColorStateList.valueOf(0xFFF44336.toInt())
-        }
+            BluetoothController.State.CONNECTING -> R.color.warn
+            BluetoothController.State.CONNECTED -> R.color.ok
+            BluetoothController.State.ERROR -> R.color.danger
+        })
+    }
     }
 
     // ---------------------------------------------------------- Location
@@ -639,7 +637,7 @@ class MainActivity : AppCompatActivity() {
         runOnUiThread { handleFrames(frames) }
     }
 
-    private fun handleFrames(frames: List<Frame>) {
+    internal fun handleFrames(frames: List<Frame>) {
         val mqttFilter = Prefs.mqttFilterTypes(this)
         for (f in frames) {
             totalFrames++

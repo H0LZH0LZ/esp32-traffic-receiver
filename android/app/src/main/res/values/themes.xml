@@ -1,6 +1,154 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Plain Material 3 day/night with the system's dynamic colors. The
-         action bar is provided by an explicit MaterialToolbar in the layout. -->
-    <style name="Theme.V2X2MAP" parent="Theme.Material3.DayNight.NoActionBar"/>
+    <!-- Aussehen wie die Projektseiten: Raleway, Karten mit feiner Linie, Ecken 4 dp,
+         eine Akzentfarbe. Hell und dunkel unterscheiden sich nur in colors.xml. -->
+    <style name="Theme.V2X2MAP" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/accent</item>
+        <item name="colorOnPrimary">@color/on_accent</item>
+        <item name="colorPrimaryContainer">@color/card</item>
+        <item name="colorOnPrimaryContainer">@color/accent</item>
+        <item name="colorSecondary">@color/accent</item>
+        <item name="colorOnSecondary">@color/on_accent</item>
+        <item name="colorSecondaryContainer">@color/card2</item>
+        <item name="colorOnSecondaryContainer">@color/text</item>
+        <item name="colorTertiary">@color/accent</item>
+        <item name="colorOnTertiary">@color/on_accent</item>
+        <item name="colorError">@color/danger</item>
+        <item name="colorOnError">@color/on_state</item>
+        <item name="colorSurface">@color/card</item>
+        <item name="colorOnSurface">@color/text</item>
+        <item name="colorSurfaceVariant">@color/card2</item>
+        <item name="colorOnSurfaceVariant">@color/text_dim</item>
+        <item name="colorSurfaceContainerLowest">@color/card</item>
+        <item name="colorSurfaceContainerLow">@color/card</item>
+        <item name="colorSurfaceContainer">@color/card</item>
+        <item name="colorSurfaceContainerHigh">@color/card</item>
+        <item name="colorSurfaceContainerHighest">@color/hover</item>
+        <item name="colorOutline">@color/text_dim</item>
+        <item name="colorOutlineVariant">@color/border</item>
+        <item name="android:colorBackground">@color/bg</item>
+        <item name="colorOnBackground">@color/text</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:textColorPrimary">@color/text</item>
+        <item name="android:textColorSecondary">@color/text_dim</item>
+        <item name="android:statusBarColor">@color/card</item>
+        <item name="android:navigationBarColor">@color/navbar</item>
+        <item name="android:windowLightStatusBar">@bool/heller_modus</item>
+        <item name="shapeAppearanceCornerExtraSmall">@style/Ecken</item>
+        <item name="shapeAppearanceCornerSmall">@style/Ecken</item>
+        <item name="shapeAppearanceCornerMedium">@style/Ecken</item>
+        <item name="shapeAppearanceCornerLarge">@style/Ecken</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/Ecken</item>
+        <item name="textAppearanceTitleLarge">@style/Text.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/Text.TitleMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/Text.HeadlineSmall</item>
+        <item name="textAppearanceBodyLarge">@style/Text.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/Text.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/Text.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/Text.LabelLarge</item>
+        <item name="android:textViewStyle">@style/Widget.App.TextView</item>
+        <item name="toolbarStyle">@style/Widget.App.Toolbar</item>
+    </style>
+
+    <style name="Ecken" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">4dp</item>
+    </style>
+
+    <style name="Text.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">@font/raleway</item>
+        <item name="android:fontFamily">@font/raleway</item>
+        <item name="android:fontFeatureSettings">"lnum"</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="Text.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">@font/raleway</item>
+        <item name="android:fontFamily">@font/raleway</item>
+        <item name="android:fontFeatureSettings">"lnum"</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="Text.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="fontFamily">@font/raleway</item>
+        <item name="android:fontFamily">@font/raleway</item>
+        <item name="android:fontFeatureSettings">"lnum"</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="Text.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="fontFamily">@font/raleway</item>
+        <item name="android:fontFamily">@font/raleway</item>
+        <item name="android:fontFeatureSettings">"lnum"</item>
+        <item name="android:letterSpacing">0.01</item>
+    </style>
+    <style name="Text.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="fontFamily">@font/raleway</item>
+        <item name="android:fontFamily">@font/raleway</item>
+        <item name="android:fontFeatureSettings">"lnum"</item>
+        <item name="android:letterSpacing">0.01</item>
+    </style>
+    <style name="Text.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="fontFamily">@font/raleway</item>
+        <item name="android:fontFamily">@font/raleway</item>
+        <item name="android:fontFeatureSettings">"lnum"</item>
+        <item name="android:letterSpacing">0.01</item>
+    </style>
+    <style name="Text.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="fontFamily">@font/raleway</item>
+        <item name="android:fontFamily">@font/raleway</item>
+        <item name="android:fontFeatureSettings">"lnum"</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Widget.App.TextView" parent="Widget.AppCompat.TextView">
+        <item name="fontFamily">@font/raleway</item>
+        <item name="android:fontFamily">@font/raleway</item>
+        <item name="android:fontFeatureSettings">"lnum"</item>
+        <item name="android:textColor">@color/text</item>
+    </style>
+
+    <style name="Widget.App.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="android:background">@drawable/bg_toolbar</item>
+        <item name="titleTextAppearance">@style/Text.TitleLarge</item>
+        <item name="titleTextColor">@color/text</item>
+    </style>
+
+    <!-- Nebenknopf wie .btn.sec, Hauptknopf wie .btn auf den Webseiten -->
+    <style name="Widget.App.Button" parent="Widget.Material3.Button.UnelevatedButton">
+        <item name="shapeAppearance">@style/Ecken</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textAppearance">@style/Text.LabelLarge</item>
+    </style>
+    <style name="Widget.App.Button.Neben">
+        <item name="backgroundTint">@color/card2</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="iconTint">@color/accent</item>
+        <item name="strokeColor">@color/border</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+    <style name="Widget.App.Button.Link">
+        <item name="backgroundTint">@android:color/transparent</item>
+        <item name="android:textColor">@color/accent</item>
+        <item name="iconTint">@color/accent</item>
+        <item name="android:paddingStart">0dp</item>
+        <item name="android:paddingEnd">0dp</item>
+    </style>
+    <style name="Widget.App.Fab" parent="Widget.Material3.FloatingActionButton.Surface">
+        <item name="shapeAppearance">@style/Ecken</item>
+        <item name="backgroundTint">@color/card</item>
+        <item name="tint">@color/accent</item>
+        <item name="fabCustomSize">48dp</item>
+    </style>
+    <style name="Widget.App.Schalter" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textAppearance">@style/Text.BodyLarge</item>
+    </style>
 </resources>

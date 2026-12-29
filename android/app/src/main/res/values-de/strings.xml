@@ -23,7 +23,7 @@
     <string name="follow_off">Folgen</string>
     <string name="settings">Einstellungen</string>
     <string name="settings_title">Einstellungen</string>
-    <string name="about_title">Über V2X2MAP</string>
+    <string name="about_title">Über die App</string>
 
     <!-- Recording -->
     <string name="rec_off">Aufnahme</string>
@@ -99,7 +99,6 @@
     <!-- Display section -->
     <string name="display_section">Anzeige</string>
     <string name="keep_screen_on_label">Display eingeschaltet lassen</string>
-    <string name="dark_mode_label">Dunkelmodus erzwingen</string>
     <string name="reset">Karte &amp; Log leeren</string>
     <string name="toggle_log">Frame-Log ein-/ausblenden</string>
     <string name="log_stats">%1$d Pkts · %2$d/min</string>
@@ -114,18 +113,18 @@
     <string name="own_track_hint">Zeichnet eine blaue Linie entlang deiner Bewegung. Wird beim Zurücksetzen gelöscht.</string>
 
     <!-- About -->
-    <string name="about_section">Über</string>
+    <string name="about_section">Hilfe</string>
     <string name="about_link">Lizenzen / Über die App</string>
     <string name="github_link">GitHub-Repository</string>
     <string name="about_version">Version %1$s (Build %2$d)</string>
     <string name="about_blurb">Open-Source-Empfänger und Live-Map für ITS-G5- (V2X-) Fahrzeug- und Infrastrukturdaten. Hardware: ESP32-C5-Sniffer + USB- und BLE-Bridge.</string>
     <string name="about_licenses_header">Open-Source-Bibliotheken</string>
     <string name="about_license_kotlin">Kotlin-Standardbibliothek &amp; Coroutines — Apache 2.0</string>
-    <string name="about_credits">Basiert auf der Firmware von opentrafficmap/its-g5-receiver-firmware (geforkt für ESP32-C5 + BLE-Stream).</string>
+    <string name="about_credits">Baut auf V2X2MAP von Peter Holzhauser (github.com/pit711/v2x2map, MIT-Lizenz) und der Firmware opentrafficmap/its-g5-receiver-firmware auf.</string>
 
     <!-- Legal -->
     <string name="legal_title">Rechtlicher Hinweis</string>
-    <string name="legal_body">V2X2MAP empfängt und protokolliert ITS-G5 (5,9 GHz, IEEE 802.11p)-Funkdaten von Fahrzeugen und Infrastruktur. Das Empfangen und Verarbeiten dieser Daten unterliegt nationalen Gesetzen — insbesondere zu Funkrecht, Datenschutz und Aufzeichnung personenbezogener Daten. Stelle vor Nutzung sicher, dass du in deinem Land berechtigt bist, diese Funkdaten zu empfangen und gegebenenfalls weiterzuleiten. Diese App speichert standardmäßig keine Daten auf externen Servern. Mit Tippen auf „Akzeptieren" bestätigst du, dass du die rechtliche Verantwortung trägst.</string>
+    <string name="legal_body">Diese App empfängt und protokolliert ITS-G5 (5,9 GHz, IEEE 802.11p)-Funkdaten von Fahrzeugen und Infrastruktur. Das Empfangen und Verarbeiten dieser Daten unterliegt nationalen Gesetzen — insbesondere zu Funkrecht, Datenschutz und Aufzeichnung personenbezogener Daten. Stelle vor Nutzung sicher, dass du in deinem Land berechtigt bist, diese Funkdaten zu empfangen und gegebenenfalls weiterzuleiten. Diese App speichert standardmäßig keine Daten auf externen Servern. Mit Tippen auf „Akzeptieren" bestätigst du, dass du die rechtliche Verantwortung trägst.</string>
     <string name="legal_accept">Akzeptieren</string>
     <string name="legal_quit">Beenden</string>
 
@@ -201,14 +200,22 @@
     <string name="msgtype_rtcmem">RTCMEM – Korrekturdaten</string>
 
     <!-- Hardware / LED -->
-    <string name="hw_section">Hardware: ESP32-C5 Status-LEDs</string>
-    <string name="hw_intro">Das Waveshare ESP32-C5-WIFI6-KIT hat zwei LEDs, die während des Betriebs sichtbar sind.</string>
-    <string name="hw_led_power_title">Power-LED (weiß/blau, dauerhaft an)</string>
-    <string name="hw_led_power_body">Leuchtet solange das Board USB-Strom bekommt. Falls aus: USB-Kabel und Port prüfen.</string>
-    <string name="hw_led_user_title">User-LED (GPIO 8, firmware-gesteuert)</string>
-    <string name="hw_led_user_body">• Aus – Sniffer läuft normal, wartet auf Frames.\n• Kurzes Aufleuchten beim Start – Bootloader aktiv / App startet.\n• Dauerhaft an – Board im Download-Modus. Passiert wenn das RTS-Signal beim Verbinden gesetzt bleibt. App und Bridge erzwingen RTS=low nach dem Öffnen. Bei Drittsoftware DTR=false, RTS=false manuell setzen.</string>
-    <string name="hw_no_frames_title">Keine Frames obwohl verbunden?</string>
-    <string name="hw_no_frames_body">Der Sniffer startet auf Kanal 1 (2,4 GHz). Echter ITS-G5-/V2X-Verkehr liegt bei 5,9 GHz — RSSI −128 dBm und null Frames ist normal bis der Kanal über die UART-Konsole (GPIO 11/12, ohne Probe nicht zugänglich) gewechselt wird.\n\nEin Test-Frame (Payload DEADBEEF…) wird bei jedem Boot gesendet und erscheint als erster Eintrag im Frame-Log — damit lässt sich prüfen ob USB und Firmware funktionieren.</string>
-    <string name="hw_reset_title">Board aus der App zurücksetzen</string>
-    <string name="hw_reset_body">Die USB- und BT-Verbindungsscreens haben eine „Reset beim Start"-Option, die RTS 100 ms lang auf HIGH setzt und dann wieder LOW. Das löst einen Soft-Reset des ESP32-C5 aus und erzeugt einen neuen Test-Frame.</string>
+    <string name="hw_section">Hardware: Status-LED</string>
+    <string name="hw_intro">Das XIAO ESP32-C5 hat eine einfarbige LED, die von der Firmware gesteuert wird.</string>
+    <string name="hw_led_user_title">Was die LED anzeigt</string>
+    <string name="hw_led_user_body">• Dreimal kurz – Firmware startet.\n• Alle 3 Sekunden einmal kurz – Empfang läuft, wartet auf Nachrichten.\n• Alle 3 Sekunden zweimal kurz – zusätzlich ist ein Handy über Bluetooth verbunden.\n• Aufblitzen zwischendurch – Nachricht empfangen.\n• Langsames Dauerblinken – Empfang läuft nicht.</string>
+    <string name="hw_no_frames_title">Keine Nachrichten, obwohl verbunden?</string>
+    <string name="hw_no_frames_body">Nur manche Fahrzeuge und Ampeln senden solche Nachrichten, längere Pausen sind normal. Prüfe, ob die Antenne steckt und für 5 GHz geeignet ist.\n\nÜber USB kommt bei jedem Start des Boards eine Testnachricht (DEADBEEF…). Steht sie im Log, funktionieren Board und Verbindung.</string>
+    <string name="hw_reset_title">Board neu starten</string>
+    <string name="hw_reset_body">Kurz R auf dem Board drücken oder das Board ab- und wieder anstecken.</string>
+
+    <!-- Neu gegenüber V2X2MAP -->
+    <string name="language_label">Sprache</string>
+    <string name="theme_label">Darstellung</string>
+    <string name="system_default">Automatisch</string>
+    <string name="theme_light">Hell</string>
+    <string name="theme_dark">Dunkel</string>
+    <string name="reset_section">Zurücksetzen</string>
+    <string name="hex_dump">Rohdaten (Hex)</string>
+    <string name="about_license_raleway">Schrift Raleway — SIL Open Font License 1.1</string>
 </resources>

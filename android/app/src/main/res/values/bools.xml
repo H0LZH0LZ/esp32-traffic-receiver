@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <bool name="heller_modus">true</bool>
+    <!-- Vor Android 8 sind helle Symbole fest, darum dort eine dunkle Leiste -->
+    <color name="navbar">#000000</color>
+</resources>

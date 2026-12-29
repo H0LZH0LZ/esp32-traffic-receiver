@@ -10,8 +10,7 @@
         android:layout_height="wrap_content"
         android:text="@string/cycle_presets_label"
         android:textColor="@color/text_dim"
-        android:textSize="11sp"
-        android:textAllCaps="true"
+        android:textSize="14sp"
         android:layout_marginBottom="6dp"/>
 
     <LinearLayout
@@ -20,31 +19,40 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="12dp">
 
-        <Button
+        <com.google.android.material.button.MaterialButton
+            style="@style/Widget.App.Button.Neben"
             android:id="@+id/presetWardriving"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginEnd="4dp"
-            android:textSize="11sp"
+            android:paddingHorizontal="4dp"
+            android:textSize="12sp"
+            android:maxLines="1"
             android:text="@string/preset_wardriving"/>
 
-        <Button
+        <com.google.android.material.button.MaterialButton
+            style="@style/Widget.App.Button.Neben"
             android:id="@+id/presetStationary"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginHorizontal="4dp"
-            android:textSize="11sp"
+            android:paddingHorizontal="4dp"
+            android:textSize="12sp"
+            android:maxLines="1"
             android:text="@string/preset_stationary"/>
 
-        <Button
+        <com.google.android.material.button.MaterialButton
+            style="@style/Widget.App.Button.Neben"
             android:id="@+id/presetPairing"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginStart="4dp"
-            android:textSize="11sp"
+            android:paddingHorizontal="4dp"
+            android:textSize="12sp"
+            android:maxLines="1"
             android:text="@string/preset_pairing"/>
     </LinearLayout>
 
@@ -53,8 +61,7 @@
         android:layout_height="wrap_content"
         android:text="@string/cycle_disc_label"
         android:textColor="@color/text_dim"
-        android:textSize="11sp"
-        android:textAllCaps="true"
+        android:textSize="14sp"
         android:layout_marginTop="6dp"/>
 
     <LinearLayout
@@ -86,8 +93,7 @@
         android:layout_height="wrap_content"
         android:text="@string/cycle_conn_label"
         android:textColor="@color/text_dim"
-        android:textSize="11sp"
-        android:textAllCaps="true"
+        android:textSize="14sp"
         android:layout_marginTop="12dp"/>
 
     <LinearLayout
@@ -119,6 +125,6 @@
         android:layout_height="wrap_content"
         android:text="@string/cycle_hint"
         android:textColor="@color/text_dim"
-        android:textSize="10sp"
+        android:textSize="13sp"
         android:layout_marginTop="10dp"/>
 </LinearLayout>

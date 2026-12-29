@@ -5,7 +5,7 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.widget.Button
 import android.widget.EditText
-import androidx.appcompat.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 /**
  * Modal that lets the user tune the firmware's sniffer/BLE coex cycle.
@@ -46,7 +46,7 @@ object CycleSettingsDialog {
         view.findViewById<Button>(R.id.presetStationary).setOnClickListener { fill(STATIONARY) }
         view.findViewById<Button>(R.id.presetPairing).setOnClickListener   { fill(PAIRING) }
 
-        return AlertDialog.Builder(context)
+        return MaterialAlertDialogBuilder(context)
             .setTitle(R.string.cycle_settings)
             .setView(view)
             .setNegativeButton(android.R.string.cancel, null)

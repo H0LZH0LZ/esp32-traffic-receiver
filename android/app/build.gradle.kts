@@ -21,11 +21,13 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "org.opentrafficmap.receiver"
+        // Eigene Kennung, damit die App neben dem Original installiert werden kann
+        applicationId = "io.github.h0lzh0lz.trafficreceiver"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         minSdk = 24
         targetSdk = 34
-        versionCode = 9
-        versionName = "0.2.3"
+        versionCode = 1
+        versionName = "0.1.0"
     }
 
     signingConfigs {
@@ -94,4 +96,9 @@ dependencies {
 
     // MQTT (Paho Java client, async I/O runs on its own thread)
     implementation("org.eclipse.paho:org.eclipse.paho.client.mqttv3:1.2.5")
+
+    androidTestImplementation("androidx.test:runner:1.5.2")
+    androidTestImplementation("androidx.test:rules:1.5.0")
+    androidTestImplementation("androidx.test:core-ktx:1.5.0")
+    androidTestImplementation("androidx.test.ext:junit-ktx:1.1.5")
 }

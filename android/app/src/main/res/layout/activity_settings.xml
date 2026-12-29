@@ -6,6 +6,9 @@
     android:layout_height="match_parent">
 
     <com.google.android.material.appbar.AppBarLayout
+        android:background="@color/card"
+        app:elevation="0dp"
+        app:liftOnScroll="false"
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
         <com.google.android.material.appbar.MaterialToolbar
@@ -22,241 +25,322 @@
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <LinearLayout
+            android:id="@+id/abschnitte"
             android:orientation="vertical"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:padding="16dp">
 
-            <!-- Display -->
+            <!-- Sprache und Darstellung zuerst, wie im Menü der Webseiten -->
+            <LinearLayout
+                style="@style/Section.Card">
+
+                <TextView
+                    style="@style/Section.Label"
+                    android:text="@string/language_label"/>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    app:hintEnabled="false">
+                    <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                        android:id="@+id/spSprache"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/language_label"
+                        android:inputType="none"
+                        android:saveEnabled="false"/>
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <TextView
+                    style="@style/Section.Label"
+                    android:text="@string/theme_label"/>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    app:hintEnabled="false">
+                    <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                        android:id="@+id/spDarstellung"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/theme_label"
+                        android:inputType="none"
+                        android:saveEnabled="false"/>
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+
             <TextView
                 style="@style/Section.Header"
                 android:text="@string/display_section"/>
 
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/swKeepScreenOn"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/keep_screen_on_label"/>
-
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/swDarkMode"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/dark_mode_label"/>
-
-            <!-- Auto-Follow -->
-            <TextView
-                style="@style/Section.Header"
-                android:text="@string/follow_section"/>
-
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/swFollow"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/follow_label"/>
-
-            <TextView
-                style="@style/Section.Hint"
-                android:text="@string/follow_hint"/>
-
-            <!-- Geiger-counter audio -->
-            <TextView
-                style="@style/Section.Header"
-                android:text="@string/audio_section"/>
-
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/swAudio"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/audio_label"/>
-
-            <TextView
-                style="@style/Section.Hint"
-                android:text="@string/audio_hint"/>
-
-            <!-- SPATEM traffic light -->
-            <TextView
-                style="@style/Section.Header"
-                android:text="@string/spat_light_section"/>
-
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/swSpatLight"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/spat_light_label"/>
-
-            <TextView
-                style="@style/Section.Hint"
-                android:text="@string/spat_light_hint"/>
-
-            <!-- MQTT -->
-            <TextView
-                style="@style/Section.Header"
-                android:text="@string/mqtt_section"/>
-
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/swMqtt"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/mqtt_enable"/>
-
-            <!-- Dynamic broker address list — rows added/removed programmatically -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="2dp"
-                android:text="@string/mqtt_broker_label"
-                android:textSize="12sp"
-                android:alpha="0.7"/>
-
             <LinearLayout
-                android:id="@+id/brokerContainer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"/>
+                style="@style/Section.Card">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnAddBroker"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="@string/mqtt_add_broker"
-                app:icon="@drawable/ic_add"/>
-
-            <com.google.android.material.textfield.TextInputLayout
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:hint="@string/mqtt_node_label">
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/edNodeId"
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    style="@style/Widget.App.Schalter"
+                    android:id="@+id/swKeepScreenOn"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="text"/>
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:text="@string/keep_screen_on_label"/>
+            </LinearLayout>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnMqttFilter"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="@string/mqtt_filter_btn"/>
-
-            <TextView
-                style="@style/Section.Hint"
-                android:text="@string/mqtt_filter_hint"/>
-
-            <!-- Recording -->
-            <TextView
-                style="@style/Section.Header"
-                android:text="@string/rec_section"/>
-
-            <TextView
-                android:id="@+id/recStatus"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/rec_status_idle"
-                android:textSize="13sp"/>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnRecord"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/rec_off"/>
-
-            <!-- Map -->
             <TextView
                 style="@style/Section.Header"
                 android:text="@string/map_section"/>
 
-            <com.google.android.material.textfield.TextInputLayout
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="4dp"
-                android:hint="@string/marker_ttl_label">
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/edMarkerTtl"
+            <LinearLayout
+                style="@style/Section.Card">
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="number"
-                    android:maxLength="6"/>
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:layout_marginBottom="4dp"
+                    android:hint="@string/marker_ttl_label">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/edMarkerTtl"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="number"
+                        android:maxLength="6"/>
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <TextView
+                    style="@style/Section.Hint"
+                    android:text="@string/marker_ttl_hint"/>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnDownloadMap"
+                    style="@style/Widget.App.Button.Neben"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/dl_map"/>
+            </LinearLayout>
 
             <TextView
-                style="@style/Section.Hint"
-                android:text="@string/marker_ttl_hint"/>
+                style="@style/Section.Header"
+                android:text="@string/follow_section"/>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnDownloadMap"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/dl_map"/>
+            <LinearLayout
+                style="@style/Section.Card">
 
-            <!-- Own track -->
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    style="@style/Widget.App.Schalter"
+                    android:id="@+id/swFollow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/follow_label"/>
+
+                <TextView
+                    style="@style/Section.Hint"
+                    android:text="@string/follow_hint"/>
+            </LinearLayout>
+
             <TextView
                 style="@style/Section.Header"
                 android:text="@string/own_track_section"/>
 
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/swOwnTrack"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/own_track_label"/>
+            <LinearLayout
+                style="@style/Section.Card">
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    style="@style/Widget.App.Schalter"
+                    android:id="@+id/swOwnTrack"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/own_track_label"/>
+
+                <TextView
+                    style="@style/Section.Hint"
+                    android:text="@string/own_track_hint"/>
+            </LinearLayout>
 
             <TextView
-                style="@style/Section.Hint"
-                android:text="@string/own_track_hint"/>
+                style="@style/Section.Header"
+                android:text="@string/spat_light_section"/>
 
-            <!-- BLE Coex -->
+            <LinearLayout
+                style="@style/Section.Card">
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    style="@style/Widget.App.Schalter"
+                    android:id="@+id/swSpatLight"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/spat_light_label"/>
+
+                <TextView
+                    style="@style/Section.Hint"
+                    android:text="@string/spat_light_hint"/>
+            </LinearLayout>
+
+            <TextView
+                style="@style/Section.Header"
+                android:text="@string/audio_section"/>
+
+            <LinearLayout
+                style="@style/Section.Card">
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    style="@style/Widget.App.Schalter"
+                    android:id="@+id/swAudio"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/audio_label"/>
+
+                <TextView
+                    style="@style/Section.Hint"
+                    android:text="@string/audio_hint"/>
+            </LinearLayout>
+
+            <TextView
+                style="@style/Section.Header"
+                android:text="@string/mqtt_section"/>
+
+            <LinearLayout
+                style="@style/Section.Card">
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    style="@style/Widget.App.Schalter"
+                    android:id="@+id/swMqtt"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/mqtt_enable"/>
+
+                <!-- Dynamic broker address list — rows added/removed programmatically -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="2dp"
+                    android:text="@string/mqtt_broker_label"
+                    android:textSize="12sp"
+                    android:alpha="0.7"/>
+
+                <LinearLayout
+                    android:id="@+id/brokerContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"/>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAddBroker"
+                    style="@style/Widget.App.Button.Link"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/mqtt_add_broker"
+                    app:icon="@drawable/ic_add"/>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:hint="@string/mqtt_node_label">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/edNodeId"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="text"/>
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnMqttFilter"
+                    style="@style/Widget.App.Button.Neben"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/mqtt_filter_btn"/>
+
+                <TextView
+                    style="@style/Section.Hint"
+                    android:text="@string/mqtt_filter_hint"/>
+            </LinearLayout>
+
+            <TextView
+                style="@style/Section.Header"
+                android:text="@string/rec_section"/>
+
+            <LinearLayout
+                style="@style/Section.Card">
+
+                <TextView
+                    android:id="@+id/recStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/rec_status_idle"
+                    android:textSize="13sp"/>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnRecord"
+                    style="@style/Widget.App.Button.Neben"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/rec_off"/>
+            </LinearLayout>
+
             <TextView
                 style="@style/Section.Header"
                 android:text="@string/ble_section"/>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnCycle"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/cycle_settings"/>
+            <LinearLayout
+                style="@style/Section.Card">
 
-            <!-- Reset -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnReset"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="4dp"
-                android:text="@string/reset"/>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnCycle"
+                    style="@style/Widget.App.Button.Neben"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/cycle_settings"/>
+            </LinearLayout>
 
-            <!-- About -->
+            <TextView
+                style="@style/Section.Header"
+                android:text="@string/reset_section"/>
+
+            <LinearLayout
+                style="@style/Section.Card">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnReset"
+                    style="@style/Widget.App.Button.Neben"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="4dp"
+                    android:text="@string/reset"/>
+            </LinearLayout>
+
             <TextView
                 style="@style/Section.Header"
                 android:text="@string/about_section"/>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnAbout"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="start|center_vertical"
-                android:text="@string/about_link"/>
+            <LinearLayout
+                style="@style/Section.Card">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnGithub"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="start|center_vertical"
-                android:text="@string/github_link"/>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAbout"
+                    style="@style/Widget.App.Button.Link"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="start|center_vertical"
+                    android:text="@string/about_link"/>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnGithub"
+                    style="@style/Widget.App.Button.Link"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="start|center_vertical"
+                    android:text="@string/github_link"/>
+            </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

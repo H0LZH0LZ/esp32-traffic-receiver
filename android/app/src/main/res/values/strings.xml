@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">V2X2MAP</string>
+    <string name="app_name">Traffic Receiver</string>
     <string name="status_disconnected">USB: not connected</string>
     <string name="status_connected">USB: %1$s</string>
     <string name="bt_status_disconnected">BT: not connected</string>
@@ -26,7 +26,7 @@
     <string name="follow_off">Follow</string>
     <string name="settings">Settings</string>
     <string name="settings_title">Settings</string>
-    <string name="about_title">About V2X2MAP</string>
+    <string name="about_title">About this app</string>
 
     <!-- Settings -->
     <string name="rec_off">Record</string>
@@ -97,7 +97,6 @@
     <!-- Display section -->
     <string name="display_section">Display</string>
     <string name="keep_screen_on_label">Keep screen on</string>
-    <string name="dark_mode_label">Force dark mode</string>
 
     <!-- Reset -->
     <string name="reset">Reset map &amp; log</string>
@@ -117,14 +116,14 @@
     <string name="own_track_label">Plot own GPS track on map</string>
     <string name="own_track_hint">Draws a blue line following your movement. Cleared with Reset.</string>
 
-    <string name="about_section">About</string>
+    <string name="about_section">Help</string>
     <string name="about_link">Licenses / About this app</string>
     <string name="github_link">GitHub repository</string>
-    <string name="github_url">https://github.com/pit711/V2X2MAP</string>
+    <string name="github_url">https://github.com/H0LZH0LZ/esp32-traffic-receiver</string>
 
     <!-- Legal disclaimer -->
     <string name="legal_title">Legal notice</string>
-    <string name="legal_body">V2X2MAP receives and logs ITS-G5 (5.9 GHz, IEEE 802.11p) radio data from vehicles and infrastructure. Receiving and processing this data is subject to national law — in particular telecommunications regulations, data-protection law and the recording of personal data. Make sure you are entitled to receive (and, where applicable, forward) this radio data in your jurisdiction before using the app. By default this app does not upload data to external servers. By tapping "Accept" you confirm that you take responsibility for compliant use.</string>
+    <string name="legal_body">This app receives and logs ITS-G5 (5.9 GHz, IEEE 802.11p) radio data from vehicles and infrastructure. Receiving and processing this data is subject to national law — in particular telecommunications regulations, data-protection law and the recording of personal data. Make sure you are entitled to receive (and, where applicable, forward) this radio data in your jurisdiction before using the app. By default this app does not upload data to external servers. By tapping "Accept" you confirm that you take responsibility for compliant use.</string>
     <string name="legal_accept">Accept</string>
     <string name="legal_quit">Quit</string>
 
@@ -200,19 +199,17 @@
     <string name="msgtype_rtcmem">RTCMEM – Correction data</string>
 
     <!-- Hardware / LED help -->
-    <string name="hw_section">Hardware: ESP32-C5 Status-LEDs</string>
-    <string name="hw_intro">The Waveshare ESP32-C5-WIFI6-KIT has two LEDs visible during operation.</string>
-    <string name="hw_led_power_title">Power-LED (white/blue, always on)</string>
-    <string name="hw_led_power_body">Lit as long as the board receives USB power. If it is off, check the USB cable and port.</string>
-    <string name="hw_led_user_title">User-LED (GPIO 8, controlled by firmware)</string>
-    <string name="hw_led_user_body">• Off – sniffer running normally, waiting for frames.\n• Brief flash at startup – bootloader active / app initialising.\n• Solid on – board stuck in download mode. This happens when the RTS signal asserts at connection time. The app and bridge force RTS=low after opening; if you see this with a third-party serial tool, set DTR=false, RTS=false manually.</string>
+    <string name="hw_section">Hardware: status LED</string>
+    <string name="hw_intro">The XIAO ESP32-C5 has one single-colour LED controlled by the firmware.</string>
+    <string name="hw_led_user_title">What the LED shows</string>
+    <string name="hw_led_user_body">• Three short blinks – firmware is starting.\n• One short blink every 3 seconds – receiving, waiting for messages.\n• Two short blinks every 3 seconds – a phone is also connected via Bluetooth.\n• Flash in between – message received.\n• Slow continuous blinking – not receiving.</string>
     <string name="hw_no_frames_title">No frames received although connected?</string>
-    <string name="hw_no_frames_body">The sniffer starts on channel 1 (2.4 GHz). Real ITS-G5 / V2X traffic is at 5.9 GHz — RSSI −128 dBm and zero frames is normal until the channel is changed via the UART console (GPIO 11/12, not exposed on the breakout header without a probe).\n\nA test frame (payload DEADBEEF…) is sent on every boot and appears as the first entry in the frame log — this confirms USB and firmware are working.</string>
-    <string name="hw_reset_title">Resetting the board from the app</string>
-    <string name="hw_reset_body">The USB and BT connection screens have a "Reset on start" option that pulses RTS high for 100 ms and then low again. This soft-resets the ESP32-C5 without unplugging the cable and triggers a new test frame.</string>
+    <string name="hw_no_frames_body">Only some vehicles and traffic lights send these messages, so long gaps are normal. Check that the antenna is attached and rated for 5 GHz.\n\nOver USB, a test message (DEADBEEF…) arrives on every start of the board. If it shows up in the log, board and connection work.</string>
+    <string name="hw_reset_title">Restarting the board</string>
+    <string name="hw_reset_body">Press R on the board briefly or unplug it and plug it back in.</string>
 
     <!-- About body -->
-    <string name="about_app_name">V2X2MAP</string>
+    <string name="about_app_name">Traffic Receiver</string>
     <string name="about_version">Version %1$s (build %2$d)</string>
     <string name="about_blurb">Open-source receiver and live map for ITS-G5 (V2X) vehicle and infrastructure data. Hardware: ESP32-C5 sniffer + USB and BLE bridge.</string>
     <string name="about_licenses_header">Open-source libraries</string>
@@ -223,5 +220,15 @@
     <string name="about_license_material">Android Material Components — Apache 2.0</string>
     <string name="about_license_flexbox">FlexboxLayout — Apache 2.0</string>
     <string name="about_license_kotlin">Kotlin Standard Library &amp; Coroutines — Apache 2.0</string>
-    <string name="about_credits">Based on the firmware from opentrafficmap/its-g5-receiver-firmware (forked for ESP32-C5 + BLE streaming).</string>
+    <string name="about_credits">Based on V2X2MAP by Peter Holzhauser (github.com/pit711/v2x2map, MIT License) and the firmware opentrafficmap/its-g5-receiver-firmware.</string>
+
+    <!-- Neu gegenüber V2X2MAP -->
+    <string name="language_label">Language</string>
+    <string name="theme_label">Appearance</string>
+    <string name="system_default">Automatic</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="reset_section">Reset</string>
+    <string name="hex_dump">Raw data (hex)</string>
+    <string name="about_license_raleway">Raleway font — SIL Open Font License 1.1</string>
 </resources>

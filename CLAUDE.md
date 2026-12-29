@@ -10,6 +10,7 @@ V2X-Empfänger (ITS-G5, 5,9 GHz) für ESP32-C5-Boards im XIAO-Format. Portierung
 ## Regeln
 - Antworten, Kommentare und Commits auf Deutsch, README in Deutsch und Englisch gleich halten.
 - Übernommene Dateien möglichst wenig ändern, damit sich Neuerungen aus dem Original nachziehen lassen. Der erste Commit nach dem Anlegen ist die unveränderte Firmware des Originals.
+- Die App (`android/`) sieht aus wie die Projektseiten: Raleway, Karten, Ecken 4 dp, Farben nur in `colors.xml`. Akzent dieses Projekts ist Blau. Texte immer in `values` (Englisch) und `values-de`.
 - Das Protokoll über USB und Bluetooth nicht ändern, sonst passt die Android-App nicht mehr.
 - Version in `firmware/version.txt` von Hand pflegen.
 

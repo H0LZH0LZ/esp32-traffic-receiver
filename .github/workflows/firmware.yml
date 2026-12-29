@@ -1,0 +1,52 @@
+name: Firmware
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v6.1
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prüfungen am PC
+        run: tests/run.sh
+
+      - name: Firmware bauen
+        shell: bash
+        run: |
+          . "$IDF_PATH/export.sh" > /dev/null
+          cd firmware
+          idf.py build
+          idf.py size
+
+      - name: Ergebnis prüfen und zusammenstellen
+        shell: bash
+        run: |
+          . "$IDF_PATH/export.sh" > /dev/null
+          cd firmware/build
+          grep -x 'CONFIG_ESPTOOLPY_FLASHSIZE="8MB"' ../sdkconfig
+          grep -x 'CONFIG_LED_PIN=27' ../sdkconfig
+          grep -x 'CONFIG_LED_ACTIVE_LOW=y' ../sdkconfig
+          cat flash_args
+          mkdir -p ../../fertig
+          cp bootloader/bootloader.bin partition_table/partition-table.bin \
+             ota_data_initial.bin its-g5-receiver-firmware.bin ../../fertig/
+          cd ../../fertig
+          mv its-g5-receiver-firmware.bin firmware.bin
+          esptool --chip esp32c5 image-info firmware.bin
+          ls -l
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware-xiao-esp32c5
+          path: fertig/
+          if-no-files-found: error

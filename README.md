@@ -1,1 +1,77 @@
-# esp32-traffic-receiver
+# ESP32 Traffic Receiver
+
+[English](README.en.md)
+
+Empfängt mit einem kleinen **ESP32-C5-Board im XIAO-Format** die Funknachrichten, die Autos, Ampeln und Baustellen auf 5,9 GHz senden (V2X / ITS-G5), und schickt sie per USB oder Bluetooth an die Android-App von [V2X2MAP](https://github.com/pit711/v2x2map).
+
+> **Noch nicht am Board getestet.** Die Firmware wird automatisch gebaut, der Empfang ist noch nicht bestätigt.
+
+## Hardware
+
+- ESP32-C5 im XIAO-Format mit 8 MB Flash, z. B. Seeed Studio XIAO ESP32-C5 oder der Nachbau von diymore. Die Chip-Revision muss **1.0 bis 1.99** sein.
+- Antenne für 5 GHz, am besten bis 5,9 GHz, an der IPEX-Buchse. Antenne nur anstecken, wenn das Board stromlos ist.
+- Android-Handy mit USB-OTG oder Bluetooth LE.
+
+Die Belegung stammt vom Seeed XIAO ESP32-C5. Dass der Nachbau dieselbe hat, ist wahrscheinlich, aber nicht geprüft. Betroffen wäre nur die LED.
+
+## Installation
+
+1. Auf GitHub unter **Actions** den neuesten grünen Lauf öffnen, unten **firmware-xiao-esp32c5** laden und entpacken.
+2. Board per USB-C anschließen und im entpackten Ordner:
+
+```
+pip install esptool
+esptool --chip esp32c5 chip-id
+esptool --chip esp32c5 erase-flash
+esptool --chip esp32c5 write-flash 0x2000 bootloader.bin 0x8000 partition-table.bin 0x1e000 ota_data_initial.bin 0x20000 firmware.bin
+```
+
+`chip-id` zeigt die Revision. `erase-flash` ist nur beim ersten Mal nötig und löscht alle Einstellungen. Findet `esptool` das Board nicht: **B** halten, **R** kurz drücken, **B** loslassen.
+
+3. Die Android-App von der [V2X2MAP-Seite](https://github.com/pit711/v2x2map) installieren und per USB oder Bluetooth verbinden (Name: `ITS-G5-RX`).
+
+Den Windows-Installer von V2X2MAP hier nicht benutzen, er spielt die Firmware für das Waveshare-Board auf.
+
+## LED
+
+| Anzeige | Bedeutung |
+|---|---|
+| dreimal kurz nach dem Einschalten | Firmware startet |
+| alle 3 Sekunden einmal kurz | Empfang läuft, wartet auf Nachrichten |
+| alle 3 Sekunden zweimal kurz | zusätzlich ist ein Handy über Bluetooth verbunden |
+| Aufblitzen zwischendurch | Nachricht empfangen |
+| langsames Dauerblinken | Empfang läuft nicht |
+
+Etwa 3 Sekunden nach dem Start beginnt der Empfang, bis dahin blinkt die LED langsam. Bei jedem Start schickt das Board außerdem eine Testnachricht (`DEADBEEF…`) über USB. Kommt sie in der App an, funktionieren Board und Verbindung.
+
+## Was gegenüber V2X2MAP geändert ist
+
+- LED: einfarbig an GPIO 27, leuchtet bei LOW, statt WS2812
+- Flash: Aufteilung für 8 MB statt 4 MB
+- Entfernt, weil auf dem Board nicht vorhanden: LAN (W5500), SD-Karte, Temperatursensor
+- Unverändert: Empfang, USB- und Bluetooth-Protokoll
+
+Ohne LAN schickt das Board selbst nichts ins Internet. Ob Daten weitergegeben werden, stellst du in der App ein.
+
+## Selbst bauen
+
+Mit [ESP-IDF 6.1](https://docs.espressif.com/projects/esp-idf/en/v6.1/esp32c5/get-started/index.html):
+
+```
+tests/run.sh
+cd firmware
+idf.py build
+idf.py flash
+```
+
+## Recht
+
+Für Empfang und Weitergabe dieser Funkdaten können Fernmelde- und Datenschutzrecht gelten. Nutzung auf eigene Verantwortung.
+
+## Herkunft und Lizenzen
+
+- Firmware: [pit711/v2x2map](https://github.com/pit711/v2x2map) (MIT), Stand `c143be5`
+- Diese baut auf [opentrafficmap/its-g5-receiver-firmware](https://codeberg.org/opentrafficmap/its-g5-receiver-firmware) auf
+- Pinbelegung: Board-Dateien von [arduino-esp32](https://github.com/espressif/arduino-esp32/tree/master/variants/XIAO_ESP32C5) und [Zephyr](https://docs.zephyrproject.org/latest/boards/seeed/xiao_esp32c5/doc/index.html)
+
+Lizenz: [MIT](LICENSE)

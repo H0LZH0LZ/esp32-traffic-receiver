@@ -18,13 +18,9 @@
 #include "cmd_sniffer.h"
 #include "cmd_pcap.h"
 #include "config.h"
-#include "ethernet.h"
 #include "led.h"
 #include "mqtt.h"
 #include "ota.h"
-#include "sdcard.h"
-#include "spi.h"
-#include "temperature.h"
 #include "usb_stream.h"
 #include "bt_stream.h"
 #include "wifi_manager.h"
@@ -126,16 +122,11 @@ void app_main(void)
 
     initialize_filesystem();
 
-    initialize_spi();
-
-    // Make sure MQTT has registered its event handlers before Ethernet goes up
     mqtt_init();
 
     /*--- Initialize Network ---*/
     /* Initialize WiFi */
     initialize_wifi();
-    /* Initialize Ethernet */
-    initialize_ethernet();
 
     /*--- Initialize Console ---*/
     console_init();
@@ -143,14 +134,7 @@ void app_main(void)
     sniffer_init();
     ota_init();
 
-#ifdef CONFIG_ENABLE_TEMPERATURE
-    temperature_init();
-#endif
-
     /* Register commands */
-#if CONFIG_ENABLE_SD
-    sdcard_register_commands();
-#endif
     register_sniffer_cmd();
     register_pcap_cmd();
 

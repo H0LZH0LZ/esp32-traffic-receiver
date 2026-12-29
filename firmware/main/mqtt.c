@@ -15,7 +15,6 @@
 #include "cmd_sniffer.h"
 #include "config.h"
 #include "events.h"
-#include "temperature.h"
 
 #include "mqtt.h"
 
@@ -87,21 +86,6 @@ static void publish_stats(void *)
 {
     char stats[128] = "{";
     char *stats_ptr = stats + sizeof("{") - 1;
-
-#ifdef CONFIG_ENABLE_TEMPERATURE
-    float temp_f = temperature_get();
-    if (!isnanf(temp_f))
-    {
-        char temperature[5+1+1];
-        int len = snprintf(temperature, sizeof(temperature), "%.1f", temp_f);
-        memcpy(stats_ptr, "\"temp\":", sizeof("\"temp\":") - 1);
-        stats_ptr += sizeof("\"temp\":") + len - 1;
-
-        size_t temperature_len = strlen(temperature);
-        memcpy(stats_ptr, temperature, temperature_len);
-        stats_ptr += temperature_len;
-    }
-#endif // CONFIG_ENABLE_TEMPERATURE
 
     memcpy(stats_ptr, "}", sizeof("}") - 1);
     stats_ptr += sizeof("}") - 1;

@@ -5,17 +5,11 @@
 void led_update(void);
 void led_init(void);
 
-/* Unified activity/status indicator for boards with a single onboard WS2812
- * (Waveshare ESP32-C5-WIFI6-KIT etc.). LED 0 is the activity LED; the multi-
- * LED layout for the original i5r-r1 board still drives indices 1–4.
- *
- * Each pulse briefly overrides the idle background; the background reflects
- * sniffer + BLE link state (set via led_status_*). Calls are safe from any
- * task context.
- */
-void led_pulse_sniffer_rx(void);   /* green flash — 802.11p frame captured */
-void led_pulse_ble_tx(void);       /* blue flash — BLE notification sent  */
-void led_pulse_usb_tx(void);       /* cyan flash — USB frame written      */
+/* Einfarbige Status-LED, Muster in led_muster.h. Die Aufrufe sind aus jeder
+ * Aufgabe erlaubt. Bluetooth- und USB-Versand zeigt diese LED nicht an. */
+void led_pulse_sniffer_rx(void);
+void led_pulse_ble_tx(void);
+void led_pulse_usb_tx(void);
 
 void led_status_ble_connected(bool connected);
 void led_status_sniffer_running(bool running);

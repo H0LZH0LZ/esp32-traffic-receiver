@@ -4,14 +4,10 @@ idf_component_register(
         "cmd_sniffer.c"
         "cmd_pcap.c"
         "config.c"
-        "ethernet.c"
         "events.c"
         "led.c"
         "mqtt.c"
         "ota.c"
-        "sdcard.c"
-        "spi.c"
-        "temperature.c"
         "usb_stream.c"
         "bt_stream.c"
         "wifi_manager.c"
@@ -21,6 +17,7 @@ idf_component_register(
         bt
         console
         esp_coex
+        esp_driver_gpio
         esp_driver_usb_serial_jtag
         esp_eth
         esp_https_ota

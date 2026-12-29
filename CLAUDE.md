@@ -1,0 +1,21 @@
+# CLAUDE.md – esp32-traffic-receiver
+
+V2X-Empfänger (ITS-G5, 5,9 GHz) für ESP32-C5-Boards im XIAO-Format. Portierung von `pit711/v2x2map` (Stand `c143be5`).
+
+## Stand
+- Firmware umgestellt, **noch nicht am Board getestet**. Nie „am Gerät getestet“ schreiben, bevor der Nutzer es bestätigt hat.
+- Nach dem Test: Hinweis in beiden READMEs entfernen, `firmware/version.txt` auf 2.x (baut auf einem fremden Projekt auf).
+- Board des Nutzers: diymore ESP32-C5 (Nachbau des Seeed XIAO), Antenne Bingfu über IPEX-SMA-Kabel. Chip-Revision noch offen.
+
+## Regeln
+- Antworten, Kommentare und Commits auf Deutsch, README in Deutsch und Englisch gleich halten.
+- Übernommene Dateien möglichst wenig ändern, damit sich Neuerungen aus dem Original nachziehen lassen. Der erste Commit nach dem Anlegen ist die unveränderte Firmware des Originals.
+- Das Protokoll über USB und Bluetooth nicht ändern, sonst passt die Android-App nicht mehr.
+- Version in `firmware/version.txt` von Hand pflegen.
+
+## Wissenswertes
+- Board: LED GPIO 27 (LOW = an), BOOT GPIO 28, USB direkt am Chip, Konsole auf GPIO 11/12 (D6/D7), 8 MB Flash. PSRAM ist vorhanden, wird aber nicht benutzt.
+- Empfang über undokumentierte Funktionen (`phy_11p_set`, `phy_change_channel`), daher ESP-IDF fest auf 6.1.
+- `mqtt.c` startet im Original nur über LAN. Ohne LAN läuft es nie an, auch nicht im WLAN-Modus.
+- Eigener Code: `led.c`, `led_muster.h`, `tests/`. Alles andere in `firmware/main` stammt aus dem Original.
+- Gebaut wird in GitHub Actions (`espressif/idf:v6.1`), das Ergebnis liegt dort als Artefakt.

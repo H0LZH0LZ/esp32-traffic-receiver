@@ -137,6 +137,10 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 .pics img{border:1px solid var(--line)}
 /* Gehäuse: durchsichtige Bilder, alle gleich groß */
 .pics.frei{grid-template-columns:repeat(2,1fr)}.pics.frei img{border:0;background:none}
+/* Schwarzes Gehäuse auf heller Seite, weißes auf dunkler */
+.pics img.aufdunkel{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pics img.aufdunkel{display:block}:root:not([data-theme="light"]) .pics img.aufhell{display:none}}
+:root[data-theme="dark"] .pics img.aufdunkel{display:block}:root[data-theme="dark"] .pics img.aufhell{display:none}
 </style>
 <!-- ESP Web Tools (Apache License 2.0): flasht per WebSerial aus dem Browser -->
 <script type="module" src="ewt/install-button.js"></script>
@@ -202,6 +206,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   <div class="pics phone">
    <figure><img src="img/app-de-light-karte.jpg" width="540" height="1200" alt=""><figcaption><b>Karte:</b> Fahrzeuge, Ampeln, Kreuzungen und Warnungen</figcaption></figure>
    <figure><img src="img/app-de-dark-aufgeklappt.jpg" width="540" height="1200" alt=""><figcaption><b>Liste:</b> eine Zeile je Sender, Antippen zeigt die einzelnen Nachrichten</figcaption></figure>
+   <figure><img src="img/app-de-light-nachricht.jpg" width="540" height="1200" alt=""><figcaption><b>Nachricht:</b> alle Einzelheiten mit einer kurzen Erklärung</figcaption></figure>
    <figure><img src="img/app-de-light-einstellungen.jpg" width="540" height="1200" alt=""><figcaption><b>Einstellungen:</b> Sprache, hell oder dunkel, Karte und mehr</figcaption></figure>
   </div>
   <h3>Welche Nachrichten gibt es?</h3>
@@ -220,6 +225,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   <div class="pics phone">
    <figure><img src="img/app-en-light-karte.jpg" width="540" height="1200" alt=""><figcaption><b>Map:</b> vehicles, traffic lights, intersections and warnings</figcaption></figure>
    <figure><img src="img/app-en-dark-aufgeklappt.jpg" width="540" height="1200" alt=""><figcaption><b>List:</b> one row per sender, tap to see the individual messages</figcaption></figure>
+   <figure><img src="img/app-en-light-nachricht.jpg" width="540" height="1200" alt=""><figcaption><b>Message:</b> all details with a short explanation</figcaption></figure>
    <figure><img src="img/app-en-light-einstellungen.jpg" width="540" height="1200" alt=""><figcaption><b>Settings:</b> language, light or dark, map and more</figcaption></figure>
   </div>
   <h3>Which messages are there?</h3>
@@ -249,10 +255,10 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   <h3 id="case">Gehäuse zum Drucken</h3>
   <p class="warn"><b>Entwurf:</b> Das Gehäuse wurde noch nicht gedruckt. Mach zuerst einen Testdruck.</p>
   <div class="pics frei">
-   <figure><img src="img/gehaeuse-vorne.png" width="1200" height="900" alt=""><figcaption>Von vorne mit der USB-Buchse</figcaption></figure>
-   <figure><img src="img/gehaeuse-hinten.png" width="1200" height="900" alt=""><figcaption>Von hinten mit dem Loch für die Antennenverschraubung</figcaption></figure>
-   <figure><img src="img/gehaeuse-offen.png" width="1200" height="900" alt=""><figcaption>Ohne Deckel, mit eingelegtem Board</figcaption></figure>
-   <figure><img src="img/gehaeuse-antenne.png" width="1200" height="900" alt=""><figcaption>Mit Antenne</figcaption></figure>
+   <figure><img class="aufhell" src="img/gehaeuse-vorne-schwarz.png" width="1200" height="900" alt=""><img class="aufdunkel" src="img/gehaeuse-vorne-weiss.png" width="1200" height="900" alt=""><figcaption>Von vorne mit der USB-Buchse</figcaption></figure>
+   <figure><img class="aufhell" src="img/gehaeuse-hinten-schwarz.png" width="1200" height="900" alt=""><img class="aufdunkel" src="img/gehaeuse-hinten-weiss.png" width="1200" height="900" alt=""><figcaption>Von hinten mit dem Loch für die Antennenverschraubung</figcaption></figure>
+   <figure><img class="aufhell" src="img/gehaeuse-offen-schwarz.png" width="1200" height="900" alt=""><img class="aufdunkel" src="img/gehaeuse-offen-weiss.png" width="1200" height="900" alt=""><figcaption>Ohne Deckel, mit eingelegtem Board</figcaption></figure>
+   <figure><img class="aufhell" src="img/gehaeuse-antenne-schwarz.png" width="1200" height="900" alt=""><img class="aufdunkel" src="img/gehaeuse-antenne-weiss.png" width="1200" height="900" alt=""><figcaption>Mit Antenne</figcaption></figure>
   </div>
   <p>Der Deckel rastet ohne Schrauben ein. Zwei größere Waben liegen über den Tasten B und R, die du mit einer Büroklammer drückst. Das Kabel liegt als Schlaufe über dem Board, nicht über den Tasten.</p>
   <p><b>Fertig gesliced:</b> <a href="gehaeuse/Traffic-Receiver_A1-mini_PLA-Galaxy.gcode.3mf" download>PLA Galaxy für A1 mini</a> · <a href="gehaeuse/Traffic-Receiver_H2D_ASA.gcode.3mf" download>ASA für H2D</a><br><b>Zum Selbereinstellen:</b> <a href="gehaeuse/gehaeuse-komplett.3mf" download>3MF</a> · <a href="gehaeuse/gehaeuse.stl" download>Gehäuse (STL)</a> · <a href="gehaeuse/deckel.stl" download>Deckel (STL)</a></p>
@@ -274,10 +280,10 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   <h3 id="case-en">Printable case</h3>
   <p class="warn"><b>Draft:</b> the case has not been printed yet. Make a test print first.</p>
   <div class="pics frei">
-   <figure><img src="img/gehaeuse-vorne.png" width="1200" height="900" alt=""><figcaption>From the front with the USB socket</figcaption></figure>
-   <figure><img src="img/gehaeuse-hinten.png" width="1200" height="900" alt=""><figcaption>From the back with the hole for the antenna connector</figcaption></figure>
-   <figure><img src="img/gehaeuse-offen.png" width="1200" height="900" alt=""><figcaption>Without the lid, with the board inserted</figcaption></figure>
-   <figure><img src="img/gehaeuse-antenne.png" width="1200" height="900" alt=""><figcaption>With antenna</figcaption></figure>
+   <figure><img class="aufhell" src="img/gehaeuse-vorne-schwarz.png" width="1200" height="900" alt=""><img class="aufdunkel" src="img/gehaeuse-vorne-weiss.png" width="1200" height="900" alt=""><figcaption>From the front with the USB socket</figcaption></figure>
+   <figure><img class="aufhell" src="img/gehaeuse-hinten-schwarz.png" width="1200" height="900" alt=""><img class="aufdunkel" src="img/gehaeuse-hinten-weiss.png" width="1200" height="900" alt=""><figcaption>From the back with the hole for the antenna connector</figcaption></figure>
+   <figure><img class="aufhell" src="img/gehaeuse-offen-schwarz.png" width="1200" height="900" alt=""><img class="aufdunkel" src="img/gehaeuse-offen-weiss.png" width="1200" height="900" alt=""><figcaption>Without the lid, with the board inserted</figcaption></figure>
+   <figure><img class="aufhell" src="img/gehaeuse-antenne-schwarz.png" width="1200" height="900" alt=""><img class="aufdunkel" src="img/gehaeuse-antenne-weiss.png" width="1200" height="900" alt=""><figcaption>With antenna</figcaption></figure>
   </div>
   <p>The lid snaps on without screws. Two larger honeycomb cells sit above the buttons B and R, which you press with a paper clip. The cable lies in a loop above the board, not above the buttons.</p>
   <p><b>Ready sliced:</b> <a href="gehaeuse/Traffic-Receiver_A1-mini_PLA-Galaxy.gcode.3mf" download>PLA Galaxy for A1 mini</a> · <a href="gehaeuse/Traffic-Receiver_H2D_ASA.gcode.3mf" download>ASA for H2D</a><br><b>To slice yourself:</b> <a href="gehaeuse/gehaeuse-komplett.3mf" download>3MF</a> · <a href="gehaeuse/gehaeuse.stl" download>Case (STL)</a> · <a href="gehaeuse/deckel.stl" download>Lid (STL)</a></p>
@@ -400,6 +406,36 @@ pio run -t upload</code></pre>
   <p>Der Funk heißt <b>ITS-G5</b> und beruht auf dem WLAN-Standard IEEE 802.11p. Der ESP32-C5 kann als WLAN-Chip für 5 GHz auch knapp darüber auf 5,9 GHz mithören. Dafür nutzt die Firmware Funktionen, die der Hersteller nicht dokumentiert.</p>
   <p>Das Board sendet auf 5,9 GHz nichts. Es reicht jede empfangene Nachricht über USB oder Bluetooth an das Handy weiter, das sie auswertet und auf der Karte einträgt.</p>
   <p>Empfang und Bluetooth teilen sich ein Funkteil und wechseln sich ab. Über USB entgehen dem Board deshalb am wenigsten Nachrichten.</p>
+  <h3>Grün für Bus und Bahn: früher und heute</h3>
+  <p>Busse und Straßenbahnen melden sich schon seit den 1980er-Jahren per Funk an Ampeln an, meist mit dem <b>R09-Telegramm</b>. Beim V2X-Funk übernehmen das die Nachrichten <b>SREM</b> (Bitte um Vorrang) und <b>SSEM</b> (Antwort der Ampel). Vielerorts laufen beide Verfahren während der Umstellung nebeneinander.</p>
+  <div class="tw"><table>
+   <tr><th></th><th>R09-Telegramm</th><th>SREM und SSEM</th></tr>
+   <tr><td>Vorschrift</td><td>VÖV-Schriften 04.05.1 (Aufbau) und 04.05.3 (Funkübertragung)</td><td>ETSI TS 103 301</td></tr>
+   <tr><td>Funk</td><td>analoger Betriebsfunk der Verkehrsbetriebe, Daten als Tonfolge (FFSK)</td><td>ITS-G5 auf 5,9 GHz</td></tr>
+   <tr><td>Wann?</td><td>am Meldepunkt, einige Hundert Meter vor der Ampel</td><td>bei der Anfahrt, laufend aktualisierbar</td></tr>
+   <tr><td>Inhalt</td><td>bei R09.16: Meldepunkt, Linie, Kurs, Ziel, Priorität, Richtung, Zuglänge, Fahrplanlage</td><td>Fahrzeug, Kreuzung, gewünschte Fahrspur, Ankunftszeit, Priorität</td></tr>
+   <tr><td>Antwort der Ampel</td><td>keine</td><td>ja, mit SSEM</td></tr>
+   <tr><td>Mit diesem Gerät</td><td><b>nicht empfangbar</b>, anderer Funkbereich</td><td>empfangbar</td></tr>
+  </table></div>
+  <p class="note">Meldet sich ein Bus nur mit R09 an, taucht seine Anmeldung in der App nicht auf. Dafür bräuchte es einen anderen Empfänger.</p>
+  <h3>Fachbegriffe</h3>
+  <div class="tw"><table>
+   <tr><th>Begriff</th><th>Bedeutung</th></tr>
+   <tr><td>V2X, C2X</td><td>„Vehicle to Everything“ oder „Car to X“: Fahrzeuge funken mit anderen Fahrzeugen, Ampeln und Verkehrstechnik</td></tr>
+   <tr><td>C-ITS</td><td>„Cooperative Intelligent Transport Systems“, der europäische Oberbegriff für solche vernetzten Verkehrssysteme</td></tr>
+   <tr><td>ITS-G5, IEEE 802.11p</td><td>die Funktechnik dafür: WLAN, das ohne Anmeldung an einem Netz auskommt, damit Nachrichten sofort ankommen</td></tr>
+   <tr><td>GeoNetworking, BTP</td><td>Verpackung der Nachrichten. GeoNetworking trägt Absender und Position, BTP sagt über eine Nummer, welcher Nachrichtentyp folgt</td></tr>
+   <tr><td>RSU, OBU</td><td>„Roadside Unit“, das Funkgerät am Straßenrand, und „Onboard Unit“, das Funkgerät im Fahrzeug</td></tr>
+   <tr><td>LSA</td><td>Lichtsignalanlage, der amtliche Name für die Ampel</td></tr>
+   <tr><td>LSA-Beeinflussung</td><td>eine Ampel schaltet für Bus, Bahn oder Einsatzfahrzeug früher oder länger Grün</td></tr>
+   <tr><td>Meldepunkt</td><td>festgelegte Stelle vor der Ampel, an der sich ein Fahrzeug an- oder abmeldet. Jeder hat eine Nummer</td></tr>
+   <tr><td>R09.14, R09.16</td><td>Varianten des R09-Telegramms. R09.16 enthält zusätzlich Zielnummer und Zuglänge</td></tr>
+   <tr><td>FFSK</td><td>„Fast Frequency Shift Keying“, auch MSK genannt: Nullen und Einsen werden als zwei Tonhöhen übertragen</td></tr>
+   <tr><td>VÖV, VDV</td><td>Verband öffentlicher Verkehrsbetriebe, heute Verband Deutscher Verkehrsunternehmen. Seine Schriften sind im Nahverkehr der gemeinsame Standard</td></tr>
+   <tr><td>RBL, ITCS</td><td>Leitsystem eines Verkehrsbetriebs, das Standort und Fahrplanlage der Fahrzeuge kennt</td></tr>
+   <tr><td>Signatur, Pseudonym</td><td>Nachrichten sind in der Regel mit einem Zertifikat unterschrieben. Fahrzeuge wechseln es regelmäßig, damit man sie nicht verfolgen kann</td></tr>
+   <tr><td>Sniffer</td><td>Empfänger, der alles mithört, statt sich mit einem Netz zu verbinden. So arbeitet dieses Board</td></tr>
+  </table></div>
   <h3>Unterschiede zu V2X2MAP</h3>
   <ul>
    <li>Firmware für das XIAO ESP32-C5 mit einfarbiger LED und 8 MB Flash, ohne LAN, SD-Karte und Temperatursensor</li>
@@ -411,6 +447,36 @@ pio run -t upload</code></pre>
   <p>The radio technology is called <b>ITS-G5</b> and is based on the Wi-Fi standard IEEE 802.11p. As a 5 GHz Wi-Fi chip, the ESP32-C5 can also listen just above that band on 5.9 GHz. The firmware uses functions for this that the manufacturer does not document.</p>
   <p>The board does not transmit on 5.9 GHz. It passes every received message on to the phone via USB or Bluetooth, which decodes it and puts it on the map.</p>
   <p>Reception and Bluetooth share one radio and take turns. The board therefore misses the fewest messages over USB.</p>
+  <h3>Green for buses and trams: then and now</h3>
+  <p>In Germany, buses and trams have announced themselves to traffic lights by radio since the 1980s, mostly with the <b>R09 telegram</b>. In V2X radio, the messages <b>SREM</b> (request for priority) and <b>SSEM</b> (answer of the traffic light) take over. In many places both methods run side by side during the transition.</p>
+  <div class="tw"><table>
+   <tr><th></th><th>R09 telegram</th><th>SREM and SSEM</th></tr>
+   <tr><td>Specification</td><td>VÖV documents 04.05.1 (structure) and 04.05.3 (radio transmission)</td><td>ETSI TS 103 301</td></tr>
+   <tr><td>Radio</td><td>analogue radio of the transport companies, data sent as tones (FFSK)</td><td>ITS-G5 on 5.9 GHz</td></tr>
+   <tr><td>When?</td><td>at the reporting point, a few hundred metres before the traffic light</td><td>on approach, can be updated continuously</td></tr>
+   <tr><td>Content</td><td>with R09.16: reporting point, line, run, destination, priority, direction, train length, schedule deviation</td><td>vehicle, intersection, requested lane, time of arrival, priority</td></tr>
+   <tr><td>Answer of the traffic light</td><td>none</td><td>yes, with SSEM</td></tr>
+   <tr><td>With this device</td><td><b>cannot be received</b>, different radio band</td><td>can be received</td></tr>
+  </table></div>
+  <p class="note">If a bus only uses R09, its request does not show up in the app. That would need a different receiver.</p>
+  <h3>Technical terms</h3>
+  <div class="tw"><table>
+   <tr><th>Term</th><th>Meaning</th></tr>
+   <tr><td>V2X, C2X</td><td>“Vehicle to Everything” or “Car to X”: vehicles exchange radio messages with other vehicles, traffic lights and traffic systems</td></tr>
+   <tr><td>C-ITS</td><td>“Cooperative Intelligent Transport Systems”, the European umbrella term for such connected traffic systems</td></tr>
+   <tr><td>ITS-G5, IEEE 802.11p</td><td>the radio technology for it: Wi-Fi that needs no login to a network, so that messages arrive at once</td></tr>
+   <tr><td>GeoNetworking, BTP</td><td>packaging of the messages. GeoNetworking carries sender and position, BTP uses a number to say which message type follows</td></tr>
+   <tr><td>RSU, OBU</td><td>“Roadside Unit”, the radio at the roadside, and “Onboard Unit”, the radio in the vehicle</td></tr>
+   <tr><td>LSA</td><td>German abbreviation for a traffic light system</td></tr>
+   <tr><td>Signal priority</td><td>a traffic light turns green earlier or stays green longer for a bus, tram or emergency vehicle</td></tr>
+   <tr><td>Reporting point</td><td>fixed place before the traffic light where a vehicle checks in or out. Each one has a number</td></tr>
+   <tr><td>R09.14, R09.16</td><td>variants of the R09 telegram. R09.16 additionally contains destination number and train length</td></tr>
+   <tr><td>FFSK</td><td>“Fast Frequency Shift Keying”, also called MSK: zeros and ones are sent as two different tones</td></tr>
+   <tr><td>VÖV, VDV</td><td>the association of German public transport companies, formerly VÖV, now VDV. Its documents are the common standard in local transport</td></tr>
+   <tr><td>RBL, ITCS</td><td>control system of a transport company that knows the position and schedule deviation of its vehicles</td></tr>
+   <tr><td>Signature, pseudonym</td><td>messages are usually signed with a certificate. Vehicles change it regularly so that they cannot be tracked</td></tr>
+   <tr><td>Sniffer</td><td>receiver that listens to everything instead of connecting to a network. This is how the board works</td></tr>
+  </table></div>
   <h3>Differences from V2X2MAP</h3>
   <ul>
    <li>Firmware for the XIAO ESP32-C5 with a single-colour LED and 8 MB flash, without Ethernet, SD card and temperature sensor</li>

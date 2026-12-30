@@ -34,10 +34,10 @@ Do not use the V2X2MAP Windows installer here, it writes the firmware for the Wa
 
 ## Case
 
-<img src="docs/img/gehaeuse-vorne.png" width="49%" alt="Case with antenna">
-<img src="docs/img/gehaeuse-hinten.png" width="49%" alt="Case with antenna">
-<img src="docs/img/gehaeuse-offen.png" width="49%" alt="Case with antenna">
-<img src="docs/img/gehaeuse-antenne.png" width="49%" alt="Case with antenna">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/gehaeuse-vorne-weiss.png"><img src="docs/img/gehaeuse-vorne-schwarz.png" width="49%" alt="Case with antenna"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/gehaeuse-hinten-weiss.png"><img src="docs/img/gehaeuse-hinten-schwarz.png" width="49%" alt="Case with antenna"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/gehaeuse-offen-weiss.png"><img src="docs/img/gehaeuse-offen-schwarz.png" width="49%" alt="Case with antenna"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/gehaeuse-antenne-weiss.png"><img src="docs/img/gehaeuse-antenne-schwarz.png" width="49%" alt="Case with antenna"></picture>
 
 The print files are in [`gehaeuse/`](gehaeuse/): ready sliced for the Bambu Lab A1 mini (PLA Galaxy) and the H2D (ASA), plus 3MF and STL. **Draft, not printed yet**, so make a test print first: PLA, 0.2 mm layers, 3 walls, 25 % infill, no supports. ASA is better for the car, scaled to 100.5 %.
 

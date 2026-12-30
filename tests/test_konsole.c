@@ -38,9 +38,14 @@ int main(void)
     b = lies("en broadcast ON");   PRUEFE(b.art == BEFEHL_ANALLE && b.gueltig && b.wert[0] == 1);
     b = lies("cycle 1000 900 500 400"); PRUEFE(b.art == BEFEHL_ZYKLUS && b.gueltig && b.wert[1] == 900 && b.wert[3] == 400);
     b = lies("reboot");            PRUEFE(b.art == BEFEHL_NEUSTART && b.gueltig);
+    b = lies("nachricht alle");    PRUEFE(b.art == BEFEHL_SENDER && b.gueltig && !b.englisch && !strcmp(b.wort, "nachricht"));
+    b = lies("send 30 2000");      PRUEFE(b.art == BEFEHL_SENDER && b.gueltig && b.englisch && !strcmp(b.wort, "send"));
+    b = lies("stopp");             PRUEFE(b.art == BEFEHL_SENDER && b.gueltig && !b.englisch);
+    b = lies("list");              PRUEFE(b.art == BEFEHL_SENDER && b.englisch);
     b = lies("");                  PRUEFE(b.art == BEFEHL_UNBEKANNT);
     b = lies("de");                PRUEFE(b.art == BEFEHL_UNBEKANNT);
-    b = lies("senden");            PRUEFE(b.art == BEFEHL_UNBEKANNT);
+    b = lies("senden");            PRUEFE(b.art == BEFEHL_SENDER);
+    b = lies("foobar");            PRUEFE(b.art == BEFEHL_UNBEKANNT);
     b = lies("a b c d e f g h i"); PRUEFE(b.art == BEFEHL_UNBEKANNT);
 
     puts(fehler ? "Konsole: fehlgeschlagen" : "Konsole: ok");

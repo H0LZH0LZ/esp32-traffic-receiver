@@ -460,10 +460,11 @@ pio run -t upload</code></pre>
   <p>Das Board hat nur ein Funkteil. Es kann entweder auf 5,9 GHz mithören oder auf 2,4 GHz per Bluetooth senden, nie beides zugleich. Deshalb wechselt es ständig hin und her:</p>
   <div class="tw"><table>
    <tr><th>Zustand</th><th>Mithören</th><th>Bluetooth</th></tr>
-   <tr><td>kein Handy verbunden</td><td>1 Sekunde</td><td>1 Sekunde</td></tr>
-   <tr><td>Handy verbunden</td><td>0,5 Sekunden</td><td>0,4 Sekunden</td></tr>
+   <tr><td>nichts verbunden</td><td>1 Sekunde</td><td>1 Sekunde</td></tr>
+   <tr><td>Handy über Bluetooth</td><td>0,5 Sekunden</td><td>0,4 Sekunden</td></tr>
+   <tr><td>App oder PC über USB</td><td>durchgehend</td><td>pausiert</td></tr>
   </table></div>
-  <p>Während der Bluetooth-Zeit gehen Nachrichten verloren. Weil Fahrzeuge ständig neue senden, fällt das auf der Karte kaum auf. Der Wechsel läuft auch weiter, wenn du USB benutzt, damit ein Handy das Board jederzeit über Bluetooth finden kann. Die Zeiten lassen sich in der App unter <b>BLE-Coex-Cycle</b> ändern.</p>
+  <p>Während der Bluetooth-Zeit gehen Nachrichten verloren. Weil Fahrzeuge ständig neue senden, fällt das auf der Karte kaum auf. <b>Über USB gibt es diese Lücken nicht:</b> Sobald die App oder ein PC dort mitliest, pausiert Bluetooth und das Board hört durchgehend zu. Etwa zwei Sekunden nach dem Trennen ist es wieder über Bluetooth zu finden. Hängt es nur an einem Ladegerät, läuft Bluetooth normal weiter. Die Zeiten lassen sich in der App unter <b>BLE-Coex-Cycle</b> ändern.</p>
   <h3>Sicherheit und Datenschutz</h3>
   <ul>
    <li><b>Offen, aber unterschrieben:</b> Die meisten Nachrichten sind nicht verschlüsselt, jeder darf sie lesen. Die Unterschrift beweist, dass der Absender echt ist. Das grüne Schloss in der App zeigt, dass es eine gibt. Geprüft wird sie nicht.</li>
@@ -539,10 +540,11 @@ pio run -t upload</code></pre>
   <p>The board has only one radio. It can either listen on 5.9 GHz or transmit via Bluetooth on 2.4 GHz, never both at once. It therefore keeps switching:</p>
   <div class="tw"><table>
    <tr><th>State</th><th>Listening</th><th>Bluetooth</th></tr>
-   <tr><td>no phone connected</td><td>1 second</td><td>1 second</td></tr>
-   <tr><td>phone connected</td><td>0.5 seconds</td><td>0.4 seconds</td></tr>
+   <tr><td>nothing connected</td><td>1 second</td><td>1 second</td></tr>
+   <tr><td>phone via Bluetooth</td><td>0.5 seconds</td><td>0.4 seconds</td></tr>
+   <tr><td>app or PC via USB</td><td>all the time</td><td>paused</td></tr>
   </table></div>
-  <p>Messages are lost during the Bluetooth time. As vehicles keep sending new ones, this is hardly noticeable on the map. The switching also continues when you use USB, so that a phone can find the board via Bluetooth at any time. You can change the times in the app under <b>BLE coex cycle</b>.</p>
+  <p>Messages are lost during the Bluetooth time. As vehicles keep sending new ones, this is hardly noticeable on the map. <b>There are no such gaps via USB:</b> as soon as the app or a PC reads there, Bluetooth pauses and the board listens all the time. About two seconds after disconnecting, it can be found via Bluetooth again. If it is only connected to a charger, Bluetooth keeps running as usual. You can change the times in the app under <b>BLE coex cycle</b>.</p>
   <h3>Security and privacy</h3>
   <ul>
    <li><b>Open but signed:</b> most messages are not encrypted, anyone can read them. The signature proves that the sender is genuine. The green lock in the app shows that there is one. It is not verified.</li>
@@ -585,7 +587,7 @@ pio run -t upload</code></pre>
    <tr><td>Die Installation bricht ab oder das Board startet nicht</td><td>Die Chip-Revision prüfen: <code>esptool --chip esp32c5 chip-id</code> muss 1.0 bis 1.99 zeigen.</td></tr>
    <tr><td>Verbunden, aber keine Nachrichten</td><td>Oft ist einfach kein Sender in der Nähe. Antenne prüfen und an einer größeren Straße oder modernen Ampel versuchen.</td></tr>
    <tr><td>Geht überhaupt etwas?</td><td>Über USB kommt bei jedem Start des Boards eine Testnachricht (<code>DEADBEEF…</code>). Steht sie im Log, funktionieren Board und Verbindung.</td></tr>
-   <tr><td>Die App findet das Board nicht über Bluetooth</td><td>Bluetooth und die Berechtigungen der App prüfen. Es kann ein paar Sekunden dauern, weil das Board zwischen Empfang und Bluetooth wechselt.</td></tr>
+   <tr><td>Die App findet das Board nicht über Bluetooth</td><td>Bluetooth und die Berechtigungen der App prüfen. Es kann ein paar Sekunden dauern, weil das Board zwischen Empfang und Bluetooth wechselt. Liest gerade ein anderes Gerät über USB mit, pausiert Bluetooth.</td></tr>
   </table></div>
  </div>
  <div data-l="en">
@@ -595,7 +597,7 @@ pio run -t upload</code></pre>
    <tr><td>The installation stops or the board does not start</td><td>Check the chip revision: <code>esptool --chip esp32c5 chip-id</code> must show 1.0 to 1.99.</td></tr>
    <tr><td>Connected, but no messages</td><td>Often there is simply no transmitter nearby. Check the antenna and try at a larger road or a modern traffic light.</td></tr>
    <tr><td>Does anything work at all?</td><td>Over USB, a test message (<code>DEADBEEF…</code>) arrives on every start of the board. If it shows up in the log, board and connection work.</td></tr>
-   <tr><td>The app does not find the board via Bluetooth</td><td>Check Bluetooth and the app’s permissions. It can take a few seconds because the board switches between reception and Bluetooth.</td></tr>
+   <tr><td>The app does not find the board via Bluetooth</td><td>Check Bluetooth and the app’s permissions. It can take a few seconds because the board switches between reception and Bluetooth. If another device is reading via USB, Bluetooth is paused.</td></tr>
   </table></div>
  </div>
 </section></div>

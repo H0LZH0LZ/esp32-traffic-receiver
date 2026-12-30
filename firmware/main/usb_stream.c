@@ -6,6 +6,7 @@
 
 #include "driver/usb_serial_jtag.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "esp_log.h"
 #include "nvs.h"
@@ -20,10 +21,13 @@
 
 static const char TAG[] = "USB_STREAM";
 static bool s_ready;
+/* Kopf und Inhalt einer Nachricht müssen zusammenbleiben, sonst verwirft sie die App */
+static SemaphoreHandle_t s_schreiben;
 
 void usb_stream_init(void)
 {
     if (s_ready) return;
+    if (!s_schreiben) s_schreiben = xSemaphoreCreateMutex();
 
     usb_serial_jtag_driver_config_t cfg = USB_SERIAL_JTAG_DRIVER_CONFIG_DEFAULT();
     cfg.tx_buffer_size = 4096;
@@ -51,11 +55,32 @@ void usb_stream_publish_packet(const uint8_t *payload, uint16_t len, uint32_t se
         (uint8_t)(len  & 0xff), (uint8_t)((len  >>  8) & 0xff),
     };
 
+    xSemaphoreTake(s_schreiben, portMAX_DELAY);
     usb_serial_jtag_write_bytes(hdr, sizeof(hdr), pdMS_TO_TICKS(50));
     if (len > 0) {
         usb_serial_jtag_write_bytes(payload, len, pdMS_TO_TICKS(50));
     }
+    xSemaphoreGive(s_schreiben);
     led_pulse_usb_tx();
+}
+
+void usb_stream_write_text(const char *text, size_t len)
+{
+    if (!s_ready) return;
+    xSemaphoreTake(s_schreiben, portMAX_DELAY);
+    usb_serial_jtag_write_bytes((const uint8_t *)text, len, pdMS_TO_TICKS(20));
+    xSemaphoreGive(s_schreiben);
+}
+
+/* Liest am anderen Ende ein Programm mit? Ein Ladegerät holt nichts ab, ein PC
+ * oder Handy erst, wenn dort jemand die Verbindung geöffnet hat. Neue Testdaten
+ * gibt es nur, wenn die alten weg sind, sonst liefe der Puffer voll.
+ * Die App überliest das Leerzeichen zwischen zwei Nachrichten. */
+bool usb_stream_wird_gelesen(void)
+{
+    if (!s_ready || !usb_serial_jtag_is_connected()) return false;
+    if (usb_serial_jtag_wait_tx_done(0) == ESP_OK) usb_stream_write_text(" ", 1);
+    return usb_serial_jtag_wait_tx_done(pdMS_TO_TICKS(100)) == ESP_OK;
 }
 
 void usb_stream_send_test_frame(void)

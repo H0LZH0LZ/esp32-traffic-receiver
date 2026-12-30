@@ -21,6 +21,8 @@
 
 #include "cmd_sniffer.h"
 #include "led.h"
+#include "usb_stream.h"
+#include "usb_vorrang.h"
 
 /* Private NimBLE API: forces the controller's public address. Used here so
  * old Android stacks (Galaxy S6 / AOSP) accept the advertiser — they ignore
@@ -129,7 +131,7 @@ static void dbg_printf(const char *fmt, ...)
     if (n > (int)sizeof(line) - 2) n = sizeof(line) - 2;
     line[n++] = '\r';
     line[n++] = '\n';
-    usb_serial_jtag_write_bytes((const uint8_t *)line, n, pdMS_TO_TICKS(20));
+    usb_stream_write_text(line, n);
 }
 
 static int chr_access_cb(uint16_t conn_handle, uint16_t attr_handle,
@@ -458,8 +460,22 @@ static void coex_window_task(void *arg)
     sniffer_pause();
     chunked_delay(CYC_DISC_BLE, false);
     int n = 0;
+    usb_vorrang_t usb = {0};
     for (;;) {
         bool connected = (s_conn_handle != BLE_HS_CONN_HANDLE_NONE);
+        /* Liest jemand über USB mit und ist kein Handy über Bluetooth verbunden,
+         * bleibt das Funkteil durchgehend auf Empfang. Bluetooth kommt etwa 2 s
+         * nach dem Ende der USB-Verbindung zurück. */
+        if (!connected && usb_vorrang(&usb, usb_stream_wird_gelesen())) {
+            dbg_printf("[bt] Pause, USB liest mit");
+            sniffer_resume();
+            do {
+                vTaskDelay(pdMS_TO_TICKS(USB_VORRANG_PRUEFEN_MS));
+            } while (usb_vorrang(&usb, usb_stream_wird_gelesen()) &&
+                     s_conn_handle == BLE_HS_CONN_HANDLE_NONE);
+            sniffer_pause();
+            continue;
+        }
         /* Freshly connected but the client hasn't subscribed to notifications
          * yet: keep the radio on BLE (skip sniffing) so the link can settle —
          * in particular so the 5 s supervision-timeout parameter update can

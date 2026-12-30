@@ -34,7 +34,10 @@ Do not use the V2X2MAP Windows installer here, it writes the firmware for the Wa
 
 ## Case
 
-![Case with antenna](docs/img/gehaeuse.png)
+<img src="docs/img/gehaeuse-vorne.png" width="49%" alt="Case with antenna">
+<img src="docs/img/gehaeuse-hinten.png" width="49%" alt="Case with antenna">
+<img src="docs/img/gehaeuse-offen.png" width="49%" alt="Case with antenna">
+<img src="docs/img/gehaeuse-antenne.png" width="49%" alt="Case with antenna">
 
 The print files are in [`gehaeuse/`](gehaeuse/), as 3MF for the Bambu Lab A1 mini and as STL. **Draft, not printed yet**, so make a test print first: PLA, 0.2 mm layers, 3 walls, 25 % infill, no supports. ASA is better for the car, scaled to 100.5 %.
 

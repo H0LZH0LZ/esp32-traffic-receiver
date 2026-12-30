@@ -135,6 +135,8 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 .intro .shots img{border:1px solid var(--line);image-rendering:auto}
 .pics.phone{grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}
 .pics img{border:1px solid var(--line)}
+/* Gehäuse: durchsichtige Bilder, alle gleich groß */
+.pics.frei{grid-template-columns:repeat(2,1fr)}.pics.frei img{border:0;background:none}
 </style>
 <!-- ESP Web Tools (Apache License 2.0): flasht per WebSerial aus dem Browser -->
 <script type="module" src="ewt/install-button.js"></script>
@@ -242,9 +244,11 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   <p class="warn">Antenne nur anstecken, wenn das Board stromlos ist. Antennen, die nur 2,4 GHz können, sind ungeeignet.</p>
   <h3 id="case">Gehäuse zum Drucken</h3>
   <p class="warn"><b>Entwurf:</b> Das Gehäuse wurde noch nicht gedruckt. Mach zuerst einen Testdruck.</p>
-  <div class="pics">
-   <figure><img src="img/gehaeuse.png" width="1600" height="1100" alt=""><figcaption>Mit Antenne, von vorne und von hinten</figcaption></figure>
-   <figure><img src="img/gehaeuse-innen.png" width="1280" height="960" alt=""><figcaption>Ohne Deckel, mit eingelegtem Board</figcaption></figure>
+  <div class="pics frei">
+   <figure><img src="img/gehaeuse-vorne.png" width="1200" height="900" alt=""><figcaption>Von vorne mit der USB-Buchse</figcaption></figure>
+   <figure><img src="img/gehaeuse-hinten.png" width="1200" height="900" alt=""><figcaption>Von hinten mit dem Loch für die Antennenverschraubung</figcaption></figure>
+   <figure><img src="img/gehaeuse-offen.png" width="1200" height="900" alt=""><figcaption>Ohne Deckel, mit eingelegtem Board</figcaption></figure>
+   <figure><img src="img/gehaeuse-antenne.png" width="1200" height="900" alt=""><figcaption>Mit Antenne</figcaption></figure>
   </div>
   <p>Der Deckel rastet ohne Schrauben ein. Zwei größere Waben liegen über den Tasten B und R, die du mit einer Büroklammer drückst. Das Kabel liegt als Schlaufe über dem Board, nicht über den Tasten.</p>
   <p><a href="gehaeuse/gehaeuse-komplett.3mf" download>3MF (Bambu Lab A1 mini)</a> · <a href="gehaeuse/gehaeuse.stl" download>Gehäuse (STL)</a> · <a href="gehaeuse/deckel.stl" download>Deckel (STL)</a></p>
@@ -265,9 +269,11 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   <p class="warn">Only attach the antenna while the board is unpowered. Antennas for 2.4 GHz only are not suitable.</p>
   <h3 id="case-en">Printable case</h3>
   <p class="warn"><b>Draft:</b> the case has not been printed yet. Make a test print first.</p>
-  <div class="pics">
-   <figure><img src="img/gehaeuse.png" width="1600" height="1100" alt=""><figcaption>With antenna, from the front and the back</figcaption></figure>
-   <figure><img src="img/gehaeuse-innen.png" width="1280" height="960" alt=""><figcaption>Without the lid, with the board inserted</figcaption></figure>
+  <div class="pics frei">
+   <figure><img src="img/gehaeuse-vorne.png" width="1200" height="900" alt=""><figcaption>From the front with the USB socket</figcaption></figure>
+   <figure><img src="img/gehaeuse-hinten.png" width="1200" height="900" alt=""><figcaption>From the back with the hole for the antenna connector</figcaption></figure>
+   <figure><img src="img/gehaeuse-offen.png" width="1200" height="900" alt=""><figcaption>Without the lid, with the board inserted</figcaption></figure>
+   <figure><img src="img/gehaeuse-antenne.png" width="1200" height="900" alt=""><figcaption>With antenna</figcaption></figure>
   </div>
   <p>The lid snaps on without screws. Two larger honeycomb cells sit above the buttons B and R, which you press with a paper clip. The cable lies in a loop above the board, not above the buttons.</p>
   <p><a href="gehaeuse/gehaeuse-komplett.3mf" download>3MF (Bambu Lab A1 mini)</a> · <a href="gehaeuse/gehaeuse.stl" download>Case (STL)</a> · <a href="gehaeuse/deckel.stl" download>Lid (STL)</a></p>

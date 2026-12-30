@@ -34,7 +34,10 @@ Den Windows-Installer von V2X2MAP hier nicht benutzen, er spielt die Firmware f�
 
 ## Gehäuse
 
-![Gehäuse mit Antenne](docs/img/gehaeuse.png)
+<img src="docs/img/gehaeuse-vorne.png" width="49%" alt="Gehäuse mit Antenne">
+<img src="docs/img/gehaeuse-hinten.png" width="49%" alt="Gehäuse mit Antenne">
+<img src="docs/img/gehaeuse-offen.png" width="49%" alt="Gehäuse mit Antenne">
+<img src="docs/img/gehaeuse-antenne.png" width="49%" alt="Gehäuse mit Antenne">
 
 In [`gehaeuse/`](gehaeuse/) liegen die Druckdateien, als 3MF für den Bambu Lab A1 mini und als STL. **Entwurf, noch nicht gedruckt**, also zuerst einen Testdruck machen: PLA, 0,2 mm Schichthöhe, 3 Wände, 25 % Füllung, ohne Stützen. Fürs Auto besser ASA, dafür auf 100,5 % skalieren.
 

@@ -137,6 +137,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 .pics img{border:1px solid var(--line)}
 /* Gehäuse: durchsichtige Bilder, alle gleich groß */
 .pics.frei{grid-template-columns:repeat(2,1fr)}.pics.frei img{border:0;background:none}
+.doc .urs{width:auto;min-width:min(100%,440px)}.doc .urs td{padding:5px 8px}
 /* Telegramm: je Schicht eine Farbe */
 .tele{font:12.5px/1.9 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:var(--rad);padding:10px 12px;margin:10px 0}
 .tele span{padding:2px 3px;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
@@ -520,7 +521,34 @@ pio run -t upload</code></pre>
    <tr><td>Zusatz</td><td>etwa gesperrte Fahrstreifen und Tempolimit bei Baustellen</td></tr>
   </table></div>
   <p><b>Wie eine Warnung endet:</b> Entweder läuft ihre Gültigkeit ab, oder der Absender hebt sie selbst auf. Es gibt noch einen dritten Weg: Kommt ein anderes Fahrzeug an der Stelle vorbei und die Gefahr ist weg, darf es die Warnung widerrufen.</p>
-  <p><b>Alle Ursachen der Norm:</b> <b>1</b> Verkehrsstau · <b>2</b> Unfall · <b>3</b> Baustelle · <b>6</b> Glätte · <b>9</b> Schlechte Fahrbahn · <b>10</b> Hindernis auf der Fahrbahn · <b>11</b> Tier auf der Fahrbahn · <b>12</b> Person auf der Fahrbahn · <b>14</b> Falschfahrer · <b>15</b> Rettung und Bergung · <b>17</b> Extremes Wetter · <b>18</b> Schlechte Sicht · <b>19</b> Starker Niederschlag · <b>26</b> Langsames Fahrzeug · <b>27</b> Gefährliches Stauende · <b>91</b> Fahrzeugpanne · <b>92</b> Nach einem Unfall · <b>93</b> Gesundheitlicher Notfall · <b>94</b> Stehendes Fahrzeug · <b>95</b> Einsatzfahrzeug nähert sich · <b>96</b> Gefährliche Kurve · <b>97</b> Kollisionsgefahr · <b>98</b> Vorfahrt oder Rot missachtet · <b>99</b> Gefährliche Situation</p>
+  <p><b>Alle Ursachen der Norm:</b></p>
+  <div class="tw"><table class="urs">
+   <tr><th>Bereich</th><th>Nummer</th><th>Ursache</th></tr>
+   <tr><td rowspan="5"><b>Verkehr</b></td><td>1</td><td>Verkehrsstau</td></tr>
+   <tr><td>27</td><td>Gefährliches Stauende</td></tr>
+   <tr><td>26</td><td>Langsames Fahrzeug</td></tr>
+   <tr><td>94</td><td>Stehendes Fahrzeug</td></tr>
+   <tr><td>14</td><td>Falschfahrer</td></tr>
+   <tr><td rowspan="5"><b>Unfall und Panne</b></td><td>2</td><td>Unfall</td></tr>
+   <tr><td>92</td><td>Nach einem Unfall</td></tr>
+   <tr><td>91</td><td>Fahrzeugpanne</td></tr>
+   <tr><td>93</td><td>Gesundheitlicher Notfall</td></tr>
+   <tr><td>15</td><td>Rettung und Bergung</td></tr>
+   <tr><td rowspan="2"><b>Baustelle und Einsatz</b></td><td>3</td><td>Baustelle</td></tr>
+   <tr><td>95</td><td>Einsatzfahrzeug nähert sich</td></tr>
+   <tr><td rowspan="6"><b>Fahrbahn</b></td><td>6</td><td>Glätte</td></tr>
+   <tr><td>9</td><td>Schlechte Fahrbahn</td></tr>
+   <tr><td>10</td><td>Hindernis auf der Fahrbahn</td></tr>
+   <tr><td>11</td><td>Tier auf der Fahrbahn</td></tr>
+   <tr><td>12</td><td>Person auf der Fahrbahn</td></tr>
+   <tr><td>96</td><td>Gefährliche Kurve</td></tr>
+   <tr><td rowspan="3"><b>Wetter</b></td><td>17</td><td>Extremes Wetter</td></tr>
+   <tr><td>18</td><td>Schlechte Sicht</td></tr>
+   <tr><td>19</td><td>Starker Niederschlag</td></tr>
+   <tr><td rowspan="3"><b>Akute Gefahr</b></td><td>97</td><td>Kollisionsgefahr</td></tr>
+   <tr><td>98</td><td>Vorfahrt oder Rot missachtet</td></tr>
+   <tr><td>99</td><td>Gefährliche Situation</td></tr>
+  </table></div>
   <p><b>MAPEM und SPATEM, das Ampelpaar.</b> Die beiden ergeben nur zusammen Sinn. Die <b>MAPEM</b> ist der Plan der Kreuzung: Sie beschreibt jede Fahrspur, wohin man von dort fahren darf und welche <b>Signalgruppe</b> dafür gilt. Die <b>SPATEM</b> sagt zu jeder Signalgruppe, was sie gerade zeigt, und oft auch, wann sie umschaltet. Erst beides zusammen ergibt: „Deine Spur hat noch 12 Sekunden Rot.“</p>
   <div class="tw"><table>
    <tr><th>Zustand in der SPATEM</th><th>Bedeutung</th></tr>
@@ -530,7 +558,7 @@ pio run -t upload</code></pre>
    <tr><td>protected-Movement-Allowed</td><td>Grün mit freier Fahrt, zum Beispiel ein grüner Pfeil</td></tr>
    <tr><td>permissive- und protected-clearance</td><td>Gelb, Kreuzung räumen</td></tr>
   </table></div>
-  <p>Die App liest alle Signalgruppen einer Kreuzung. Die Zuordnung zur Spur wertet sie noch nicht aus. Eine Farbe zeigt sie deshalb nur, wenn sie für alle Spuren gilt, sonst steht dort „je Spur verschieden“.</p>
+  <p>Die App setzt beides zusammen: <b>Zoomst du nah an eine Kreuzung heran, zeichnet sie die Fahrspuren ein und färbt jeden Weg nach seiner Ampel.</b> Freie Wege sind kräftig, gesperrte dünn. Kommt 5 Sekunden lang nichts Neues, werden sie grau. In der Liste steht nur dann eine Farbe, wenn sie für alle Spuren gilt, sonst „je Spur verschieden“.</p>
   <p><b>SREM und SSEM, Bitte und Antwort.</b> Ein Bus schickt der Ampel eine SREM: wer er ist, an welche Kreuzung er kommt, von wo nach wo er fährt und wann er da ist. Er kann auch gleich für mehrere Kreuzungen auf seiner Strecke anfragen. Die Ampel antwortet mit einer SSEM: Die Bitte ist angenommen, gestrichen oder zurückgestellt, etwa weil gerade ein Rettungswagen kommt. Auch Schranken lassen sich so öffnen.</p>
   <p><b>IVIM, das Schild im Auto.</b> Sie überträgt Verkehrszeichen samt dem Bereich, in dem sie gelten.</p>
   <h3>So ist eine Nachricht verpackt</h3>
@@ -599,7 +627,7 @@ pio run -t upload</code></pre>
   <h3>Grenzen</h3>
   <ul>
    <li>Nur ein Teil der Autos und Ampeln sendet überhaupt. Manche Hersteller setzen auf die Mobilfunktechnik C-V2X, die dieses Board nicht empfängt.</li>
-   <li>Meist zeigt eine Kreuzung je Spur eine andere Farbe. Die App nennt dir dann keine. <b>Es zählt immer die echte Ampel.</b></li>
+   <li>Auf welcher Spur du gerade stehst, weiß die App nicht, dafür ist die Ortung des Handys zu ungenau. <b>Es zählt immer die echte Ampel.</b></li>
    <li>Metall und beschichtete Scheiben dämpfen den Empfang stark. Eine Antenne mit freier Sicht bringt am meisten.</li>
   </ul>
   <h3>Weitere Fachbegriffe</h3>
@@ -716,7 +744,34 @@ pio run -t upload</code></pre>
    <tr><td>Extras</td><td>such as closed lanes and speed limits at road works</td></tr>
   </table></div>
   <p><b>How a warning ends:</b> either its validity expires or the sender cancels it. There is also a third way: if another vehicle passes the place and the hazard is gone, it may revoke the warning.</p>
-  <p><b>All causes in the standard:</b> <b>1</b> Traffic jam · <b>2</b> Accident · <b>3</b> Roadworks · <b>6</b> Slippery road · <b>9</b> Hazardous road surface · <b>10</b> Obstacle on the road · <b>11</b> Animal on the road · <b>12</b> Person on the road · <b>14</b> Wrong-way driver · <b>15</b> Rescue and recovery · <b>17</b> Extreme weather · <b>18</b> Reduced visibility · <b>19</b> Heavy precipitation · <b>26</b> Slow vehicle · <b>27</b> Dangerous end of queue · <b>91</b> Vehicle breakdown · <b>92</b> Post crash · <b>93</b> Human problem · <b>94</b> Stationary vehicle · <b>95</b> Emergency vehicle approaching · <b>96</b> Dangerous curve · <b>97</b> Collision risk · <b>98</b> Signal violation · <b>99</b> Dangerous situation</p>
+  <p><b>All causes in the standard:</b></p>
+  <div class="tw"><table class="urs">
+   <tr><th>Area</th><th>Number</th><th>Cause</th></tr>
+   <tr><td rowspan="5"><b>Traffic</b></td><td>1</td><td>Traffic jam</td></tr>
+   <tr><td>27</td><td>Dangerous end of queue</td></tr>
+   <tr><td>26</td><td>Slow vehicle</td></tr>
+   <tr><td>94</td><td>Stationary vehicle</td></tr>
+   <tr><td>14</td><td>Wrong-way driver</td></tr>
+   <tr><td rowspan="5"><b>Accident and breakdown</b></td><td>2</td><td>Accident</td></tr>
+   <tr><td>92</td><td>Post crash</td></tr>
+   <tr><td>91</td><td>Vehicle breakdown</td></tr>
+   <tr><td>93</td><td>Human problem</td></tr>
+   <tr><td>15</td><td>Rescue and recovery</td></tr>
+   <tr><td rowspan="2"><b>Roadworks and emergency</b></td><td>3</td><td>Roadworks</td></tr>
+   <tr><td>95</td><td>Emergency vehicle approaching</td></tr>
+   <tr><td rowspan="6"><b>Road</b></td><td>6</td><td>Slippery road</td></tr>
+   <tr><td>9</td><td>Hazardous road surface</td></tr>
+   <tr><td>10</td><td>Obstacle on the road</td></tr>
+   <tr><td>11</td><td>Animal on the road</td></tr>
+   <tr><td>12</td><td>Person on the road</td></tr>
+   <tr><td>96</td><td>Dangerous curve</td></tr>
+   <tr><td rowspan="3"><b>Weather</b></td><td>17</td><td>Extreme weather</td></tr>
+   <tr><td>18</td><td>Reduced visibility</td></tr>
+   <tr><td>19</td><td>Heavy precipitation</td></tr>
+   <tr><td rowspan="3"><b>Immediate danger</b></td><td>97</td><td>Collision risk</td></tr>
+   <tr><td>98</td><td>Signal violation</td></tr>
+   <tr><td>99</td><td>Dangerous situation</td></tr>
+  </table></div>
   <p><b>MAPEM and SPATEM, the traffic light pair.</b> The two only make sense together. The <b>MAPEM</b> is the plan of the intersection: it describes each lane, where you may go from there and which <b>signal group</b> applies. The <b>SPATEM</b> says for each signal group what it is showing right now and often also when it will change. Only both together tell you: “Your lane has 12 more seconds of red.”</p>
   <div class="tw"><table>
    <tr><th>State in the SPATEM</th><th>Meaning</th></tr>
@@ -726,7 +781,7 @@ pio run -t upload</code></pre>
    <tr><td>protected-Movement-Allowed</td><td>green with free passage, for example a green arrow</td></tr>
    <tr><td>permissive- and protected-clearance</td><td>amber, clear the intersection</td></tr>
   </table></div>
-  <p>The app reads all signal groups of an intersection. It does not yet evaluate which one belongs to which lane. It therefore only shows a colour if it applies to all lanes, otherwise it says “differs by lane”.</p>
+  <p>The app puts both together: <b>zoom in close to an intersection and it draws the lanes and colours each path according to its traffic light.</b> Open paths are bold, blocked ones thin. If nothing new arrives for 5 seconds, they turn grey. The list only shows a colour if it applies to all lanes, otherwise it says “differs by lane”.</p>
   <p><b>SREM and SSEM, request and reply.</b> A bus sends an SREM to the traffic light: who it is, which intersection it is approaching, from where to where it is going and when it will be there. It can also ask for several intersections along its route at once. The traffic light replies with an SSEM: the request is granted, cancelled or given a lower priority, for example because an ambulance is coming. Barriers can be opened this way too.</p>
   <p><b>IVIM, the sign in the car.</b> It transmits road signs together with the area where they apply.</p>
   <h3>How a message is packed</h3>
@@ -795,7 +850,7 @@ pio run -t upload</code></pre>
   <h3>Limits</h3>
   <ul>
    <li>Only some cars and traffic lights transmit at all. Some manufacturers use the mobile radio technology C-V2X, which this board cannot receive.</li>
-   <li>An intersection usually shows different colours for different lanes. The app then does not name one. <b>The real traffic light always counts.</b></li>
+   <li>The app does not know which lane you are in, the phone’s positioning is too imprecise for that. <b>The real traffic light always counts.</b></li>
    <li>Metal and coated windows weaken reception a lot. An antenna with a clear view helps most.</li>
   </ul>
   <h3>More technical terms</h3>

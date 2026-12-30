@@ -59,6 +59,7 @@ Etwa 3 Sekunden nach dem Start beginnt der Empfang, bis dahin blinkt die LED lan
 - Flash: Aufteilung für 8 MB statt 4 MB
 - Entfernt, weil auf dem Board nicht vorhanden: LAN (W5500), SD-Karte, Temperatursensor
 - App: Aussehen der anderen Projekte, Erklärungen zu Fachbegriffen, Sprachwahl, dunkle Karte ohne fremden Anbieter
+- Die App zeichnet Kreuzungen mit Fahrspuren und Ampelfarben auf die Karte, Warnungen und Ampeln liest sie nach der Norm aus
 - Bluetooth pausiert, solange die App oder ein PC über USB mitliest, das Board empfängt dann ohne Lücken
 - Unverändert: Empfang, USB- und Bluetooth-Protokoll
 

@@ -142,7 +142,7 @@ def pruefdaten():
 
 
 # ---- Beispielkreuzung für die Bilder ---------------------------------------
-LAT, LON, DREH = 48.13900, 11.56500, 0.0
+LAT, LON, DREH = 48.13150, 11.54950, 0.0  # Theresienwiese in München, dort ist Platz
 
 
 def beispiel():
@@ -169,9 +169,9 @@ def beispiel():
     for n, arm in enumerate(arme):
         # von außen gesehen fährt man auf der rechten Seite hinein, das ist nach außen blickend links
         ein[n] = [spur('vehicle', punkte(arm, -1.75), 1, 0), spur('vehicle', punkte(arm, -5.25), 1, 0)]
-        aus[n] = spur('vehicle', punkte(arm, 3.0), 0, 1)
+        aus[n] = [spur('vehicle', punkte(arm, 1.75), 0, 1), spur('vehicle', punkte(arm, 5.25), 0, 1)]
     for n in range(4):
-        gerade, links, rechts = aus[(n + 2) % 4], aus[(n + 1) % 4], aus[(n + 3) % 4]
+        gerade, links, rechts = aus[(n + 2) % 4][1], aus[(n + 1) % 4][0], aus[(n + 3) % 4][1]
         g = 1 if n % 2 == 0 else 3      # Nord-Süd: Gruppe 1, links 2; Ost-West: 3 und 4
         spuren[ein[n][0] - 1]['connectsTo'] = [{'connectingLane': {'lane': links}, 'signalGroup': g + 1}]
         spuren[ein[n][1] - 1]['connectsTo'] = [{'connectingLane': {'lane': gerade}, 'signalGroup': g},
@@ -179,7 +179,7 @@ def beispiel():
     for n, arm in enumerate(arme):      # Fußgängerüberwege
         w = math.radians(arm + DREH)
         q = lambda s: (round(100 * (8.5 * math.sin(w) + s * math.cos(w))), round(100 * (8.5 * math.cos(w) - s * math.sin(w))))
-        a, b = q(-8), q(6)
+        a, b = q(-7.5), q(7.5)
         k = spur('crosswalk', [a, (b[0] - a[0], b[1] - a[1])], 1, 1)
         spuren[k - 1]['connectsTo'] = [{'connectingLane': {'lane': k}, 'signalGroup': 5 if n % 2 == 0 else 6}]
     m = mapem([{'name': 'Beispielkreuzung', 'id': {'region': 49, 'id': 1234}, 'revision': 1,

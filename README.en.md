@@ -59,6 +59,7 @@ Reception starts about 3 seconds after power-on, until then the LED blinks slowl
 - Flash: layout for 8 MB instead of 4 MB
 - Removed because the board does not have them: Ethernet (W5500), SD card, temperature sensor
 - App: look of the other projects, explanations of technical terms, language selection, dark map without a third-party provider
+- The app draws intersections with lanes and traffic light colours on the map and reads warnings and traffic lights according to the standard
 - Bluetooth pauses while the app or a PC reads via USB, the board then receives without gaps
 - Unchanged: reception, USB and Bluetooth protocol
 

@@ -105,8 +105,10 @@ class KreuzungLayer(private val map: MapView, private val context: Context) : Ov
                     val k = 0.45f * hypot(z[0] - a[0], z[1] - a[1])
                     w.cubicTo(a[0] + ra[0] * k, a[1] + ra[1] * k, z[0] + rz[0] * k, z[1] + rz[1] * k, z[0], z[1])
                 }
-                val b = maxOf(0.9f * meter, 2.5f * dp)
-                linie(canvas, w, b + 2 * dp, 0xFF1C1C1E.toInt(), Paint.Cap.ROUND)
+                // Freie Wege kräftig, gesperrte schmal, sonst verdeckt das Rot die ganze Mitte
+                val frei = phase == SpatTemParser.Phase.GREEN || phase == SpatTemParser.Phase.YELLOW
+                val b = if (frei) maxOf(1.1f * meter, 3 * dp) else maxOf(0.45f * meter, 1.5f * dp)
+                if (frei) linie(canvas, w, b + 2 * dp, 0xFF1C1C1E.toInt(), Paint.Cap.ROUND)
                 linie(canvas, w, b, farbe(phase), Paint.Cap.ROUND)
             }
         }

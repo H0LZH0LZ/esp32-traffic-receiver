@@ -1,0 +1,3 @@
+ESP Web Tools 10.5.2 (https://github.com/esphome/esp-web-tools), Apache License 2.0 (siehe LICENSE).
+Geändert: deutsche Texte ergänzt, gebündelt mit esbuild.
+Unverändert übernommen aus https://github.com/H0LZH0LZ/esp32-mini-cpu, dort steht auch das Bauskript: tools/ewt-de/build.mjs

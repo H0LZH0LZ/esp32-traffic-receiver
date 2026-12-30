@@ -6,3 +6,4 @@ tests/build/
 *.key
 .vscode/
 .DS_Store
+site/

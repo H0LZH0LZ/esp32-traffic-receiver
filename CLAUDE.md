@@ -19,4 +19,7 @@ V2X-Empfänger (ITS-G5, 5,9 GHz) für ESP32-C5-Boards im XIAO-Format. Portierung
 - Empfang über undokumentierte Funktionen (`phy_11p_set`, `phy_change_channel`), daher ESP-IDF fest auf 6.1.
 - `mqtt.c` startet im Original nur über LAN. Ohne LAN läuft es nie an, auch nicht im WLAN-Modus.
 - Eigener Code: `led.c`, `led_muster.h`, `tests/`. Alles andere in `firmware/main` stammt aus dem Original.
-- Gebaut wird in GitHub Actions (`espressif/idf:v6.1`), das Ergebnis liegt dort als Artefakt.
+- `.github/workflows/projekt.yml` baut bei jedem Push Firmware (`espressif/idf:v6.1`), App und Projektseite und prüft sie. Veröffentlicht wird erst, wenn das Repository öffentlich ist und unter Settings → Pages als Quelle „GitHub Actions“ steht.
+- Projektseite: `web/site.html`, zusammengestellt von `tools/build_site.py`, geprüft von `tests/test_site.js`. Bilder in `docs/img/`.
+- Gehäuse: Druckdateien in `gehaeuse/`, bearbeitbares Modell: https://claude.ai/artifact/GxVfM6XRbuhAnMU3nrsoAM. Maße des Boards stammen aus dem KiCad-Projekt von Seeed (V1.1): USB-Buchse steht 2,32 mm über, Tasten 4,24 mm neben der Mitte. Noch nicht gedruckt.
+- Im Emulator-Test landen die Bilder zusätzlich als base64 im Protokoll, weil Artefakte aus der Claude-Umgebung nicht ladbar sind.

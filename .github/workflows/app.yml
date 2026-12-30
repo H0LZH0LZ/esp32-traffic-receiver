@@ -1,10 +1,9 @@
 name: Android-App
 
 on:
-  push:
-    branches: [main]
+  workflow_call:       # wird von projekt.yml aufgerufen
+  pull_request:
     paths: ['android/**', '.github/workflows/app.yml']
-  workflow_dispatch:
 
 permissions:
   contents: read

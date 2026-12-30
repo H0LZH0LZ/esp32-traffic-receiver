@@ -16,7 +16,7 @@ The pinout is that of the Seeed XIAO ESP32-C5. The clone probably matches, but t
 
 ## Installation
 
-1. On GitHub, open the latest green run of **Firmware** under **Actions**, download **firmware-xiao-esp32c5** at the bottom and unzip it.
+1. On GitHub, open the latest green run of **Projekt** under **Actions**, download **firmware-xiao-esp32c5** at the bottom and unzip it.
 2. Connect the board via USB-C and run in the unzipped folder:
 
 ```
@@ -28,9 +28,15 @@ esptool --chip esp32c5 write-flash 0x2000 bootloader.bin 0x8000 partition-table.
 
 `chip-id` shows the revision. `erase-flash` is only needed the first time and deletes all settings. If `esptool` does not find the board: hold **B**, press **R** briefly, release **B**.
 
-3. Install the Android app: under **Actions**, open the latest green run of **Android-App**, download **TrafficReceiver-App**, unzip it and open `TrafficReceiver.apk` on the phone. Then connect via USB or Bluetooth (name: `ITS-G5-RX`). If Android reports a conflict when updating, uninstall the old version first.
+3. Install the Android app: in the same run, download **TrafficReceiver-App**, unzip it and open `TrafficReceiver.apk` on the phone. Then connect via USB or Bluetooth (name: `ITS-G5-RX`). If Android reports a conflict when updating, uninstall the old version first.
 
 Do not use the V2X2MAP Windows installer here, it writes the firmware for the Waveshare board.
+
+## Case
+
+![Case with antenna](docs/img/gehaeuse.png)
+
+The print files are in [`gehaeuse/`](gehaeuse/), as 3MF for the Bambu Lab A1 mini and as STL. **Draft, not printed yet**, so make a test print first: PLA, 0.2 mm layers, 3 walls, 25 % infill, no supports. ASA is better for the car, scaled to 100.5 %.
 
 ## LED
 
@@ -49,6 +55,7 @@ Reception starts about 3 seconds after power-on, until then the LED blinks slowl
 - LED: single colour on GPIO 27, active low, instead of WS2812
 - Flash: layout for 8 MB instead of 4 MB
 - Removed because the board does not have them: Ethernet (W5500), SD card, temperature sensor
+- App: look of the other projects, explanations of technical terms, language selection, dark map without a third-party provider
 - Unchanged: reception, USB and Bluetooth protocol
 
 Without Ethernet the board itself sends nothing to the internet. Whether data is shared is set in the app.

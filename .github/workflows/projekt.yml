@@ -1,0 +1,56 @@
+name: Projekt
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: projekt
+  cancel-in-progress: true
+
+jobs:
+  firmware:
+    uses: ./.github/workflows/firmware.yml
+
+  app:
+    uses: ./.github/workflows/app.yml
+
+  seite:
+    name: Projektseite
+    needs: [firmware, app]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: fertig }
+      - name: Seite zusammenstellen
+        run: python3 tools/build_site.py fertig/firmware-xiao-esp32c5 fertig/TrafficReceiver-App/TrafficReceiver.apk
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Seite in Chromium prüfen
+        run: |
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+          mkdir -p tests/build
+          node tests/test_site.js
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+
+  # GitHub Pages braucht ein öffentliches Repository, bis dahin wird nur gebaut und geprüft
+  veroeffentlichen:
+    if: ${{ !github.event.repository.private }}
+    needs: seite
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -16,7 +16,7 @@ Die Belegung stammt vom Seeed XIAO ESP32-C5. Dass der Nachbau dieselbe hat, ist 
 
 ## Installation
 
-1. Auf GitHub unter **Actions** den neuesten grünen Lauf von **Firmware** öffnen, unten **firmware-xiao-esp32c5** laden und entpacken.
+1. Auf GitHub unter **Actions** den neuesten grünen Lauf von **Projekt** öffnen, unten **firmware-xiao-esp32c5** laden und entpacken.
 2. Board per USB-C anschließen und im entpackten Ordner:
 
 ```
@@ -28,9 +28,15 @@ esptool --chip esp32c5 write-flash 0x2000 bootloader.bin 0x8000 partition-table.
 
 `chip-id` zeigt die Revision. `erase-flash` ist nur beim ersten Mal nötig und löscht alle Einstellungen. Findet `esptool` das Board nicht: **B** halten, **R** kurz drücken, **B** loslassen.
 
-3. Die Android-App installieren: unter **Actions** den neuesten grünen Lauf von **Android-App** öffnen, **TrafficReceiver-App** laden, entpacken und `TrafficReceiver.apk` auf dem Handy öffnen. Dann per USB oder Bluetooth verbinden (Name: `ITS-G5-RX`). Meldet Android bei einem Update einen Konflikt, die alte Version vorher deinstallieren.
+3. Die Android-App installieren: im selben Lauf **TrafficReceiver-App** laden, entpacken und `TrafficReceiver.apk` auf dem Handy öffnen. Dann per USB oder Bluetooth verbinden (Name: `ITS-G5-RX`). Meldet Android bei einem Update einen Konflikt, die alte Version vorher deinstallieren.
 
 Den Windows-Installer von V2X2MAP hier nicht benutzen, er spielt die Firmware für das Waveshare-Board auf.
+
+## Gehäuse
+
+![Gehäuse mit Antenne](docs/img/gehaeuse.png)
+
+In [`gehaeuse/`](gehaeuse/) liegen die Druckdateien, als 3MF für den Bambu Lab A1 mini und als STL. **Entwurf, noch nicht gedruckt**, also zuerst einen Testdruck machen: PLA, 0,2 mm Schichthöhe, 3 Wände, 25 % Füllung, ohne Stützen. Fürs Auto besser ASA, dafür auf 100,5 % skalieren.
 
 ## LED
 
@@ -49,6 +55,7 @@ Etwa 3 Sekunden nach dem Start beginnt der Empfang, bis dahin blinkt die LED lan
 - LED: einfarbig an GPIO 27, leuchtet bei LOW, statt WS2812
 - Flash: Aufteilung für 8 MB statt 4 MB
 - Entfernt, weil auf dem Board nicht vorhanden: LAN (W5500), SD-Karte, Temperatursensor
+- App: Aussehen der anderen Projekte, Erklärungen zu Fachbegriffen, Sprachwahl, dunkle Karte ohne fremden Anbieter
 - Unverändert: Empfang, USB- und Bluetooth-Protokoll
 
 Ohne LAN schickt das Board selbst nichts ins Internet. Ob Daten weitergegeben werden, stellst du in der App ein.

@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Traffic Receiver für den XIAO ESP32-C5</title>
+<meta name="description" content="Empfängt, was Autos und Ampeln auf 5,9 GHz funken, und zeigt es auf dem Handy. Mit Firmware, Android-App und Gehäuse zum Drucken.">
+<script>
+// Sprache und Darstellung vor dem ersten Zeichnen setzen. Die Vorsilbe trennt sie von den anderen Projekten auf h0lzh0lz.github.io.
+var KEY='traffic.';
+try{const m=localStorage.getItem(KEY+'theme');if(m==='light'||m==='dark'){document.documentElement.dataset.theme=m;document.documentElement.style.colorScheme=m}
+ if(localStorage.getItem(KEY+'navoff')==='1')document.documentElement.classList.add('navoff');
+ const l=localStorage.getItem(KEY+'lang');document.documentElement.lang=l==='de'||l==='en'?l:((navigator.language||'de').slice(0,2)==='de'?'de':'en')}catch(e){}
+{const q=/[?&]lang=(de|en)\b/.exec(location.search);if(q)document.documentElement.lang=q[1]}   // ?lang=… erzwingt die Sprache, ohne sie zu merken</script>
+<style>
+/* Gestaltung und Aufbau aus esp32-mini-cpu (MIT), wie alle Projektseiten. Schrift Raleway (SIL OFL 1.1) */
+@font-face{font-family:'Raleway';src:url(font.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{--bg:#f2f2f5;--card:#fff;--fg:#000;--mute:#38383d;--line:#e3e3e8;--acc:#3f4348;--accfg:#fff;--card2:#f2f2f5;--hov:#e9e9ee;--rad:4px;
+ --sans:'Raleway',system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:#1c1c1e;--fg:#fff;--mute:#d0d0d6;--line:#2c2c2e;--acc:#c4c7cc;--accfg:#000;--card2:#000;--hov:#2c2c2e}}
+:root[data-theme="dark"]{--bg:#000;--card:#1c1c1e;--fg:#fff;--mute:#d0d0d6;--line:#2c2c2e;--acc:#c4c7cc;--accfg:#000;--card2:#000;--hov:#2c2c2e}
+*{box-sizing:border-box}
+b,strong{font-weight:600}
+html{background:var(--card)}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:300 16px/1.45 var(--sans);letter-spacing:.01em;font-variant-numeric:lining-nums;
+ -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webkit-text-size-adjust:100%;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+a{color:var(--acc)}
+/* Sprache: jeweils die andere ausblenden */
+html[lang="de"] [data-l="en"],html[lang="en"] [data-l="de"]{display:none!important}
+
+main{max-width:640px;margin:0 auto;padding:calc(80px + env(safe-area-inset-top)) 16px 32px}
+@media (min-width:1000px){main{max-width:760px}}
+/* Kopfleiste über die volle Breite, Titel links, Versions-Badge */
+h1{position:fixed;inset:0 0 auto;top:env(safe-area-inset-top);z-index:22;height:64px;margin:0;display:flex;align-items:center;
+ padding:0 16px 0 calc(env(safe-area-inset-left) + 68px);background:var(--card);border-bottom:1px solid var(--line);
+ font-size:17px;font-weight:600;letter-spacing:.01em}
+h1>span{white-space:nowrap;font-size:clamp(13px,4.4vw,17px)}
+h1 .ver{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:var(--rad);background:var(--acc);color:var(--accfg);font-size:12px;font-weight:600;letter-spacing:.02em;vertical-align:2px}
+#prog{position:fixed;top:env(safe-area-inset-top);left:0;right:0;height:3px;z-index:36;background:var(--acc);transform:scaleX(0);transform-origin:0 0;pointer-events:none}
+
+/* Abschnitte: fette Überschrift, Inhalt als Karte, aufklappbar */
+h2{display:flex;align-items:center;min-height:52px;margin:0;padding:0;font-size:18px;font-weight:700;scroll-margin-top:calc(env(safe-area-inset-top) + 64px)}
+h2 .num{margin-right:8px;color:var(--mute);font-weight:600}
+h2 .num~span{margin-right:auto}
+h2.coll{cursor:pointer;justify-content:space-between;user-select:none;-webkit-tap-highlight-color:transparent}
+h2.coll::after{content:"";width:8px;height:8px;margin:0 10px 4px 0;border:solid var(--acc);border-width:0 2px 2px 0;transition:transform .2s;transform:rotate(-135deg) translate(-2px,-2px)}
+.grp.closed>h2.coll::after{transform:rotate(45deg)}
+.grp.closed>section{display:none}
+section{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);margin:0 0 20px;padding:6px 16px}
+#allBtn{margin-left:auto;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card);color:var(--acc);font:600 13px var(--sans);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center}
+#allBtn:hover{background:var(--hov)}
+#allBtn .ic{width:14px;height:14px;margin-right:7px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:360px){#allBtn{width:40px;padding:0;justify-content:center}#allBtn .tx{display:none}#allBtn .ic{margin:0}}
+
+/* Überblick als Hero-Fläche: Animation vom Board + Kurzbeschreibung */
+.intro{padding:20px;border-top:4px solid var(--acc)}
+.intro img{display:block;width:100%;height:auto;border-radius:var(--rad);background:#000;image-rendering:pixelated}
+.intro [hidden]{display:none!important}
+.intro b{display:block;font-size:22px;line-height:1.2;margin:16px 0 8px}
+.intro p{margin:0;font-size:14px;color:var(--mute)}
+
+/* Links & Dokumente als Kacheln */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px;padding:0;border:0;background:transparent}
+.grp.closed>.tiles{display:none}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;min-height:76px;padding:12px 14px;
+ border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:var(--rad);background:var(--card);color:var(--fg);text-decoration:none;font-size:15px;font-weight:700}
+.row:hover{background:var(--hov)}
+.row .note{display:block;font-size:12.5px;line-height:1.35;color:var(--mute);margin-top:2px;font-weight:400}
+.row>span:last-child{color:var(--acc);font-size:18px;flex:none}
+
+/* Inhalte */
+.doc{font-size:15px;line-height:1.5;padding:4px 16px 10px}
+.doc p,.doc ul,.doc ol{margin:10px 0}.doc ul,.doc ol{padding-left:20px}.doc li{margin:3px 0}
+.doc h3{font-size:16px;font-weight:700;padding-left:10px;border-left:3px solid var(--acc);margin:34px 0 6px}
+.doc>div>h3:first-child{margin-top:16px}
+.doc table{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.35}
+.doc th{font-weight:600;text-align:left;color:var(--fg);background:var(--card2);padding:8px}
+.doc td{border-top:1px solid var(--line);padding:8px;vertical-align:top}
+.doc .tw{overflow-x:auto;margin:10px 0}
+.doc code{font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--card2);padding:1px 4px;border-radius:var(--rad)}
+.doc pre{font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--card2);border:1px solid var(--line);border-radius:var(--rad);padding:10px;overflow-x:auto}
+.doc .note,.doc .warn{border-left:3px solid var(--acc);background:var(--card2);border-radius:0 var(--rad) var(--rad) 0;padding:8px 12px;margin:10px 0;font-size:13px}
+.doc .warn{border-left-color:#b45309}
+.doc .step{display:flex;gap:10px;margin:10px 0}
+.doc .step b.n{flex:none;width:24px;height:24px;border-radius:var(--rad);background:var(--acc);color:var(--accfg);display:flex;align-items:center;justify-content:center;font-size:12px}
+.doc .small{font-size:12.5px;color:var(--mute)}
+.doc .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+kbd{font:600 12px var(--sans);border:1px solid var(--line);border-bottom-width:2px;border-radius:var(--rad);padding:0 5px;background:var(--card2)}
+
+/* Firmware im Browser installieren (ESP Web Tools) */
+esp-web-install-button{display:block;margin:10px 0 14px}
+.flashbtn{font:inherit;font-weight:700;font-size:16px;padding:12px 20px;border:0;border-radius:var(--rad);background:var(--acc);color:var(--accfg);cursor:pointer}
+.flashbtn:hover{filter:brightness(1.08)}
+.flashmsg{display:block;padding:10px 12px;border-left:4px solid #b45309;background:var(--card2);border-radius:var(--rad)}
+
+/* Seitenmenü */
+#menuBtn{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:calc(env(safe-area-inset-left) + 10px);z-index:30;width:44px;height:44px;padding:0;margin:0;
+ border:0;border-radius:var(--rad);background:transparent;color:var(--fg);font:600 22px/1 var(--sans);cursor:pointer}
+#menuBtn:hover{background:var(--hov)}
+#nav{position:fixed;top:0;bottom:0;left:0;z-index:40;width:min(78vw,280px);background:var(--card);border-right:1px solid var(--line);
+ padding:calc(env(safe-area-inset-top) + 16px) 12px 16px calc(env(safe-area-inset-left) + 12px);transform:translateX(-105%);transition:transform .25s ease;overflow-y:auto}
+#nav.open{transform:none}
+#nav h3{font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:4px 8px 12px}
+#nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:var(--rad);color:var(--fg);text-decoration:none;font-weight:400}
+#nav a:hover,#nav a.cur{background:var(--hov)}#nav a.cur{color:var(--acc)}
+#nav .navopt{margin:0 12px 10px}
+#nav .navopt+h3{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+#nav label{display:block;color:var(--mute);font-size:14px;margin:0 0 6px}
+#nav select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 10px;margin-bottom:6px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card2);color:var(--fg)}
+#shade{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s}
+#shade.open{opacity:1;pointer-events:auto}
+/* Breite Bildschirme: Menü bleibt links stehen (mit ☰ einklappbar) */
+@media (min-width:1100px){
+ #nav{transform:none;width:280px;z-index:20;top:calc(env(safe-area-inset-top) + 64px);padding-top:16px;transition:transform .25s ease,visibility 0s}
+ main,footer.copy{transition:margin-left .25s ease}
+ html.navoff #nav{transform:translateX(-105%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s}
+ html.navoff main,html.navoff footer.copy{margin-left:0}
+ main{margin-left:280px;max-width:none;padding:calc(80px + env(safe-area-inset-top)) 40px 40px}
+ main>*:not(h1){max-width:900px;margin-left:auto;margin-right:auto}
+ #shade{display:none}
+ footer.copy{margin-left:280px}}
+/* Fußzeile mit Copyright, ohne eigenen Hintergrund */
+footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;padding:8px 16px calc(24px + env(safe-area-inset-bottom))}
+/* Handy: Menü schließt nur über den Menüknopf oben links (✕), wie auf allen Projektseiten */
+@media (max-width:1099.98px){#menuBtn{z-index:45}#nav{padding-top:calc(env(safe-area-inset-top) + 64px)}}
+.intro .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border-radius:var(--rad);background:var(--acc);color:var(--accfg);font-weight:600;text-decoration:none}
+.btn.sec{background:var(--card2);color:var(--fg);border:1px solid var(--line)}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin:14px 0}
+.pics figure{margin:0}.pics img{display:block;width:100%;height:auto;border-radius:var(--rad);background:#000}.pics figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+.flashbtn{min-height:48px}
+.lh{grid-column:1/-1;margin:10px 0 -4px;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.intro .shots{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:480px;margin:0 auto}
+.intro .shots img{border:1px solid var(--line);image-rendering:auto}
+.pics.phone{grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}
+.pics img{border:1px solid var(--line)}
+</style>
+<!-- ESP Web Tools (Apache License 2.0): flasht per WebSerial aus dem Browser -->
+<script type="module" src="ewt/install-button.js"></script>
+</head>
+<body>
+<div id="prog" aria-hidden="true"></div>
+<button id="menuBtn" aria-label="Menü / Menu" aria-controls="nav" aria-expanded="false">☰</button>
+<nav id="nav" aria-hidden="true">
+ <div class="navopt"><label for="sLang"><span data-l="de">Sprache</span><span data-l="en">Language</span></label>
+  <select id="sLang"><option value="de">Deutsch</option><option value="en">English</option></select></div>
+ <div class="navopt"><label for="sTheme"><span data-l="de">Darstellung</span><span data-l="en">Appearance</span></label>
+  <select id="sTheme"><option value="auto">Automatisch</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></div>
+ <h3><span data-l="de">Abschnitte</span><span data-l="en">Sections</span></h3>
+ <a href="#project" class="cur"><span data-l="de">Projekt</span><span data-l="en">Project</span></a>
+ <a href="#links"><span data-l="de">Links &amp; Dokumente</span><span data-l="en">Links &amp; documents</span></a>
+ <a href="#overview"><span data-l="de">Überblick</span><span data-l="en">Overview</span></a>
+ <a href="#hardware"><span data-l="de">Hardware</span><span data-l="en">Hardware</span></a>
+ <a href="#install"><span data-l="de">Installation</span><span data-l="en">Installation</span></a>
+ <a href="#usage"><span data-l="de">Bedienung</span><span data-l="en">Operation</span></a>
+ <a href="#tech"><span data-l="de">Technik</span><span data-l="en">How it works</span></a>
+ <a href="#trouble"><span data-l="de">Fehlersuche</span><span data-l="en">Troubleshooting</span></a>
+ <a href="#origin"><span data-l="de">Herkunft und Lizenzen</span><span data-l="en">Origin and licenses</span></a>
+</nav>
+<div id="shade"></div>
+
+<main>
+<h1><span>Traffic Receiver<span class="ver">v__VERSION__</span></span></h1>
+
+<div class="grp"><h2 id="project"><span data-l="de">Projekt</span><span data-l="en">Project</span>
+ <button type="button" id="allBtn" data-open="1"></button></h2>
+<section class="intro">
+ <div class="shots" data-l="de"><img src="img/app-de-light-karte.jpg" width="540" height="1200" alt="App mit heller Karte von München"><img src="img/app-de-dark-aufgeklappt.jpg" width="540" height="1200" alt="App mit dunkler Karte und aufgeklappter Nachricht"></div>
+ <div class="shots" data-l="en"><img src="img/app-en-light-karte.jpg" width="540" height="1200" alt="App with a light map of Munich"><img src="img/app-en-dark-aufgeklappt.jpg" width="540" height="1200" alt="App with a dark map and an expanded message"></div>
+ <b data-l="de">Was funken Autos und Ampeln?</b><b data-l="en">What do cars and traffic lights transmit?</b>
+ <p data-l="de">Ein kleines ESP32-C5-Board empfängt die Nachrichten, die neuere Autos, Ampeln und Baustellen auf 5,9 GHz senden, und zeigt sie auf dem Android-Handy auf einer Karte. Die Nachrichten auf den Bildern sind erfundene Beispiele.</p>
+ <p data-l="en">A small ESP32-C5 board receives the messages that newer cars, traffic lights and road works send on 5.9 GHz and shows them on a map on an Android phone. The messages in the pictures are made-up examples.</p>
+</section></div>
+
+<div class="grp"><h2 id="links" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">Links &amp; Dokumente</span><span data-l="en">Links &amp; documents</span></h2>
+<section class="tiles">
+ <a class="row" data-l="de" href="https://github.com/H0LZH0LZ/esp32-traffic-receiver" target="_blank" rel="noopener"><span>GitHub<small class="note">Quellcode und Anleitung</small></span><span>›</span></a>
+ <a class="row" data-l="en" href="https://github.com/H0LZH0LZ/esp32-traffic-receiver/blob/main/README.en.md" target="_blank" rel="noopener"><span>GitHub<small class="note">Source code and guide</small></span><span>›</span></a>
+ <a class="row" data-l="de" href="#case"><span>Gehäuse<small class="note">Zum Selberdrucken, 44 × 23 × 14 mm</small></span><span>›</span></a>
+ <a class="row" data-l="en" href="#case-en"><span>Case<small class="note">To print yourself, 44 × 23 × 14 mm</small></span><span>›</span></a>
+ <p class="lh"><span data-l="de">Installieren</span><span data-l="en">Install</span></p>
+ <a class="row" href="#install"><span><span data-l="de">Firmware im Browser</span><span data-l="en">Firmware in the browser</span><small class="note"><span data-l="de">Mit Chrome oder Edge aufs Board spielen</span><span data-l="en">Put it on the board with Chrome or Edge</span></small></span><span>›</span></a>
+ <a class="row" href="TrafficReceiver.apk"><span><span data-l="de">Android-App</span><span data-l="en">Android app</span><small class="note"><span data-l="de">APK laden und auf dem Handy öffnen</span><span data-l="en">Download the APK and open it on the phone</span></small></span><span>›</span></a>
+ <a class="row" data-l="de" href="#espidf"><span>ESP-IDF<small class="note">Firmware selbst bauen</small></span><span>›</span></a>
+ <a class="row" data-l="en" href="#espidf-en"><span>ESP-IDF<small class="note">Build the firmware yourself</small></span><span>›</span></a>
+ <p class="lh"><span data-l="de">Vorbilder und Quellen</span><span data-l="en">Inspiration and sources</span></p>
+ <a class="row" href="https://github.com/pit711/v2x2map" target="_blank" rel="noopener"><span><span data-l="de">V2X2MAP</span><span data-l="en">V2X2MAP</span><small class="note"><span data-l="de">Grundlage von Firmware und App</span><span data-l="en">Basis of the firmware and app</span></small></span><span>›</span></a>
+ <a class="row" href="https://codeberg.org/opentrafficmap/its-g5-receiver-firmware" target="_blank" rel="noopener"><span><span data-l="de">OpenTrafficMap</span><span data-l="en">OpenTrafficMap</span><small class="note"><span data-l="de">Ursprung der Empfänger-Firmware</span><span data-l="en">Origin of the receiver firmware</span></small></span><span>›</span></a>
+ <a class="row" href="https://wiki.seeedstudio.com/xiao_esp32c5_getting_started/" target="_blank" rel="noopener"><span><span data-l="de">XIAO ESP32-C5</span><span data-l="en">XIAO ESP32-C5</span><small class="note"><span data-l="de">Unterlagen des Herstellers zum Board</span><span data-l="en">Manufacturer’s documents for the board</span></small></span><span>›</span></a>
+</section></div>
+
+<div class="grp"><h2 id="overview" class="coll" role="button" tabindex="0" aria-expanded="true"><span class="num">1</span><span data-l="de">Überblick</span><span data-l="en">Overview</span></h2>
+<section class="doc">
+ <div data-l="de">
+  <div class="pics phone">
+   <figure><img src="img/app-de-light-karte.jpg" width="540" height="1200" alt=""><figcaption><b>Karte:</b> Fahrzeuge, Ampeln, Kreuzungen und Warnungen</figcaption></figure>
+   <figure><img src="img/app-de-dark-aufgeklappt.jpg" width="540" height="1200" alt=""><figcaption><b>Liste:</b> eine Zeile je Sender, Antippen zeigt die einzelnen Nachrichten</figcaption></figure>
+   <figure><img src="img/app-de-light-einstellungen.jpg" width="540" height="1200" alt=""><figcaption><b>Einstellungen:</b> Sprache, hell oder dunkel, Karte und mehr</figcaption></figure>
+  </div>
+  <h3>Welche Nachrichten gibt es?</h3>
+  <div class="tw"><table>
+   <tr><th>Typ</th><th>Bedeutung</th></tr>
+   <tr><td>CAM</td><td>Ein Fahrzeug meldet Ort, Geschwindigkeit und Richtung</td></tr>
+   <tr><td>DENM</td><td>Warnung, zum Beispiel vor Panne, Baustelle oder Stauende</td></tr>
+   <tr><td>SPATEM</td><td>Eine Ampel meldet ihre Farbe und wann sie umschaltet</td></tr>
+   <tr><td>MAPEM</td><td>Aufbau einer Kreuzung mit ihren Fahrspuren</td></tr>
+   <tr><td>IVIM</td><td>Verkehrszeichen und Hinweise</td></tr>
+  </table></div>
+  <p>Diese und weitere Begriffe erklärt die App unter <b>Einstellungen → Hilfe</b>.</p>
+  <p class="note">Längst nicht jedes Auto und jede Ampel sendet. Längere Pausen ohne Nachricht sind normal.</p>
+ </div>
+ <div data-l="en">
+  <div class="pics phone">
+   <figure><img src="img/app-en-light-karte.jpg" width="540" height="1200" alt=""><figcaption><b>Map:</b> vehicles, traffic lights, intersections and warnings</figcaption></figure>
+   <figure><img src="img/app-en-dark-aufgeklappt.jpg" width="540" height="1200" alt=""><figcaption><b>List:</b> one row per sender, tap to see the individual messages</figcaption></figure>
+   <figure><img src="img/app-en-light-einstellungen.jpg" width="540" height="1200" alt=""><figcaption><b>Settings:</b> language, light or dark, map and more</figcaption></figure>
+  </div>
+  <h3>Which messages are there?</h3>
+  <div class="tw"><table>
+   <tr><th>Type</th><th>Meaning</th></tr>
+   <tr><td>CAM</td><td>A vehicle reports its position, speed and direction</td></tr>
+   <tr><td>DENM</td><td>Warning, for example of a breakdown, road works or the end of a jam</td></tr>
+   <tr><td>SPATEM</td><td>A traffic light reports its colour and when it changes</td></tr>
+   <tr><td>MAPEM</td><td>Layout of an intersection with its lanes</td></tr>
+   <tr><td>IVIM</td><td>Road signs and notices</td></tr>
+  </table></div>
+  <p>The app explains these and other terms under <b>Settings → Help</b>.</p>
+  <p class="note">By no means every car or traffic light transmits. Long gaps without a message are normal.</p>
+ </div>
+</section></div>
+
+<div class="grp"><h2 id="hardware" class="coll" role="button" tabindex="0" aria-expanded="true"><span class="num">2</span><span data-l="de">Hardware</span><span data-l="en">Hardware</span></h2>
+<section class="doc">
+ <div data-l="de">
+  <div class="tw"><table>
+   <tr><td>Board</td><td><a href="https://wiki.seeedstudio.com/xiao_esp32c5_getting_started/" target="_blank" rel="noopener">Seeed Studio XIAO ESP32-C5</a> ohne Stiftleisten, 8 MB Flash, Chip-Revision 1.0 bis 1.99</td></tr>
+   <tr><td>Antenne</td><td>Dualband-WLAN-Antenne für 5 GHz, am besten bis 5,9 GHz, mit SMA-Stecker</td></tr>
+   <tr><td>Kabel</td><td>IPEX (U.FL) auf SMA-Einbaubuchse, dünnes 1,13-mm-Kabel, etwa 7 bis 10 cm</td></tr>
+   <tr><td>Handy</td><td>Android 7 oder neuer, mit Bluetooth LE oder USB-OTG</td></tr>
+  </table></div>
+  <p class="warn">Antenne nur anstecken, wenn das Board stromlos ist. Antennen, die nur 2,4 GHz können, sind ungeeignet.</p>
+  <h3 id="case">Gehäuse zum Drucken</h3>
+  <p class="warn"><b>Entwurf:</b> Das Gehäuse wurde noch nicht gedruckt. Mach zuerst einen Testdruck.</p>
+  <div class="pics">
+   <figure><img src="img/gehaeuse.png" width="1600" height="1100" alt=""><figcaption>Mit Antenne, von vorne und von hinten</figcaption></figure>
+   <figure><img src="img/gehaeuse-innen.png" width="1280" height="960" alt=""><figcaption>Ohne Deckel, mit eingelegtem Board</figcaption></figure>
+  </div>
+  <p>Der Deckel rastet ohne Schrauben ein. Zwei größere Waben liegen über den Tasten B und R, die du mit einer Büroklammer drückst. Das Kabel liegt als Schlaufe über dem Board, nicht über den Tasten.</p>
+  <p><a href="gehaeuse/gehaeuse-komplett.3mf" download>3MF (Bambu Lab A1 mini)</a> · <a href="gehaeuse/gehaeuse.stl" download>Gehäuse (STL)</a> · <a href="gehaeuse/deckel.stl" download>Deckel (STL)</a></p>
+  <div class="tw"><table>
+   <tr><th>Material</th><th>Einstellungen</th></tr>
+   <tr><td>PLA</td><td>0,2 mm Schichthöhe, 3 Wände, 25 % Füllung, ohne Stützen</td></tr>
+   <tr><td>ASA (fürs Auto)</td><td>wie PLA, dazu auf 100,5 % skalieren, geschlossener Drucker, 5 mm Brim</td></tr>
+  </table></div>
+  <p class="small">PLA wird im heißen Auto weich. Mit aufgestellter Antenne kippt das Gehäuse leicht, also festkleben.</p>
+ </div>
+ <div data-l="en">
+  <div class="tw"><table>
+   <tr><td>Board</td><td><a href="https://wiki.seeedstudio.com/xiao_esp32c5_getting_started/" target="_blank" rel="noopener">Seeed Studio XIAO ESP32-C5</a> without pin headers, 8 MB flash, chip revision 1.0 to 1.99</td></tr>
+   <tr><td>Antenna</td><td>dual-band Wi-Fi antenna for 5 GHz, ideally up to 5.9 GHz, with SMA plug</td></tr>
+   <tr><td>Cable</td><td>IPEX (U.FL) to SMA bulkhead socket, thin 1.13 mm cable, about 7 to 10 cm</td></tr>
+   <tr><td>Phone</td><td>Android 7 or newer, with Bluetooth LE or USB OTG</td></tr>
+  </table></div>
+  <p class="warn">Only attach the antenna while the board is unpowered. Antennas for 2.4 GHz only are not suitable.</p>
+  <h3 id="case-en">Printable case</h3>
+  <p class="warn"><b>Draft:</b> the case has not been printed yet. Make a test print first.</p>
+  <div class="pics">
+   <figure><img src="img/gehaeuse.png" width="1600" height="1100" alt=""><figcaption>With antenna, from the front and the back</figcaption></figure>
+   <figure><img src="img/gehaeuse-innen.png" width="1280" height="960" alt=""><figcaption>Without the lid, with the board inserted</figcaption></figure>
+  </div>
+  <p>The lid snaps on without screws. Two larger honeycomb cells sit above the buttons B and R, which you press with a paper clip. The cable lies in a loop above the board, not above the buttons.</p>
+  <p><a href="gehaeuse/gehaeuse-komplett.3mf" download>3MF (Bambu Lab A1 mini)</a> · <a href="gehaeuse/gehaeuse.stl" download>Case (STL)</a> · <a href="gehaeuse/deckel.stl" download>Lid (STL)</a></p>
+  <div class="tw"><table>
+   <tr><th>Material</th><th>Settings</th></tr>
+   <tr><td>PLA</td><td>0.2 mm layers, 3 walls, 25 % infill, no supports</td></tr>
+   <tr><td>ASA (for the car)</td><td>as PLA, but scale to 100.5 %, enclosed printer, 5 mm brim</td></tr>
+  </table></div>
+  <p class="small">PLA softens in a hot car. With the antenna upright the case tips over easily, so tape it down.</p>
+ </div>
+</section></div>
+
+<div class="grp"><h2 id="install" class="coll" role="button" tabindex="0" aria-expanded="true"><span class="num">3</span><span data-l="de">Installation</span><span data-l="en">Installation</span></h2>
+<section class="doc">
+ <div data-l="de">
+  <h3>Firmware im Browser</h3>
+  <p class="warn"><b>Vorschau:</b> Diese Firmware wurde noch nicht auf dem Board getestet.</p>
+  <p>Das geht mit <b>Chrome oder Edge am PC</b> (Windows, macOS, Linux) oder auf dem Chromebook.</p>
+  <div class="step"><b class="n">1</b><div>Board mit einem USB-Datenkabel anschließen.</div></div>
+  <div class="step"><b class="n">2</b><div><b>„Firmware installieren“</b> anklicken und den Anschluss wählen (meist „USB JTAG/serial debug unit“).</div></div>
+  <div class="step"><b class="n">3</b><div><b>„Traffic Receiver installieren“</b> wählen und bestätigen. Danach das Board einmal ab- und wieder anstecken.</div></div>
+  <esp-web-install-button manifest="manifest.json">
+   <button slot="activate" class="flashbtn">Firmware installieren</button>
+   <span slot="unsupported" class="flashmsg">Dieser Browser kann nicht auf USB-Geräte zugreifen. Bitte Chrome oder Edge am PC verwenden.</span>
+   <span slot="not-allowed" class="flashmsg">Die Installation geht nur über eine sichere Verbindung (https).</span>
+  </esp-web-install-button>
+  <p class="note"><b>Update:</b> Fragt das Fenster, ob das Gerät gelöscht werden soll, den Haken weglassen. Dann bleiben die Einstellungen erhalten.</p>
+  <p class="small">Firmware-Stand: <span class="fwver">–</span></p>
+  <h3>Android-App</h3>
+  <div class="step"><b class="n">1</b><div>Diese Seite auf dem Handy öffnen und <a href="TrafficReceiver.apk" download>TrafficReceiver.apk</a> laden.</div></div>
+  <div class="step"><b class="n">2</b><div>Die Datei öffnen und die Installation aus dieser Quelle erlauben.</div></div>
+  <div class="step"><b class="n">3</b><div>App starten, <b>BT</b> antippen und warten, bis sie <code>ITS-G5-RX</code> gefunden hat. Oder das Board per USB-Kabel anschließen und <b>USB</b> antippen.</div></div>
+  <p class="small">Meldet Android bei einem Update einen Konflikt, die alte Version vorher deinstallieren.</p>
+  <h3 id="espidf">Mit ESP-IDF</h3>
+  <p>Für eigene Änderungen, mit <a href="https://docs.espressif.com/projects/esp-idf/en/v6.1/esp32c5/get-started/index.html" target="_blank" rel="noopener">ESP-IDF 6.1</a>. Arduino IDE und PlatformIO gehen hier nicht: Die Firmware ist direkt für ESP-IDF geschrieben.</p><pre><code>git clone https://github.com/H0LZH0LZ/esp32-traffic-receiver
+cd esp32-traffic-receiver/firmware
+idf.py build flash</code></pre>
+ </div>
+ <div data-l="en">
+  <h3>Firmware in the browser</h3>
+  <p class="warn"><b>Preview:</b> this firmware has not been tested on the board yet.</p>
+  <p>This works with <b>Chrome or Edge on a PC</b> (Windows, macOS, Linux) or on a Chromebook.</p>
+  <div class="step"><b class="n">1</b><div>Connect the board with a USB data cable.</div></div>
+  <div class="step"><b class="n">2</b><div>Click <b>“Install firmware”</b> and pick the port (usually “USB JTAG/serial debug unit”).</div></div>
+  <div class="step"><b class="n">3</b><div>Choose <b>“Install Traffic Receiver”</b> and confirm. Then unplug the board and plug it back in once.</div></div>
+  <esp-web-install-button manifest="manifest.json">
+   <button slot="activate" class="flashbtn">Install firmware</button>
+   <span slot="unsupported" class="flashmsg">This browser cannot access USB devices. Please use Chrome or Edge on a PC.</span>
+   <span slot="not-allowed" class="flashmsg">Installing only works over a secure connection (https).</span>
+  </esp-web-install-button>
+  <p class="note"><b>Update:</b> if the dialog asks whether to erase the device, leave the box unticked. The settings are then kept.</p>
+  <p class="small">Firmware version: <span class="fwver">–</span></p>
+  <h3>Android app</h3>
+  <div class="step"><b class="n">1</b><div>Open this page on the phone and download <a href="TrafficReceiver.apk" download>TrafficReceiver.apk</a>.</div></div>
+  <div class="step"><b class="n">2</b><div>Open the file and allow installation from this source.</div></div>
+  <div class="step"><b class="n">3</b><div>Start the app, tap <b>BT</b> and wait until it has found <code>ITS-G5-RX</code>. Or connect the board with a USB cable and tap <b>USB</b>.</div></div>
+  <p class="small">If Android reports a conflict when updating, uninstall the old version first.</p>
+  <h3 id="espidf-en">With ESP-IDF</h3>
+  <p>For your own changes, with <a href="https://docs.espressif.com/projects/esp-idf/en/v6.1/esp32c5/get-started/index.html" target="_blank" rel="noopener">ESP-IDF 6.1</a>. Arduino IDE and PlatformIO do not work here: the firmware is written directly for ESP-IDF.</p><pre><code>git clone https://github.com/H0LZH0LZ/esp32-traffic-receiver
+cd esp32-traffic-receiver/firmware
+idf.py build flash</code></pre>
+ </div>
+</section></div>
+
+<div class="grp"><h2 id="usage" class="coll" role="button" tabindex="0" aria-expanded="true"><span class="num">4</span><span data-l="de">Bedienung</span><span data-l="en">Operation</span></h2>
+<section class="doc">
+ <div data-l="de">
+  <h3>LED am Board</h3>
+  <div class="tw"><table>
+   <tr><th>Anzeige</th><th>Bedeutung</th></tr>
+   <tr><td>dreimal kurz nach dem Einschalten</td><td>Firmware startet</td></tr>
+   <tr><td>alle 3 Sekunden einmal kurz</td><td>Empfang läuft, wartet auf Nachrichten</td></tr>
+   <tr><td>alle 3 Sekunden zweimal kurz</td><td>zusätzlich ist ein Handy über Bluetooth verbunden</td></tr>
+   <tr><td>Aufblitzen zwischendurch</td><td>Nachricht empfangen</td></tr>
+   <tr><td>langsames Dauerblinken</td><td>Empfang läuft nicht, in den ersten Sekunden normal</td></tr>
+  </table></div>
+  <h3>In der App</h3>
+  <ul>
+   <li><b>USB</b> und <b>BT</b> verbinden mit dem Board und werden grün, wenn die Verbindung steht.</li>
+   <li>Die drei Knöpfe auf der Karte: Fahrtrichtung oben, Kartenart, eigener Standort.</li>
+   <li><b>Nachricht antippen</b> zeigt alle Einzelheiten und erklärt, worum es geht.</li>
+   <li><b>MQTT</b> gibt die Daten auf Wunsch ins Internet weiter. Ab Werk ist es aus.</li>
+  </ul>
+ </div>
+ <div data-l="en">
+  <h3>LED on the board</h3>
+  <div class="tw"><table>
+   <tr><th>Signal</th><th>Meaning</th></tr>
+   <tr><td>three short blinks after power-on</td><td>firmware is starting</td></tr>
+   <tr><td>one short blink every 3 seconds</td><td>receiving, waiting for messages</td></tr>
+   <tr><td>two short blinks every 3 seconds</td><td>a phone is also connected via Bluetooth</td></tr>
+   <tr><td>flash in between</td><td>message received</td></tr>
+   <tr><td>slow continuous blinking</td><td>not receiving, normal for the first few seconds</td></tr>
+  </table></div>
+  <h3>In the app</h3>
+  <ul>
+   <li><b>USB</b> and <b>BT</b> connect to the board and turn green once connected.</li>
+   <li>The three buttons on the map: driving direction up, map type, own location.</li>
+   <li><b>Tap a message</b> to see all details and an explanation.</li>
+   <li><b>MQTT</b> passes the data on to the internet if you want. It is off by default.</li>
+  </ul>
+ </div>
+</section></div>
+
+<div class="grp"><h2 id="tech" class="coll" role="button" tabindex="0" aria-expanded="true"><span class="num">5</span><span data-l="de">Technik</span><span data-l="en">How it works</span></h2>
+<section class="doc">
+ <div data-l="de">
+  <p>Der Funk heißt <b>ITS-G5</b> und beruht auf dem WLAN-Standard IEEE 802.11p. Der ESP32-C5 kann als WLAN-Chip für 5 GHz auch knapp darüber auf 5,9 GHz mithören. Dafür nutzt die Firmware Funktionen, die der Hersteller nicht dokumentiert.</p>
+  <p>Das Board sendet auf 5,9 GHz nichts. Es reicht jede empfangene Nachricht über USB oder Bluetooth an das Handy weiter, das sie auswertet und auf der Karte einträgt.</p>
+  <p>Empfang und Bluetooth teilen sich ein Funkteil und wechseln sich ab. Über USB entgehen dem Board deshalb am wenigsten Nachrichten.</p>
+  <h3>Unterschiede zu V2X2MAP</h3>
+  <ul>
+   <li>Firmware für das XIAO ESP32-C5 mit einfarbiger LED und 8 MB Flash, ohne LAN, SD-Karte und Temperatursensor</li>
+   <li>App im Aussehen dieser Seite, mit Erklärungen, Sprachwahl und dunkler Karte ohne fremden Anbieter</li>
+   <li>Gehäuse zum Drucken</li>
+  </ul>
+ </div>
+ <div data-l="en">
+  <p>The radio technology is called <b>ITS-G5</b> and is based on the Wi-Fi standard IEEE 802.11p. As a 5 GHz Wi-Fi chip, the ESP32-C5 can also listen just above that band on 5.9 GHz. The firmware uses functions for this that the manufacturer does not document.</p>
+  <p>The board does not transmit on 5.9 GHz. It passes every received message on to the phone via USB or Bluetooth, which decodes it and puts it on the map.</p>
+  <p>Reception and Bluetooth share one radio and take turns. The board therefore misses the fewest messages over USB.</p>
+  <h3>Differences from V2X2MAP</h3>
+  <ul>
+   <li>Firmware for the XIAO ESP32-C5 with a single-colour LED and 8 MB flash, without Ethernet, SD card and temperature sensor</li>
+   <li>App in the look of this page, with explanations, language selection and a dark map without a third-party provider</li>
+   <li>Printable case</li>
+  </ul>
+ </div>
+</section></div>
+
+<div class="grp"><h2 id="trouble" class="coll" role="button" tabindex="0" aria-expanded="true"><span class="num">6</span><span data-l="de">Fehlersuche</span><span data-l="en">Troubleshooting</span></h2>
+<section class="doc">
+ <div data-l="de">
+  <div class="tw"><table>
+   <tr><th>Problem</th><th>Abhilfe</th></tr>
+   <tr><td>Bei der Installation erscheint kein Anschluss</td><td>Datenkabel statt Ladekabel verwenden. <kbd>B</kbd> gedrückt halten, <kbd>R</kbd> kurz drücken, <kbd>B</kbd> loslassen und erneut versuchen.</td></tr>
+   <tr><td>Die Installation bricht ab oder das Board startet nicht</td><td>Die Chip-Revision prüfen: <code>esptool --chip esp32c5 chip-id</code> muss 1.0 bis 1.99 zeigen.</td></tr>
+   <tr><td>Verbunden, aber keine Nachrichten</td><td>Oft ist einfach kein Sender in der Nähe. Antenne prüfen und an einer größeren Straße oder modernen Ampel versuchen.</td></tr>
+   <tr><td>Geht überhaupt etwas?</td><td>Über USB kommt bei jedem Start des Boards eine Testnachricht (<code>DEADBEEF…</code>). Steht sie im Log, funktionieren Board und Verbindung.</td></tr>
+   <tr><td>Die App findet das Board nicht über Bluetooth</td><td>Bluetooth und die Berechtigungen der App prüfen. Es kann ein paar Sekunden dauern, weil das Board zwischen Empfang und Bluetooth wechselt.</td></tr>
+  </table></div>
+ </div>
+ <div data-l="en">
+  <div class="tw"><table>
+   <tr><th>Problem</th><th>Remedy</th></tr>
+   <tr><td>No port shows up during installation</td><td>Use a data cable, not a charging cable. Hold <kbd>B</kbd>, press <kbd>R</kbd> briefly, release <kbd>B</kbd> and try again.</td></tr>
+   <tr><td>The installation stops or the board does not start</td><td>Check the chip revision: <code>esptool --chip esp32c5 chip-id</code> must show 1.0 to 1.99.</td></tr>
+   <tr><td>Connected, but no messages</td><td>Often there is simply no transmitter nearby. Check the antenna and try at a larger road or a modern traffic light.</td></tr>
+   <tr><td>Does anything work at all?</td><td>Over USB, a test message (<code>DEADBEEF…</code>) arrives on every start of the board. If it shows up in the log, board and connection work.</td></tr>
+   <tr><td>The app does not find the board via Bluetooth</td><td>Check Bluetooth and the app’s permissions. It can take a few seconds because the board switches between reception and Bluetooth.</td></tr>
+  </table></div>
+ </div>
+</section></div>
+
+<div class="grp"><h2 id="origin" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">Herkunft und Lizenzen</span><span data-l="en">Origin and licenses</span></h2>
+<section class="doc">
+ <div data-l="de">
+  <p>Das Projekt steht unter der <a href="https://github.com/H0LZH0LZ/esp32-traffic-receiver/blob/main/LICENSE" target="_blank" rel="noopener">MIT-Lizenz</a>.</p>
+  <div class="tw"><table>
+   <tr><th>Was</th><th>Quelle</th><th>Lizenz</th></tr>
+   <tr><td>Firmware und App</td><td><a href="https://github.com/pit711/v2x2map" target="_blank" rel="noopener">V2X2MAP</a> von Peter Holzhauser, nach <a href="https://codeberg.org/opentrafficmap/its-g5-receiver-firmware" target="_blank" rel="noopener">its-g5-receiver-firmware</a></td><td>MIT</td></tr>
+   <tr><td>Karten</td><td>© Mitwirkende von <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></td><td>ODbL</td></tr>
+   <tr><td>Kartenanzeige der App</td><td><a href="https://github.com/osmdroid/osmdroid" target="_blank" rel="noopener">osmdroid</a></td><td>Apache 2.0</td></tr>
+   <tr><td>Maße des Boards</td><td><a href="https://wiki.seeedstudio.com/xiao_esp32c5_getting_started/" target="_blank" rel="noopener">Seeed Studio</a></td><td>–</td></tr>
+   <tr><td>Diese Seite</td><td><a href="https://github.com/H0LZH0LZ/esp32-mini-cpu" target="_blank" rel="noopener">esp32-mini-cpu</a></td><td>MIT</td></tr>
+   <tr><td>Schrift</td><td><a href="https://github.com/impallari/Raleway" target="_blank" rel="noopener">Raleway</a></td><td>SIL OFL 1.1</td></tr>
+   <tr><td>Installation im Browser</td><td><a href="https://github.com/esphome/esp-web-tools" target="_blank" rel="noopener">ESP Web Tools</a> mit deutschen Texten</td><td>Apache 2.0</td></tr>
+  </table></div>
+  <p>Das Gehäuse ist selbst konstruiert. Vorbild für sein Aussehen war <a href="https://www.printables.com/model/1793267" target="_blank" rel="noopener">Seeed XIAO ESP32C5 Case 2</a>, Dateien wurden nicht übernommen.</p>
+  <p class="note">Für Empfang und Weitergabe dieser Funkdaten können Fernmelde- und Datenschutzrecht gelten. Nutzung auf eigene Verantwortung.</p>
+ </div>
+ <div data-l="en">
+  <p>The project is under the <a href="https://github.com/H0LZH0LZ/esp32-traffic-receiver/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a>.</p>
+  <div class="tw"><table>
+   <tr><th>What</th><th>Source</th><th>Licence</th></tr>
+   <tr><td>Firmware and app</td><td><a href="https://github.com/pit711/v2x2map" target="_blank" rel="noopener">V2X2MAP</a> by Peter Holzhauser, based on <a href="https://codeberg.org/opentrafficmap/its-g5-receiver-firmware" target="_blank" rel="noopener">its-g5-receiver-firmware</a></td><td>MIT</td></tr>
+   <tr><td>Maps</td><td>© contributors to <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></td><td>ODbL</td></tr>
+   <tr><td>Map display in the app</td><td><a href="https://github.com/osmdroid/osmdroid" target="_blank" rel="noopener">osmdroid</a></td><td>Apache 2.0</td></tr>
+   <tr><td>Board dimensions</td><td><a href="https://wiki.seeedstudio.com/xiao_esp32c5_getting_started/" target="_blank" rel="noopener">Seeed Studio</a></td><td>–</td></tr>
+   <tr><td>This page</td><td><a href="https://github.com/H0LZH0LZ/esp32-mini-cpu" target="_blank" rel="noopener">esp32-mini-cpu</a></td><td>MIT</td></tr>
+   <tr><td>Font</td><td><a href="https://github.com/impallari/Raleway" target="_blank" rel="noopener">Raleway</a></td><td>SIL OFL 1.1</td></tr>
+   <tr><td>Browser installation</td><td><a href="https://github.com/esphome/esp-web-tools" target="_blank" rel="noopener">ESP Web Tools</a> with German texts added</td><td>Apache 2.0</td></tr>
+  </table></div>
+  <p>The case is our own design. Its look was inspired by <a href="https://www.printables.com/model/1793267" target="_blank" rel="noopener">Seeed XIAO ESP32C5 Case 2</a>, no files were used.</p>
+  <p class="note">Receiving and passing on this radio data may be subject to telecommunications and data protection law. Use at your own risk.</p>
+ </div>
+</section></div>
+
+</main>
+<footer class="copy">© Christian Holz</footer>
+
+<script>
+const $=id=>document.getElementById(id),root=document.documentElement;
+// Seitenmenü: auf dem Handy eine Schublade (.open), auf breiten Bildschirmen fest links –
+// dort klappt ☰ es ein und aus (html.navoff, gemerkt in localStorage)
+const wideNav=matchMedia('(min-width:1100px)');
+function syncNav(){const w=wideNav.matches,on=w?!root.classList.contains('navoff'):$('nav').classList.contains('open');
+ $('menuBtn').setAttribute('aria-expanded',on);$('nav').setAttribute('aria-hidden',!on);$('menuBtn').textContent=!w&&on?'✕':'☰'}
+function menu(o){$('nav').classList.toggle('open',o);$('shade').classList.toggle('open',o);syncNav()}
+wideNav.addEventListener('change',syncNav);syncNav();
+$('menuBtn').onclick=()=>{if(wideNav.matches){const off=root.classList.toggle('navoff');try{localStorage.setItem(KEY+'navoff',off?'1':'0')}catch(x){}syncNav()}
+ else menu(!$('nav').classList.contains('open'))};
+$('shade').onclick=()=>menu(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
+// Abschnitte auf-/zuklappen (Überschrift antippen); Sprünge klappen das Ziel auf
+const grps=()=>[...document.querySelectorAll('.grp')].filter(g=>g.firstElementChild.classList.contains('coll'));
+function openSec(g,o){g.classList.toggle('closed',!o);g.firstElementChild.setAttribute('aria-expanded',String(o));allLabel()}
+function allLabel(){const b=$('allBtn'),open=grps().every(g=>!g.classList.contains('closed'));b.dataset.open=open?'1':'';
+ b.innerHTML=(open?'<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 12.5 8 8l4.5 4.5M3.5 7.5 8 3l4.5 4.5"/></svg><span class="tx"><span data-l="de">Alle einklappen</span><span data-l="en">Collapse all</span></span>'
+  :'<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5 8 8l4.5-4.5M3.5 8.5 8 13l4.5-4.5"/></svg><span class="tx"><span data-l="de">Alle aufklappen</span><span data-l="en">Expand all</span></span>');
+ b.title=root.lang==='en'?(open?'Collapse all':'Expand all'):(open?'Alle einklappen':'Alle aufklappen')}
+$('allBtn').onclick=e=>{e.stopPropagation();const o=!$('allBtn').dataset.open;grps().forEach(g=>openSec(g,o));spy()};
+document.querySelectorAll('h2.coll').forEach(h=>{h.onclick=()=>{openSec(h.parentNode,h.parentNode.classList.contains('closed'));spy()};
+ h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();h.onclick()}}});
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{const t=document.querySelector(a.getAttribute('href'));
+ if(t&&t.classList.contains('coll'))openSec(t.parentNode,true)}));
+{const t=location.hash&&document.querySelector(location.hash);if(t&&t.classList.contains('coll'))openSec(t.parentNode,true)}
+allLabel();
+// Menü: aktuellen Abschnitt markieren, Fortschrittsbalken oben
+const navA=[...document.querySelectorAll('#nav a[href^="#"]')],navT=navA.map(a=>document.querySelector(a.getAttribute('href')));
+let jumped=-1,jumpAt=0;
+navA.forEach((a,i)=>a.addEventListener('click',()=>{menu(false);jumped=i;jumpAt=Date.now();setTimeout(spy,50)}));
+function spy(){const lim=document.querySelector('h1').getBoundingClientRect().bottom+100;let k=0;navT.forEach((t,i)=>{if(t&&t.getBoundingClientRect().top<=lim)k=i});
+ const se=document.scrollingElement;if(se.scrollTop+se.clientHeight>=se.scrollHeight-2)k=navT.length-1;
+ if(jumped>=0&&Date.now()-jumpAt<800)k=jumped;
+ navA.forEach((a,i)=>a.classList.toggle('cur',i===k));
+ const max=se.scrollHeight-se.clientHeight;$('prog').style.transform='scaleX('+(max>0?Math.min(1,se.scrollTop/max):0)+')'}
+addEventListener('scroll',spy,{passive:true});addEventListener('resize',spy);spy();
+document.addEventListener('click',()=>setTimeout(spy,350));
+// Sprache und Darstellung (im Browser gemerkt)
+const THEME={de:['Automatisch','Hell','Dunkel'],en:['Automatic','Light','Dark']};
+function themeLabels(){[...$('sTheme').options].forEach((o,i)=>o.textContent=THEME[root.lang==='en'?'en':'de'][i])}
+$('sLang').value=root.lang;themeLabels();
+$('sLang').onchange=e=>{root.lang=e.target.value;themeLabels();allLabel();try{localStorage.setItem(KEY+'lang',root.lang)}catch(x){}};
+$('sTheme').value=root.dataset.theme||'auto';   // ohne gespeicherte Wahl: dunkel (siehe Kopf)
+$('sTheme').onchange=e=>{const m=e.target.value;if(m==='auto'){delete root.dataset.theme;root.style.colorScheme=''}else{root.dataset.theme=m;root.style.colorScheme=m}
+ try{localStorage.setItem(KEY+'theme',m)}catch(x){}};
+// Firmware-Stand aus dem Manifest
+fetch('manifest.json').then(r=>r.json()).then(m=>document.querySelectorAll('.fwver').forEach(s=>s.textContent=m.version)).catch(()=>{});
+</script>
+</body>
+</html>

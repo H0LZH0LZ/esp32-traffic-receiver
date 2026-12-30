@@ -1,11 +1,9 @@
 name: Firmware
 
 on:
-  push:
-    branches: [main]
-    paths: ['firmware/**', 'tests/**', '.github/workflows/firmware.yml']
+  workflow_call:       # wird von projekt.yml aufgerufen
   pull_request:
-  workflow_dispatch:
+    paths: ['firmware/**', 'tests/**', '.github/workflows/firmware.yml']
 
 permissions:
   contents: read

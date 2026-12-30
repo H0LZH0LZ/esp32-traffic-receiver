@@ -147,6 +147,9 @@
     <string name="detail_label_position">Position</string>
     <string name="detail_label_speed">Geschwindigkeit</string>
     <string name="detail_label_heading">Richtung</string>
+    <string name="detail_label_intersection">Kreuzung</string>
+    <string name="detail_label_lanes">Spuren</string>
+    <string name="detail_label_group">Gruppe %d</string>
     <string name="detail_label_cause">Ursache</string>
 
     <!-- Log group summaries -->
@@ -234,8 +237,8 @@
     <string name="glossary_types_header">Nachrichtentypen</string>
     <string name="erkl_cam">Ein Fahrzeug meldet ein- bis mehrmals pro Sekunde, wo es ist, wie schnell es fährt und in welche Richtung.</string>
     <string name="erkl_denm">Warnung vor einer Gefahr, zum Beispiel Panne, Baustelle, Stauende oder Glätte.</string>
-    <string name="erkl_mapem">Aufbau einer Kreuzung: welche Fahrspuren es gibt und wohin sie führen.</string>
-    <string name="erkl_spatem">Eine Ampel meldet, welche Farbe sie zeigt und wann sie umschaltet.</string>
+    <string name="erkl_mapem">Aufbau einer Kreuzung: welche Fahrspuren es gibt und wohin sie führen. Zoomst du nah heran, zeichnet die Karte sie ein.</string>
+    <string name="erkl_spatem">Eine Ampel meldet, welche Farbe sie zeigt und wann sie umschaltet. Nah herangezoomt haben die Fahrwege auf der Karte diese Farbe. Grau heißt: keine aktuelle Angabe. Es zählt immer die echte Ampel.</string>
     <string name="erkl_ivim">Verkehrszeichen und Hinweise als Funknachricht, zum Beispiel ein Tempolimit.</string>
     <string name="erkl_srem">Ein Bus oder Einsatzfahrzeug bittet eine Ampel um Vorrang.</string>
     <string name="erkl_ssem">Antwort der Ampel auf eine Bitte um Vorrang.</string>

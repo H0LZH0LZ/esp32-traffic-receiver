@@ -84,6 +84,34 @@ class AnsichtenTest {
             }
             bild("$theme-nachricht")
         }
+        // Erfundene Kreuzung aus tools/make_kreuzung.py, auf demselben Weg wie vom Board
+        in_(MainActivity::class.java) { s ->
+            s.onActivity {
+                it.findViewById<org.osmdroid.views.MapView>(R.id.map).controller.run {
+                    setZoom(19.0); setCenter(org.osmdroid.util.GeoPoint(48.139, 11.565)) }
+            }
+            Thread.sleep(10_000)
+            s.onActivity {
+                val roh = inst.context.assets.open("kreuzung.txt").bufferedReader().readLines().map { z ->
+                    val p = ByteArray(z.length / 2) { i -> z.substring(i * 2, i * 2 + 2).toInt(16).toByte() }
+                    "ITS5".toByteArray() + ByteArray(8) + byteArrayOf(p.size.toByte(), (p.size shr 8).toByte()) + p
+                }
+                val frames = FrameReader().feed(roh[0] + roh[1])
+                assertEquals(16, frames[0].kreuzungen!!.single().spuren.size)
+                assertEquals(6, frames[1].ampeln!!.single().gruppen.size)
+                it.handleFrames(frames)
+            }
+            bild("$theme-kreuzung", 1500)
+            s.onActivity {
+                it.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.log).run {
+                    getChildAt(0).performClick() }
+            }
+            Thread.sleep(800)
+            s.onActivity {
+                it.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.log).getChildAt(1).performClick()
+            }
+            bild("$theme-ampel")
+        }
         in_(SettingsActivity::class.java) { s ->
             bild("$theme-einstellungen")
             s.onActivity {

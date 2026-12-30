@@ -146,6 +146,9 @@
     <string name="detail_label_position">Position</string>
     <string name="detail_label_speed">Speed</string>
     <string name="detail_label_heading">Heading</string>
+    <string name="detail_label_intersection">Intersection</string>
+    <string name="detail_label_lanes">Lanes</string>
+    <string name="detail_label_group">Group %d</string>
     <string name="detail_label_cause">Cause</string>
 
     <!-- Log group summaries -->
@@ -247,8 +250,8 @@
     <string name="glossary_types_header">Message types</string>
     <string name="erkl_cam">A vehicle reports where it is, how fast it is going and in which direction, once to several times per second.</string>
     <string name="erkl_denm">Warning of a hazard, for example a breakdown, road works, the end of a traffic jam or a slippery road.</string>
-    <string name="erkl_mapem">Layout of an intersection: which lanes there are and where they lead.</string>
-    <string name="erkl_spatem">A traffic light reports which colour it shows and when it will change.</string>
+    <string name="erkl_mapem">Layout of an intersection: which lanes there are and where they lead. Zoom in close and the map draws them.</string>
+    <string name="erkl_spatem">A traffic light reports which colour it shows and when it will change. Zoomed in close, the paths on the map have this colour. Grey means there is no current information. The real traffic light always counts.</string>
     <string name="erkl_ivim">Road signs and notices as a radio message, for example a speed limit.</string>
     <string name="erkl_srem">A bus or emergency vehicle asks a traffic light for priority.</string>
     <string name="erkl_ssem">The traffic light’s answer to a priority request.</string>

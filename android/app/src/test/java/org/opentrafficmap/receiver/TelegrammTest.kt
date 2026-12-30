@@ -29,4 +29,35 @@ class TelegrammTest {
             assertEquals("Zeile ${nr + 1} ($typ)", soll, ist)
         }
     }
+
+    private fun lesen(hex: String) =
+        ItsG5Decoder.decodeFull(ByteArray(hex.length / 2) { hex.substring(it * 2, it * 2 + 2).toInt(16).toByte() })
+
+    private fun kurz(k: Kreuzung) = "${k.id};" + k.spuren.joinToString(";") { s ->
+        val ende = s.punkte.lastOrNull()?.let { "%.5f/%.5f".format(java.util.Locale.ROOT, it.first, it.second) } ?: "-"
+        "${s.id}:${s.art}:${if (s.hinein) 1 else 0}${if (s.hinaus) 1 else 0}:${s.punkte.size}:$ende:" +
+            s.verbindungen.joinToString(",") { "${it.nach}>${it.gruppe ?: "-"}${if (it.andereKreuzung) "!" else ""}" }
+    }
+
+    /** Zufällige Kreuzungspläne mit allen freiwilligen Feldern. Erzeugt von tools/make_kreuzung.py */
+    @Test fun kreuzungsplaene() {
+        val zeilen = File("../../tests/karten.txt").readLines()
+        assertEquals(60, zeilen.size)
+        zeilen.forEachIndexed { nr, zeile ->
+            val (soll, hex) = zeile.split(" ")
+            assertEquals("Zeile ${nr + 1}", soll, lesen(hex).kreuzungen?.joinToString("|") { kurz(it) })
+        }
+    }
+
+    /** Abgeschnittene oder verfälschte Nachrichten dürfen die App nicht zum Absturz bringen */
+    @Test fun kaputteNachrichten() {
+        val zufall = java.util.Random(1)
+        for (datei in listOf("karten.txt", "nachrichten.txt")) File("../../tests/$datei").readLines().forEach { z ->
+            val hex = z.substringAfterLast(" ")
+            lesen(hex.take(hex.length / 4 * 2))
+            val b = hex.toCharArray()
+            repeat(20) { b[zufall.nextInt(b.size - 156) + 156] = "0123456789abcdef"[zufall.nextInt(16)] }
+            lesen(String(b))
+        }
+    }
 }

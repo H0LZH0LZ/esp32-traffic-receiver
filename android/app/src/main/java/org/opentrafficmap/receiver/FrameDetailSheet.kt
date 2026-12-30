@@ -81,6 +81,22 @@ object FrameDetailSheet {
         if (f.headingDeg != null)
             row(ctx.getString(R.string.detail_label_heading),
                 "%.1f°  %s".format(f.headingDeg, compassPoint(f.headingDeg)))
+        f.kreuzungen?.forEach { k ->
+            row(ctx.getString(R.string.detail_label_intersection), (k.name?.let { "$it  " } ?: "") + "#${k.id and 0xFFFF}")
+            row(ctx.getString(R.string.detail_label_lanes), "${k.spuren.size}")
+        }
+        f.ampeln?.forEach { a ->
+            row(ctx.getString(R.string.detail_label_intersection), "#${a.kreuzung and 0xFFFF}")
+            a.gruppen.toSortedMap().forEach { (nr, phase) ->
+                row(ctx.getString(R.string.detail_label_group, nr), ctx.getString(when (phase) {
+                    SpatTemParser.Phase.RED        -> R.string.log_phase_red
+                    SpatTemParser.Phase.RED_YELLOW -> R.string.log_phase_red_yellow
+                    SpatTemParser.Phase.YELLOW     -> R.string.log_phase_yellow
+                    SpatTemParser.Phase.GREEN      -> R.string.log_phase_green
+                    else                           -> R.string.log_phase_unknown
+                }))
+            }
+        }
         if (f.denmCause != null) {
             val sub = f.denmCause.sublabel(deutsch(ctx))
             val causeStr = "${f.denmCause.causeCode} – ${f.denmCause.label(deutsch(ctx))}" +

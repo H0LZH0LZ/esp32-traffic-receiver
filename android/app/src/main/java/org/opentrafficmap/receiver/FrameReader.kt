@@ -69,6 +69,8 @@ class FrameReader {
                 headingDeg  = d.headingDeg,
                 speedMps    = d.speedMps,
                 spatPhase   = d.spatPhase,
+                ampeln      = d.ampeln,
+                kreuzungen  = d.kreuzungen,
                 denmCause   = d.denmCause,
                 secured     = d.secured,
             )

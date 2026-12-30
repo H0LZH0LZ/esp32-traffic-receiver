@@ -17,6 +17,8 @@ data class Frame(
     val headingDeg: Double?,
     val speedMps: Double?,
     val spatPhase: SpatTemParser.Phase? = null,
+    val ampeln: List<SpatTemParser.Ampel>? = null,
+    val kreuzungen: List<Kreuzung>? = null,
     val secured: Boolean? = null,   // GN Basic Header NH==2 → IEEE 1609.2 signed packet
     val denmCause: DenmParser.Cause? = null,
 ) {

@@ -11,6 +11,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.DrawableCompat
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
+import org.osmdroid.views.Projection
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polyline
 
@@ -29,13 +30,39 @@ class MarkerLayer(private val map: MapView, private val context: Context) {
     private val pathLines    = mutableMapOf<Long, Polyline>()
     private val pathLastSeen = mutableMapOf<Long, Long>()
 
+    /** Ampeln und Kreuzungen stehen still und senden ständig: ein Symbol je Sender genügt */
+    private val feste = mutableMapOf<Pair<Long, ItsG5Decoder.MsgType>, FesterMarker>()
+
+    private val kreuzungen = KreuzungLayer(map, context).also { map.overlays.add(0, it) }
+
+    private inner class FesterMarker(var frame: Frame) : Marker(map) {
+        var gesehen = System.currentTimeMillis()
+        override fun draw(canvas: Canvas, pj: Projection) {
+            if (!kreuzungen.zeigt(frame, pj.zoomLevel)) super.draw(canvas, pj)
+        }
+    }
+
     fun add(f: Frame) {
+        kreuzungen.add(f)
         val ll = f.latLon ?: return
         val pt = GeoPoint(ll.first, ll.second)
 
         if (f.msgType == ItsG5Decoder.MsgType.CAM && f.stationId != null) {
             updatePath(f.stationId, pt)
             updateCamMarker(f, pt)
+            return
+        }
+
+        if ((f.msgType == ItsG5Decoder.MsgType.SPATEM || f.msgType == ItsG5Decoder.MsgType.MAPEM) && f.stationId != null) {
+            val m = feste.getOrPut(f.stationId to f.msgType) {
+                FesterMarker(f).apply {
+                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                    icon = makeDrawable(f.msgType)
+                }.also { map.overlays.add(it) }
+            }
+            m.frame = f; m.gesehen = System.currentTimeMillis()
+            m.position = pt; m.title = buildTitle(f); m.snippet = buildSnippet(f)
+            map.invalidate()
             return
         }
 
@@ -133,12 +160,19 @@ class MarkerLayer(private val map: MapView, private val context: Context) {
             camLastSeen.remove(sid)
         }
 
+        kreuzungen.prune(ttlMs)
+        for (k in feste.filterValues { now - it.gesehen > ttlMs }.keys) {
+            feste.remove(k)?.let { map.overlays.remove(it); changed = true }
+        }
+
         if (changed) map.invalidate()
     }
 
     fun clear() {
         for (e in entries) map.overlays.remove(e.marker)
         entries.clear()
+        for (m in feste.values) map.overlays.remove(m)
+        feste.clear(); kreuzungen.clear()
         for (poly in pathLines.values) map.overlays.remove(poly)
         pathLines.clear(); pathPoints.clear(); pathLastSeen.clear()
         for (m in camMarkers.values) map.overlays.remove(m)

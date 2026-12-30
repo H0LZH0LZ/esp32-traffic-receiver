@@ -261,7 +261,7 @@ object ItsG5Decoder {
                 2007 -> SREM
                 2008 -> SSEM
                 2010 -> TLM
-                2012 -> RTCMEM
+                2013 -> RTCMEM   // ETSI TS 103 301 V2.3.1
                 else -> UNKNOWN
             }
         }

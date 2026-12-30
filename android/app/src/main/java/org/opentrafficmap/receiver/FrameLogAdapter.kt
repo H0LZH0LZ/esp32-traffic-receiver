@@ -185,13 +185,16 @@ class FrameLogAdapter(
             }.trim().ifEmpty { "—" }
             ItsG5Decoder.MsgType.SPATEM -> when (f?.spatPhase) {
                 SpatTemParser.Phase.RED    -> context.getString(R.string.log_phase_red)
+                SpatTemParser.Phase.RED_YELLOW -> context.getString(R.string.log_phase_red_yellow)
+                SpatTemParser.Phase.MIXED  -> context.getString(R.string.log_phase_mixed)
                 SpatTemParser.Phase.YELLOW -> context.getString(R.string.log_phase_yellow)
                 SpatTemParser.Phase.GREEN  -> context.getString(R.string.log_phase_green)
                 else                       -> context.getString(R.string.log_phase_unknown)
             }
             ItsG5Decoder.MsgType.DENM  -> {
                 val cause = f?.denmCause
-                if (cause != null) cause.label() + cause.sublabel().let { if (it.isNotEmpty()) " $it" else "" }
+                val de = context.resources.configuration.locales[0].language == "de"
+                if (cause != null) cause.label(de) + cause.sublabel(de).let { if (it.isNotEmpty()) " $it" else "" }
                 else context.getString(R.string.log_hazard)
             }
             ItsG5Decoder.MsgType.MAPEM -> context.getString(R.string.log_intersection)

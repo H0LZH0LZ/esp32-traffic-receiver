@@ -73,7 +73,7 @@
 
     <string name="spat_light_section">Traffic light</string>
     <string name="spat_light_label">Show SPATEM signal indicator</string>
-    <string name="spat_light_hint">Displays a horizontal R/Y/G light when a traffic-light RSU is within 400 m and roughly ahead. Phase colour requires unsecured SPATEM; shows grey when secured or unknown.</string>
+    <string name="spat_light_hint">Shows a traffic light when one is transmitting within 400 m ahead. A colour only appears if it applies to all lanes, otherwise the display stays grey. The real traffic light always counts.</string>
 
     <string name="mqtt_section">MQTT</string>
     <string name="mqtt_enable">Enable MQTT</string>
@@ -152,6 +152,8 @@
     <string name="log_hazard">Hazard warning</string>
     <string name="log_intersection">Intersection geometry</string>
     <string name="log_phase_red">Red</string>
+    <string name="log_phase_red_yellow">Red and amber</string>
+    <string name="log_phase_mixed">differs by lane</string>
     <string name="log_phase_yellow">Yellow</string>
     <string name="log_phase_green">Green</string>
     <string name="log_phase_unknown">Phase unknown</string>

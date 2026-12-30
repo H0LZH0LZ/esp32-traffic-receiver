@@ -458,7 +458,7 @@ pio run -t upload</code></pre>
   <div class="tw"><table>
    <tr><th>Ebene</th><th>Aufgabe</th><th>Norm</th></tr>
    <tr><td>Anwendung</td><td>warnen, anzeigen, Grün anfordern</td><td>im Auto oder in der Ampel</td></tr>
-   <tr><td>Nachrichten</td><td>Inhalt und Sendezeitpunkt festlegen</td><td>CAM: EN 302 637-2<br>DENM: EN 302 637-3</td></tr>
+   <tr><td>Nachrichten</td><td>Inhalt und Sendezeitpunkt festlegen</td><td>CAM: EN 302 637-2<br>DENM: EN 302 637-3<br>MAPEM, SPATEM, IVIM, SREM, SSEM: TS 103 301</td></tr>
    <tr><td>Transport und Netz</td><td>zum richtigen Dienst und ins richtige Gebiet bringen</td><td>BTP und GeoNetworking: EN 302 636</td></tr>
    <tr><td>Funk</td><td>Bits übertragen</td><td>ITS-G5: IEEE 802.11p</td></tr>
    <tr><td>Sicherheit (für alle)</td><td>unterschreiben und prüfen</td><td>TS 103 097</td></tr>
@@ -483,12 +483,13 @@ pio run -t upload</code></pre>
   <div class="tw"><table>
    <tr><th>Typ</th><th>Nummer</th><th>Wer sendet?</th><th>Wann?</th></tr>
    <tr><td>CAM</td><td>2001</td><td>Fahrzeuge</td><td>ein- bis zehnmal pro Sekunde, je nach Bewegung</td></tr>
-   <tr><td>DENM</td><td>2002</td><td>Fahrzeuge, Baustellen</td><td>nur bei einer Gefahr, dann wiederholt</td></tr>
+   <tr><td>DENM</td><td>2002</td><td>Fahrzeuge, Baustellen</td><td>nur bei einer Gefahr, meist mehrfach wiederholt</td></tr>
    <tr><td>MAPEM</td><td>2003</td><td>Ampeln</td><td>regelmäßig, der Inhalt ändert sich kaum</td></tr>
-   <tr><td>SPATEM</td><td>2004</td><td>Ampeln</td><td>mehrmals pro Sekunde bis etwa jede Sekunde</td></tr>
+   <tr><td>SPATEM</td><td>2004</td><td>Ampeln</td><td>laufend, laut Voreinstellung etwa jede Sekunde</td></tr>
    <tr><td>IVIM</td><td>2006</td><td>Verkehrstechnik am Straßenrand</td><td>regelmäßig, solange das Schild gilt</td></tr>
    <tr><td>SREM</td><td>2007</td><td>Busse, Bahnen, Einsatzfahrzeuge</td><td>bei der Anfahrt auf eine Ampel, als Bitte um Grün</td></tr>
    <tr><td>SSEM</td><td>2008</td><td>Ampeln</td><td>als Antwort auf eine SREM</td></tr>
+   <tr><td>RTCMEM</td><td>2013</td><td>Technik am Straßenrand</td><td>laufend, Korrekturdaten für genauere Satellitenortung</td></tr>
   </table></div>
   <h3>Die Nachrichten im Einzelnen</h3>
   <p><b>CAM, der Herzschlag.</b> Jedes Fahrzeug meldet laufend, dass es da ist. Wie oft, regelt die Norm EN 302 637-2: Eine neue CAM entsteht, sobald sich seit der letzten etwas Spürbares geändert hat, und zwar</p>
@@ -509,12 +510,14 @@ pio run -t upload</code></pre>
   <p><b>DENM, die Warnung.</b> Sie kommt nur, wenn etwas passiert, und besteht aus bis zu vier Teilen:</p>
   <div class="tw"><table>
    <tr><th>Teil</th><th>Inhalt</th></tr>
-   <tr><td>Verwaltung</td><td>Kennung des Ereignisses, Zeitpunkt, Ort und Gültigkeit (ohne Angabe 10 Minuten). Ist die Gefahr vorbei, wird die Warnung unter derselben Kennung aufgehoben</td></tr>
-   <tr><td>Lage</td><td>die Ursache als Zahl mit Unterursache, zum Beispiel 3 für Baustelle, 27 für Stauende, 94 für stehendes Fahrzeug oder 95 für Einsatzfahrzeug</td></tr>
+   <tr><td>Verwaltung</td><td>Kennung des Ereignisses, Zeitpunkt, Ort und Gültigkeit (ohne Angabe 10 Minuten). Ändert sich etwas, kommt eine neue Fassung unter derselben Kennung</td></tr>
+   <tr><td>Lage</td><td>die Ursache als Zahl mit Unterursache, dazu von 1 bis 7, wie verlässlich die Angabe ist</td></tr>
    <tr><td>Ort</td><td>die Anfahrtswege, damit nur gewarnt wird, wer wirklich darauf zufährt</td></tr>
    <tr><td>Zusatz</td><td>etwa gesperrte Fahrstreifen und Tempolimit bei Baustellen</td></tr>
   </table></div>
-  <p><b>MAPEM und SPATEM, das Ampelpaar.</b> Die beiden ergeben nur zusammen Sinn. Die <b>MAPEM</b> ist der Plan der Kreuzung: Sie beschreibt jede Fahrspur und nennt die <b>Signalgruppe</b>, die für sie gilt. Die <b>SPATEM</b> sagt zu jeder Signalgruppe, was sie gerade zeigt, und oft auch, wann sie umschaltet. Erst beides zusammen ergibt: „Deine Spur hat noch 12 Sekunden Rot.“</p>
+  <p><b>Wie eine Warnung endet:</b> Entweder läuft ihre Gültigkeit ab, oder der Absender hebt sie selbst auf. Es gibt noch einen dritten Weg: Kommt ein anderes Fahrzeug an der Stelle vorbei und die Gefahr ist weg, darf es die Warnung widerrufen.</p>
+  <p><b>Alle Ursachen der Norm:</b> <b>1</b> Verkehrsstau · <b>2</b> Unfall · <b>3</b> Baustelle · <b>6</b> Glätte · <b>9</b> Schlechte Fahrbahn · <b>10</b> Hindernis auf der Fahrbahn · <b>11</b> Tier auf der Fahrbahn · <b>12</b> Person auf der Fahrbahn · <b>14</b> Falschfahrer · <b>15</b> Rettung und Bergung · <b>17</b> Extremes Wetter · <b>18</b> Schlechte Sicht · <b>19</b> Starker Niederschlag · <b>26</b> Langsames Fahrzeug · <b>27</b> Gefährliches Stauende · <b>91</b> Fahrzeugpanne · <b>92</b> Nach einem Unfall · <b>93</b> Gesundheitlicher Notfall · <b>94</b> Stehendes Fahrzeug · <b>95</b> Einsatzfahrzeug nähert sich · <b>96</b> Gefährliche Kurve · <b>97</b> Kollisionsgefahr · <b>98</b> Vorfahrt oder Rot missachtet · <b>99</b> Gefährliche Situation</p>
+  <p><b>MAPEM und SPATEM, das Ampelpaar.</b> Die beiden ergeben nur zusammen Sinn. Die <b>MAPEM</b> ist der Plan der Kreuzung: Sie beschreibt jede Fahrspur, wohin man von dort fahren darf und welche <b>Signalgruppe</b> dafür gilt. Die <b>SPATEM</b> sagt zu jeder Signalgruppe, was sie gerade zeigt, und oft auch, wann sie umschaltet. Erst beides zusammen ergibt: „Deine Spur hat noch 12 Sekunden Rot.“</p>
   <div class="tw"><table>
    <tr><th>Zustand in der SPATEM</th><th>Bedeutung</th></tr>
    <tr><td>stop-And-Remain</td><td>Rot</td></tr>
@@ -523,8 +526,8 @@ pio run -t upload</code></pre>
    <tr><td>protected-Movement-Allowed</td><td>Grün mit freier Fahrt, zum Beispiel ein grüner Pfeil</td></tr>
    <tr><td>permissive- und protected-clearance</td><td>Gelb, Kreuzung räumen</td></tr>
   </table></div>
-  <p>Die App liest derzeit nur die erste Signalgruppe einer Kreuzung aus. Die gezeigte Farbe gilt also nicht unbedingt für deine Spur.</p>
-  <p><b>SREM und SSEM, Bitte und Antwort.</b> Ein Bus schickt der Ampel eine SREM: wer er ist, an welche Kreuzung er kommt, von wo nach wo er fährt und wann er da ist. Die Ampel antwortet mit einer SSEM, ob die Bitte angenommen, abgelehnt oder noch in Arbeit ist.</p>
+  <p>Die App liest alle Signalgruppen einer Kreuzung. Die Zuordnung zur Spur wertet sie noch nicht aus. Eine Farbe zeigt sie deshalb nur, wenn sie für alle Spuren gilt, sonst steht dort „je Spur verschieden“.</p>
+  <p><b>SREM und SSEM, Bitte und Antwort.</b> Ein Bus schickt der Ampel eine SREM: wer er ist, an welche Kreuzung er kommt, von wo nach wo er fährt und wann er da ist. Er kann auch gleich für mehrere Kreuzungen auf seiner Strecke anfragen. Die Ampel antwortet mit einer SSEM: Die Bitte ist angenommen, gestrichen oder zurückgestellt, etwa weil gerade ein Rettungswagen kommt. Auch Schranken lassen sich so öffnen.</p>
   <p><b>IVIM, das Schild im Auto.</b> Sie überträgt Verkehrszeichen samt dem Bereich, in dem sie gelten.</p>
   <h3>So ist eine Nachricht verpackt</h3>
   <p>Wie bei einem Paket im Paket steckt jede Schicht in der nächsten:</p>
@@ -592,7 +595,7 @@ pio run -t upload</code></pre>
   <h3>Grenzen</h3>
   <ul>
    <li>Nur ein Teil der Autos und Ampeln sendet überhaupt. Manche Hersteller setzen auf die Mobilfunktechnik C-V2X, die dieses Board nicht empfängt.</li>
-   <li>Bei unterschriebenen Ampelnachrichten kann die App die Farbe nicht immer auslesen und zeigt dann „Phase unbekannt“.</li>
+   <li>Meist zeigt eine Kreuzung je Spur eine andere Farbe. Die App nennt dir dann keine. <b>Es zählt immer die echte Ampel.</b></li>
    <li>Metall und beschichtete Scheiben dämpfen den Empfang stark. Eine Antenne mit freier Sicht bringt am meisten.</li>
   </ul>
   <h3>Weitere Fachbegriffe</h3>
@@ -606,11 +609,12 @@ pio run -t upload</code></pre>
    <tr><td>MQTT</td><td>Verfahren, um Nachrichten über einen Server im Internet an andere weiterzugeben</td></tr>
    <tr><td>PCAP</td><td>Dateiformat der Aufzeichnung, lesbar mit dem Programm Wireshark</td></tr>
   </table></div>
-  <p class="small"><b>Quellen:</b> <a href="https://www.etsi.org/deliver/etsi_en/302600_302699/30263702/" target="_blank" rel="noopener">ETSI EN 302 637-2</a> (CAM), <a href="https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX%3A52016DC0766" target="_blank" rel="noopener">C-ITS-Strategie der EU</a>, <a href="https://www.autobahn.de/digitales-innovation/digitale-autobahn/c-its" target="_blank" rel="noopener">Autobahn GmbH zu C-ITS</a>, <a href="https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Publikationen/TechnischeRichtlinien/TR03164/BSI-TR-03164_Part1.pdf?__blob=publicationFile&amp;v=5" target="_blank" rel="noopener">BSI TR-03164</a> (Zertifikate)</p>
+  <p class="small"><b>Quellen:</b> <a href="https://www.etsi.org/deliver/etsi_en/302600_302699/30263702/" target="_blank" rel="noopener">ETSI EN 302 637-2</a> (CAM), <a href="https://www.etsi.org/deliver/etsi_en/302600_302699/30263703/" target="_blank" rel="noopener">ETSI EN 302 637-3</a> (DENM), <a href="https://www.etsi.org/deliver/etsi_ts/103300_103399/103301/" target="_blank" rel="noopener">ETSI TS 103 301</a> (Ampeln und Schilder), <a href="https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX%3A52016DC0766" target="_blank" rel="noopener">C-ITS-Strategie der EU</a>, <a href="https://www.autobahn.de/digitales-innovation/digitale-autobahn/c-its" target="_blank" rel="noopener">Autobahn GmbH zu C-ITS</a>, <a href="https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Publikationen/TechnischeRichtlinien/TR03164/BSI-TR-03164_Part1.pdf?__blob=publicationFile&amp;v=5" target="_blank" rel="noopener">BSI TR-03164</a> (Zertifikate)</p>
   <h3>Unterschiede zu V2X2MAP</h3>
   <ul>
    <li>Firmware für das XIAO ESP32-C5 mit einfarbiger LED und 8 MB Flash, ohne LAN, SD-Karte und Temperatursensor</li>
    <li>App im Aussehen dieser Seite, mit Erklärungen, Sprachwahl und dunkler Karte ohne fremden Anbieter</li>
+   <li>Warnungen und Ampelfarben werden nach der Norm ausgelesen und mit 110 Testnachrichten geprüft</li>
    <li>Gehäuse zum Drucken</li>
   </ul>
  </div>
@@ -650,7 +654,7 @@ pio run -t upload</code></pre>
   <div class="tw"><table>
    <tr><th>Layer</th><th>Purpose</th><th>Standard</th></tr>
    <tr><td>Application</td><td>warn, display, request green</td><td>in the car or traffic light</td></tr>
-   <tr><td>Messages</td><td>define content and time of sending</td><td>CAM: EN 302 637-2<br>DENM: EN 302 637-3</td></tr>
+   <tr><td>Messages</td><td>define content and time of sending</td><td>CAM: EN 302 637-2<br>DENM: EN 302 637-3<br>MAPEM, SPATEM, IVIM, SREM, SSEM: TS 103 301</td></tr>
    <tr><td>Transport and network</td><td>deliver to the right service and area</td><td>BTP and GeoNetworking: EN 302 636</td></tr>
    <tr><td>Radio</td><td>transmit bits</td><td>ITS-G5: IEEE 802.11p</td></tr>
    <tr><td>Security (for all)</td><td>sign and verify</td><td>TS 103 097</td></tr>
@@ -675,12 +679,13 @@ pio run -t upload</code></pre>
   <div class="tw"><table>
    <tr><th>Type</th><th>Number</th><th>Who sends it?</th><th>When?</th></tr>
    <tr><td>CAM</td><td>2001</td><td>vehicles</td><td>one to ten times per second, depending on movement</td></tr>
-   <tr><td>DENM</td><td>2002</td><td>vehicles, road works</td><td>only in case of a hazard, then repeatedly</td></tr>
+   <tr><td>DENM</td><td>2002</td><td>vehicles, road works</td><td>only in case of a hazard, usually repeated several times</td></tr>
    <tr><td>MAPEM</td><td>2003</td><td>traffic lights</td><td>regularly, the content hardly changes</td></tr>
-   <tr><td>SPATEM</td><td>2004</td><td>traffic lights</td><td>several times per second to about once per second</td></tr>
+   <tr><td>SPATEM</td><td>2004</td><td>traffic lights</td><td>continuously, about once per second by default</td></tr>
    <tr><td>IVIM</td><td>2006</td><td>roadside equipment</td><td>regularly as long as the sign applies</td></tr>
    <tr><td>SREM</td><td>2007</td><td>buses, trams, emergency vehicles</td><td>when approaching a traffic light, as a request for green</td></tr>
    <tr><td>SSEM</td><td>2008</td><td>traffic lights</td><td>in reply to an SREM</td></tr>
+   <tr><td>RTCMEM</td><td>2013</td><td>roadside equipment</td><td>continuously, correction data for more precise satellite positioning</td></tr>
   </table></div>
   <h3>The messages in detail</h3>
   <p><b>CAM, the heartbeat.</b> Every vehicle keeps reporting that it is there. The standard EN 302 637-2 defines how often: a new CAM is created as soon as something noticeable has changed since the last one, namely</p>
@@ -701,12 +706,14 @@ pio run -t upload</code></pre>
   <p><b>DENM, the warning.</b> It is only sent when something happens and has up to four parts:</p>
   <div class="tw"><table>
    <tr><th>Part</th><th>Content</th></tr>
-   <tr><td>Management</td><td>identifier of the event, time, place and validity (10 minutes if not stated). When the hazard is over, the warning is cancelled under the same identifier</td></tr>
-   <tr><td>Situation</td><td>the cause as a number with a sub-cause, for example 3 for road works, 27 for the end of a jam, 94 for a stationary vehicle or 95 for an emergency vehicle</td></tr>
+   <tr><td>Management</td><td>identifier of the event, time, place and validity (10 minutes if not stated). If something changes, a new version follows under the same identifier</td></tr>
+   <tr><td>Situation</td><td>the cause as a number with a sub-cause, plus a value from 1 to 7 for how reliable the information is</td></tr>
    <tr><td>Location</td><td>the approach paths, so that only those actually heading towards it are warned</td></tr>
    <tr><td>Extras</td><td>such as closed lanes and speed limits at road works</td></tr>
   </table></div>
-  <p><b>MAPEM and SPATEM, the traffic light pair.</b> The two only make sense together. The <b>MAPEM</b> is the plan of the intersection: it describes each lane and names the <b>signal group</b> that applies to it. The <b>SPATEM</b> says for each signal group what it is showing right now and often also when it will change. Only both together tell you: “Your lane has 12 more seconds of red.”</p>
+  <p><b>How a warning ends:</b> either its validity expires or the sender cancels it. There is also a third way: if another vehicle passes the place and the hazard is gone, it may revoke the warning.</p>
+  <p><b>All causes in the standard:</b> <b>1</b> Traffic jam · <b>2</b> Accident · <b>3</b> Roadworks · <b>6</b> Slippery road · <b>9</b> Hazardous road surface · <b>10</b> Obstacle on the road · <b>11</b> Animal on the road · <b>12</b> Person on the road · <b>14</b> Wrong-way driver · <b>15</b> Rescue and recovery · <b>17</b> Extreme weather · <b>18</b> Reduced visibility · <b>19</b> Heavy precipitation · <b>26</b> Slow vehicle · <b>27</b> Dangerous end of queue · <b>91</b> Vehicle breakdown · <b>92</b> Post crash · <b>93</b> Human problem · <b>94</b> Stationary vehicle · <b>95</b> Emergency vehicle approaching · <b>96</b> Dangerous curve · <b>97</b> Collision risk · <b>98</b> Signal violation · <b>99</b> Dangerous situation</p>
+  <p><b>MAPEM and SPATEM, the traffic light pair.</b> The two only make sense together. The <b>MAPEM</b> is the plan of the intersection: it describes each lane, where you may go from there and which <b>signal group</b> applies. The <b>SPATEM</b> says for each signal group what it is showing right now and often also when it will change. Only both together tell you: “Your lane has 12 more seconds of red.”</p>
   <div class="tw"><table>
    <tr><th>State in the SPATEM</th><th>Meaning</th></tr>
    <tr><td>stop-And-Remain</td><td>red</td></tr>
@@ -715,8 +722,8 @@ pio run -t upload</code></pre>
    <tr><td>protected-Movement-Allowed</td><td>green with free passage, for example a green arrow</td></tr>
    <tr><td>permissive- and protected-clearance</td><td>amber, clear the intersection</td></tr>
   </table></div>
-  <p>The app currently reads only the first signal group of an intersection. The colour shown does not necessarily apply to your lane.</p>
-  <p><b>SREM and SSEM, request and reply.</b> A bus sends an SREM to the traffic light: who it is, which intersection it is approaching, from where to where it is going and when it will be there. The traffic light replies with an SSEM saying whether the request is granted, rejected or still being processed.</p>
+  <p>The app reads all signal groups of an intersection. It does not yet evaluate which one belongs to which lane. It therefore only shows a colour if it applies to all lanes, otherwise it says “differs by lane”.</p>
+  <p><b>SREM and SSEM, request and reply.</b> A bus sends an SREM to the traffic light: who it is, which intersection it is approaching, from where to where it is going and when it will be there. It can also ask for several intersections along its route at once. The traffic light replies with an SSEM: the request is granted, cancelled or given a lower priority, for example because an ambulance is coming. Barriers can be opened this way too.</p>
   <p><b>IVIM, the sign in the car.</b> It transmits road signs together with the area where they apply.</p>
   <h3>How a message is packed</h3>
   <p>Like a parcel inside a parcel, each layer sits inside the next:</p>
@@ -784,7 +791,7 @@ pio run -t upload</code></pre>
   <h3>Limits</h3>
   <ul>
    <li>Only some cars and traffic lights transmit at all. Some manufacturers use the mobile radio technology C-V2X, which this board cannot receive.</li>
-   <li>With signed traffic light messages the app cannot always read the colour and then shows “phase unknown”.</li>
+   <li>An intersection usually shows different colours for different lanes. The app then does not name one. <b>The real traffic light always counts.</b></li>
    <li>Metal and coated windows weaken reception a lot. An antenna with a clear view helps most.</li>
   </ul>
   <h3>More technical terms</h3>
@@ -797,11 +804,12 @@ pio run -t upload</code></pre>
    <tr><td>MQTT</td><td>method for passing messages on to others via a server on the internet</td></tr>
    <tr><td>PCAP</td><td>file format of the recording, readable with the program Wireshark</td></tr>
   </table></div>
-  <p class="small"><b>Sources:</b> <a href="https://www.etsi.org/deliver/etsi_en/302600_302699/30263702/" target="_blank" rel="noopener">ETSI EN 302 637-2</a> (CAM), <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A52016DC0766" target="_blank" rel="noopener">EU strategy on C-ITS</a>, <a href="https://www.autobahn.de/digitales-innovation/digitale-autobahn/c-its" target="_blank" rel="noopener">Autobahn GmbH on C-ITS</a> (German), <a href="https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Publikationen/TechnischeRichtlinien/TR03164/BSI-TR-03164_Part1.pdf?__blob=publicationFile&amp;v=5" target="_blank" rel="noopener">BSI TR-03164</a> (certificates)</p>
+  <p class="small"><b>Sources:</b> <a href="https://www.etsi.org/deliver/etsi_en/302600_302699/30263702/" target="_blank" rel="noopener">ETSI EN 302 637-2</a> (CAM), <a href="https://www.etsi.org/deliver/etsi_en/302600_302699/30263703/" target="_blank" rel="noopener">ETSI EN 302 637-3</a> (DENM), <a href="https://www.etsi.org/deliver/etsi_ts/103300_103399/103301/" target="_blank" rel="noopener">ETSI TS 103 301</a> (traffic lights and signs), <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A52016DC0766" target="_blank" rel="noopener">EU strategy on C-ITS</a>, <a href="https://www.autobahn.de/digitales-innovation/digitale-autobahn/c-its" target="_blank" rel="noopener">Autobahn GmbH on C-ITS</a> (German), <a href="https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Publikationen/TechnischeRichtlinien/TR03164/BSI-TR-03164_Part1.pdf?__blob=publicationFile&amp;v=5" target="_blank" rel="noopener">BSI TR-03164</a> (certificates)</p>
   <h3>Differences from V2X2MAP</h3>
   <ul>
    <li>Firmware for the XIAO ESP32-C5 with a single-colour LED and 8 MB flash, without Ethernet, SD card and temperature sensor</li>
    <li>App in the look of this page, with explanations, language selection and a dark map without a third-party provider</li>
+   <li>Warnings and traffic light colours are read according to the standard and checked with 110 test messages</li>
    <li>Printable case</li>
   </ul>
  </div>

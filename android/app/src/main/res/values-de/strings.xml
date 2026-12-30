@@ -76,7 +76,7 @@
     <!-- Traffic light -->
     <string name="spat_light_section">Ampel</string>
     <string name="spat_light_label">SPATEM-Signalindikator anzeigen</string>
-    <string name="spat_light_hint">Zeigt eine horizontale R/G/G-Ampel wenn eine Ampel-RSU innerhalb von 400 m und ungefähr voraus liegt. Phasenwechsel setzt unverschlüsseltes SPATEM voraus; zeigt Grau bei verschlüsseltem oder unbekanntem Status.</string>
+    <string name="spat_light_hint">Zeigt eine Ampel an, wenn höchstens 400 m voraus eine sendet. Eine Farbe erscheint nur, wenn sie für alle Fahrspuren gilt, sonst bleibt die Anzeige grau. Es zählt immer die echte Ampel.</string>
 
     <!-- MQTT -->
     <string name="mqtt_section">MQTT</string>
@@ -153,6 +153,8 @@
     <string name="log_hazard">Gefahrenmeldung</string>
     <string name="log_intersection">Kreuzungsgeometrie</string>
     <string name="log_phase_red">Rot</string>
+    <string name="log_phase_red_yellow">Rot-Gelb</string>
+    <string name="log_phase_mixed">je Spur verschieden</string>
     <string name="log_phase_yellow">Gelb</string>
     <string name="log_phase_green">Grün</string>
     <string name="log_phase_unknown">Phase unbekannt</string>

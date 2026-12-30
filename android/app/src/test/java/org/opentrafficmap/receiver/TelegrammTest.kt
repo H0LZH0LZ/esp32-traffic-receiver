@@ -17,4 +17,16 @@ class TelegrammTest {
         assertEquals(13.33, d.speedMps!!, 1e-6)
         assertEquals(false, d.secured)
     }
+
+    /** Normgerechte Warnungen und Ampelnachrichten, auch unterschriebene. Erzeugt von tools/make_nachrichten.py */
+    @Test fun warnungenUndAmpeln() {
+        val zeilen = File("../../tests/nachrichten.txt").readLines()
+        assertEquals(110, zeilen.size)
+        zeilen.forEachIndexed { nr, zeile ->
+            val (typ, soll, hex) = zeile.split(" ")
+            val d = ItsG5Decoder.decodeFull(ByteArray(hex.length / 2) { hex.substring(it * 2, it * 2 + 2).toInt(16).toByte() })
+            val ist = if (typ == "DENM") d.denmCause?.let { "${it.causeCode}/${it.subCauseCode}" } ?: "null" else d.spatPhase.toString()
+            assertEquals("Zeile ${nr + 1} ($typ)", soll, ist)
+        }
+    }
 }

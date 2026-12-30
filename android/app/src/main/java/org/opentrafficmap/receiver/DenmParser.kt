@@ -4,25 +4,26 @@ package org.opentrafficmap.receiver
  * Minimal UPER bit-reader for ETSI EN 302 637-3 DENM messages.
  *
  * Extracts causeCode and subCauseCode from the SituationContainer.
- * Assumes the common European schema (EN 302 637-3 v1.3.x) with:
- *   – ManagementContainer NOT extensible (no extension bit, 5 optional-field flags)
- *   – SituationContainer extensible (1 extension bit + 3 optional flags)
+ * Follows Annex A of EN 302 637-3 V1.3.1:
+ *   – DENM itself not extensible, 3 optional containers
+ *   – ManagementContainer extensible, 5 optional-field flags
+ *   – SituationContainer extensible, 2 optional-field flags, informationQuality mandatory
  *   – AltitudeValue INT(-100000..800001) = 20 bits
  *   – RelevanceDistance ENUM(8) = 3 bits, RelevanceTrafficDirection ENUM(4) = 2 bits
  */
 object DenmParser {
 
     data class Cause(val causeCode: Int, val subCauseCode: Int) {
-        fun label(): String = CAUSE_LABELS[causeCode] ?: "Code $causeCode"
-        fun sublabel(): String = when (causeCode) {
-            1  -> SUB_TRAFFIC[subCauseCode]
-            2  -> SUB_ACCIDENT[subCauseCode]
-            14 -> SUB_SLOW[subCauseCode]
-            91 -> SUB_BREAKDOWN[subCauseCode]
-            94 -> SUB_STATIONARY[subCauseCode]
-            else -> if (subCauseCode == 0) "" else "/$subCauseCode"
-        } ?: "/$subCauseCode"
+        fun label(de: Boolean): String = URSACHEN[causeCode]?.text(de) ?: "Code $causeCode"
+
+        /** Unterursache. Texte gibt es für die, die in der Norm selbst stehen, sonst die Nummer. */
+        fun sublabel(de: Boolean): String = when {
+            subCauseCode == 0 -> ""
+            else -> UNTERURSACHEN[causeCode]?.get(subCauseCode)?.text(de)?.let { "($it)" } ?: "/$subCauseCode"
+        }
     }
+
+    private fun String.text(de: Boolean) = split("|")[if (de) 0 else 1]
 
     /**
      * @param p      full 802.11 frame payload
@@ -41,13 +42,13 @@ object DenmParser {
     }
 
     private fun parseDenmCause(b: Bits): Cause? {
-        // DecentralizedEnvironmentalNotificationMessage preamble (4 bits)
-        b.bit()                       // extension flag
+        // DecentralizedEnvironmentalNotificationMessage: 3 optional containers, not extensible
         val sitPresent = b.bit()
         b.bit()                       // location present
         b.bit()                       // alacarte present
 
-        // ManagementContainer preamble: 5 optional/default field flags (no ext bit)
+        // ManagementContainer: extension bit + 5 optional/default field flags
+        b.bit()
         val termPres    = b.bit()
         val relDistPres = b.bit()
         val relDirPres  = b.bit()
@@ -88,15 +89,13 @@ object DenmParser {
 
         if (sitPresent == 0) return null
 
-        // SituationContainer preamble (extensible v1.3.x): ext_bit + 3 optional flags
+        // SituationContainer: extension bit + 2 optional flags, informationQuality is mandatory
         b.bit()                        // extension bit
-        val infoQPres  = b.bit()
         b.bit()                        // linkedCause present
         b.bit()                        // eventHistory present
+        b.bits(3)                      // informationQuality INT(0..7)
 
-        // informationQuality OPTIONAL: INT(0..7) = 3 bits
-        if (infoQPres == 1) b.bits(3)
-
+        b.bit()                        // CauseCode is extensible too (TS 102 894-2)
         val causeCode    = b.bits(8)
         val subCauseCode = b.bits(8)
         return Cause(causeCode, subCauseCode)
@@ -113,51 +112,57 @@ object DenmParser {
         fun bits(n: Int): Int = (0 until n).fold(0) { acc, _ -> (acc shl 1) or bit() }
     }
 
-    // ── cause-code tables (ETSI EN 302 637-3 CauseCodeType) ─────────────────
+    // ── Ursachen nach ETSI EN 302 637-3 V1.3.1, Tabelle 10 (Deutsch|Englisch) ──
 
-    private val CAUSE_LABELS = mapOf(
-        1  to "Verkehrsbehinderung",
-        2  to "Unfall",
-        3  to "Baustelle",
-        6  to "Gefährliche Fahrbahn",
-        9  to "Hindernis",
-        12 to "Fußgänger auf Fahrbahn",
-        14 to "Geisterfahrer",
-        15 to "Rettungseinsatz",
-        17 to "Extremwetter",
-        18 to "Sichtbehinderung",
-        19 to "Starkregen/Schnee",
-        26 to "Langsamfahrer",
-        27 to "Stauende",
-        91 to "Fahrzeugpanne",
-        92 to "Nach Unfall",
-        93 to "Personenproblem",
-        94 to "Stehendes Fahrzeug",
-        95 to "Einsatzfahrzeug",
-        96 to "Gefährliche Kurve",
-        97 to "Kollisionsrisiko",
-        98 to "Rotlichtverstoß",
-        99 to "Gefährliche Situation",
+    private val URSACHEN = mapOf(
+        1  to "Verkehrsstau|Traffic jam",
+        2  to "Unfall|Accident",
+        3  to "Baustelle|Roadworks",
+        6  to "Glätte|Slippery road",
+        9  to "Schlechte Fahrbahn|Hazardous road surface",
+        10 to "Hindernis auf der Fahrbahn|Obstacle on the road",
+        11 to "Tier auf der Fahrbahn|Animal on the road",
+        12 to "Person auf der Fahrbahn|Person on the road",
+        14 to "Falschfahrer|Wrong-way driver",
+        15 to "Rettung und Bergung|Rescue and recovery",
+        17 to "Extremes Wetter|Extreme weather",
+        18 to "Schlechte Sicht|Reduced visibility",
+        19 to "Starker Niederschlag|Heavy precipitation",
+        26 to "Langsames Fahrzeug|Slow vehicle",
+        27 to "Gefährliches Stauende|Dangerous end of queue",
+        91 to "Fahrzeugpanne|Vehicle breakdown",
+        92 to "Nach einem Unfall|Post crash",
+        93 to "Gesundheitlicher Notfall|Human problem",
+        94 to "Stehendes Fahrzeug|Stationary vehicle",
+        95 to "Einsatzfahrzeug nähert sich|Emergency vehicle approaching",
+        96 to "Gefährliche Kurve|Dangerous curve",
+        97 to "Kollisionsgefahr|Collision risk",
+        98 to "Vorfahrt oder Rot missachtet|Signal violation",
+        99 to "Gefährliche Situation|Dangerous situation",
     )
 
-    private val SUB_TRAFFIC = mapOf(
-        0 to "", 1 to "(erhöhtes Aufkommen)", 2 to "(Stau bildend)",
-        3 to "(Stau)", 4 to "(dicker Stau)", 5 to "(Stau stehend)", 6 to "(stockend)"
-    )
-    private val SUB_ACCIDENT = mapOf(
-        0 to "", 1 to "(ohne Einsatz)", 2 to "(mit Einsatz)",
-        3 to "(mehrf. Unfälle)", 4 to "(Hindernis)", 5 to "(Aquaplaning)", 6 to "(Eis)"
-    )
-    private val SUB_SLOW = mapOf(
-        0 to "", 1 to "(Gefahrgut)", 2 to "(Fahrzeugpanne)",
-        3 to "(Baustelle)", 4 to "(links überholen)"
-    )
-    private val SUB_BREAKDOWN = mapOf(
-        0 to "", 1 to "(ohne Gefahr)", 2 to "(Panne m. Feuer)",
-        3 to "(Flüssigkeit)", 4 to "(Gefahrgut)", 5 to "(Unbekannt)"
-    )
-    private val SUB_STATIONARY = mapOf(
-        0 to "", 1 to "(m. Gefahren)", 2 to "(Pannenhilfe)",
-        3 to "(Fahrzeugpanne)", 4 to "(Unfall)", 5 to "(Gefährl. Fahrzeug)"
+    private val UNTERURSACHEN: Map<Int, Map<Int, String>> = mapOf(
+        1  to mapOf(2 to "wächst langsam|slowly increasing", 3 to "wächst|increasing", 4 to "wächst stark|strongly increasing",
+                    5 to "steht|stationary", 6 to "löst sich langsam auf|slightly decreasing", 7 to "löst sich auf|decreasing",
+                    8 to "löst sich schnell auf|strongly decreasing"),
+        2  to mapOf(8 to "Hilfe angefordert|assistance requested"),
+        3  to mapOf(4 to "Tagesbaustelle|short-term", 5 to "Straßenreinigung|street cleaning", 6 to "Winterdienst|winter service"),
+        14 to mapOf(1 to "falsche Spur|wrong lane", 2 to "falsche Richtung|wrong direction"),
+        91 to mapOf(1 to "Tank leer|lack of fuel", 2 to "Batterie leer|lack of battery", 3 to "Motor|engine", 4 to "Getriebe|transmission",
+                    5 to "Kühlung|engine cooling", 6 to "Bremsen|brakes", 7 to "Lenkung|steering", 8 to "Reifen|tyre puncture"),
+        92 to mapOf(1 to "ohne Notruf|no eCall", 2 to "Notruf von Hand|manual eCall", 3 to "Notruf automatisch|automatic eCall",
+                    4 to "Notruf ohne Netz|eCall without network"),
+        93 to mapOf(1 to "Blutzucker|glycaemia", 2 to "Herz|heart"),
+        94 to mapOf(1 to "gesundheitlicher Notfall|human problem", 2 to "Panne|breakdown", 3 to "Unfall|post crash",
+                    4 to "Haltestelle|public transport stop", 5 to "Gefahrgut|dangerous goods"),
+        95 to mapOf(1 to "Einsatzfahrzeug|emergency vehicle", 2 to "bevorrechtigtes Fahrzeug|prioritised vehicle"),
+        96 to mapOf(1 to "Linkskurve|left turn", 2 to "Rechtskurve|right turn", 3 to "mehrere Kurven|multiple curves",
+                    4 to "mehrere, zuerst links|multiple, left first", 5 to "mehrere, zuerst rechts|multiple, right first"),
+        97 to mapOf(1 to "längs|longitudinal", 2 to "kreuzend|crossing", 3 to "seitlich|lateral",
+                    4 to "Fußgänger oder Radfahrer|vulnerable road user"),
+        98 to mapOf(1 to "Stoppschild|stop sign", 2 to "Ampel|traffic light", 3 to "Abbiegeregel|turning regulation"),
+        99 to mapOf(1 to "Notbremslicht|emergency brake lights", 2 to "Insassenschutz aktiv|pre-crash system active", 3 to "ESP aktiv|ESP active",
+                    4 to "ABS aktiv|ABS active", 5 to "Notbremsassistent aktiv|AEB active", 6 to "Bremswarnung|brake warning",
+                    7 to "Kollisionswarnung|collision warning"),
     )
 }

@@ -686,12 +686,13 @@ class MainActivity : AppCompatActivity() {
 
     private fun applyPhaseColors(phase: SpatTemParser.Phase) {
         val DIM = 0x33
+        val rotGelb = phase == SpatTemParser.Phase.RED_YELLOW
         fun tint(active: Boolean, r: Int, g: Int, b: Int): ColorStateList {
             val alpha = if (active) 0xFF else DIM
             return ColorStateList.valueOf((alpha shl 24) or (r shl 16) or (g shl 8) or b)
         }
-        binding.lightRed.backgroundTintList    = tint(phase == SpatTemParser.Phase.RED,    0xCC, 0x22, 0x22)
-        binding.lightYellow.backgroundTintList = tint(phase == SpatTemParser.Phase.YELLOW, 0xCC, 0xAA, 0x00)
+        binding.lightRed.backgroundTintList    = tint(phase == SpatTemParser.Phase.RED || rotGelb, 0xCC, 0x22, 0x22)
+        binding.lightYellow.backgroundTintList = tint(phase == SpatTemParser.Phase.YELLOW || rotGelb, 0xCC, 0xAA, 0x00)
         binding.lightGreen.backgroundTintList  = tint(phase == SpatTemParser.Phase.GREEN,  0x22, 0xCC, 0x22)
     }
 

@@ -30,10 +30,12 @@ object FrameDetailSheet {
         sheet.show()
     }
 
+    private fun deutsch(ctx: Context) = ctx.resources.configuration.locales[0].language == "de"
+
     private fun titleFor(ctx: Context, f: Frame): String = when (f.msgType) {
         ItsG5Decoder.MsgType.CAM     -> ctx.getString(R.string.detail_type_cam)
         ItsG5Decoder.MsgType.DENM    -> f.denmCause
-            ?.let { "DENM – ${it.label()}" }
+            ?.let { "DENM – ${it.label(deutsch(ctx))}" }
             ?: ctx.getString(R.string.detail_type_denm)
         ItsG5Decoder.MsgType.MAPEM   -> ctx.getString(R.string.detail_type_mapem)
         ItsG5Decoder.MsgType.SPATEM  -> ctx.getString(R.string.detail_type_spatem)
@@ -80,8 +82,8 @@ object FrameDetailSheet {
             row(ctx.getString(R.string.detail_label_heading),
                 "%.1f°  %s".format(f.headingDeg, compassPoint(f.headingDeg)))
         if (f.denmCause != null) {
-            val sub = f.denmCause.sublabel()
-            val causeStr = "${f.denmCause.causeCode} – ${f.denmCause.label()}" +
+            val sub = f.denmCause.sublabel(deutsch(ctx))
+            val causeStr = "${f.denmCause.causeCode} – ${f.denmCause.label(deutsch(ctx))}" +
                 (if (sub.isNotEmpty()) "  $sub" else "") +
                 " / ${f.denmCause.subCauseCode}"
             row(ctx.getString(R.string.detail_label_cause), causeStr)

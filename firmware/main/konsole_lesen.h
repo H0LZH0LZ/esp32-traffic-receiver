@@ -10,12 +10,10 @@
 typedef enum {
     BEFEHL_UNBEKANNT, BEFEHL_HILFE, BEFEHL_STATUS, BEFEHL_KANAL, BEFEHL_ANALLE,
     BEFEHL_LED, BEFEHL_ZYKLUS, BEFEHL_NEUSTART,
-    BEFEHL_SENDER,   /* ein Befehl des Testsenders, den dieses Board nicht ausführt */
 } befehl_art_t;
 
 typedef struct {
     befehl_art_t art;
-    const char *wort;       /* das getippte Befehlswort, zeigt in zeile */
     bool englisch;
     bool gueltig;           /* Angaben passen zum Befehl */
     bool aendert;           /* mit Angaben: Einstellung setzen, ohne: anzeigen */
@@ -53,11 +51,6 @@ static inline befehl_t befehl_lesen(char *zeile)
         { "led", BEFEHL_LED, -1 },
         { "cycle", BEFEHL_ZYKLUS, 1 },    { "zyklus", BEFEHL_ZYKLUS, 0 },
         { "reboot", BEFEHL_NEUSTART, 1 }, { "neustart", BEFEHL_NEUSTART, 0 },
-        /* Befehle des Testsenders – nur, um sie zu erkennen und freundlich abzulehnen */
-        { "senden", BEFEHL_SENDER, 0 },    { "send", BEFEHL_SENDER, 1 },
-        { "nachricht", BEFEHL_SENDER, 0 }, { "message", BEFEHL_SENDER, 1 },
-        { "liste", BEFEHL_SENDER, 0 },     { "list", BEFEHL_SENDER, 1 },
-        { "stopp", BEFEHL_SENDER, 0 },     { "stop", BEFEHL_SENDER, 1 },
     };
     befehl_t b = { .art = BEFEHL_UNBEKANNT };
     char *teil[6] = { 0 };
@@ -77,7 +70,6 @@ static inline befehl_t befehl_lesen(char *zeile)
     for (unsigned k = 0; k < sizeof(namen) / sizeof(*namen); k++)
         if (!strcmp(teil[i], namen[k].name)) {
             b.art = namen[k].art;
-            b.wort = teil[i];
             /* Antwort in der Sprache des Befehlsworts, außer de/en steht ausdrücklich davor */
             if (!explizit && namen[k].sprache >= 0) b.englisch = namen[k].sprache;
         }
@@ -101,9 +93,6 @@ static inline befehl_t befehl_lesen(char *zeile)
         b.gueltig = zahl == 4;
         for (int k = 0; b.gueltig && k < 4; k++)
             b.gueltig = befehl_zahl(a[k], &b.wert[k]) && b.wert[k] >= 100 && b.wert[k] <= 60000;
-        break;
-    case BEFEHL_SENDER:
-        b.gueltig = true;   /* die Argumente prüft der Sender, nicht der Empfänger */
         break;
     default:
         break;

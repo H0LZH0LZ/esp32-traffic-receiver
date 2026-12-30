@@ -69,15 +69,10 @@ bool konsole_ausfuehren(char *zeile, bool darf_aendern, char *antwort, size_t gr
     antwort[0] = '\0';
     befehl_t b = befehl_lesen(zeile);
 
-    if (b.art == BEFEHL_SENDER) {
-        /* Die App schickt Befehle an jedes Board; dieser gehört dem Testsender */
-        sag(&s, T("„%s“ ist ein Befehl für den Testsender. Dieses Board ist der Empfänger und führt ihn nicht aus.\n",
-                  "“%s” is a command for the test sender. This board is the receiver and does not run it.\n"),
-            b.wort ? b.wort : "?");
-        return false;
-    }
     if (b.art == BEFEHL_UNBEKANNT) {
-        sag(&s, "%s", T("Unbekannter Befehl. „hilfe“ zeigt alle.\n", "Unknown command. “help” lists all of them.\n"));
+        /* Auch Befehle anderer Boards (z. B. des Testsenders) landen hier – bewusst ohne feste Liste */
+        sag(&s, "%s", T("Unbekannter Befehl. „hilfe“ zeigt alle Befehle dieses Boards.\n",
+                        "Unknown command. “help” lists this board's commands.\n"));
         return false;
     }
     if (!b.gueltig) {

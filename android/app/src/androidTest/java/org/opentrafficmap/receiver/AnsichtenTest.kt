@@ -151,8 +151,7 @@ class AnsichtenTest {
             s.onActivity {
                 Konsole.leeren()
                 Konsole.senden = { b ->
-                    Konsole.dazu(if (b == "de status") listOf("Firmware: 0.3.0", "Chip: ESP32-C5 Revision 1.0", "Kanal: 5900 MHz")
-                                 else listOf("Firmware: 0.3.0", "Chip: ESP32-C5 revision 1.0", "Channel: 5900 MHz"))
+                    Konsole.dazu(listOf("Firmware: 0.3.0", "Chip: ESP32-C5 Revision 1.0", "Kanal: 5900 MHz"))
                     true
                 }
                 it.findViewById<View>(R.id.btnStatus).performClick()

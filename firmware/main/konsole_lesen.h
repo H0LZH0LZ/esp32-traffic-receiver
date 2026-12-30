@@ -42,14 +42,15 @@ static inline bool befehl_schalter(const char *t, uint32_t *z)
 /* Verändert zeile. Vor dem Befehl darf „de“ oder „en“ stehen, das wählt die Sprache der Antwort. */
 static inline befehl_t befehl_lesen(char *zeile)
 {
-    static const struct { const char *name; befehl_art_t art; } namen[] = {
-        { "help", BEFEHL_HILFE },         { "hilfe", BEFEHL_HILFE },     { "?", BEFEHL_HILFE },
-        { "status", BEFEHL_STATUS },
-        { "channel", BEFEHL_KANAL },      { "kanal", BEFEHL_KANAL },
-        { "broadcast", BEFEHL_ANALLE },   { "analle", BEFEHL_ANALLE },
-        { "led", BEFEHL_LED },
-        { "cycle", BEFEHL_ZYKLUS },       { "zyklus", BEFEHL_ZYKLUS },
-        { "reboot", BEFEHL_NEUSTART },    { "neustart", BEFEHL_NEUSTART },
+    /* sprache: 0 = deutsch, 1 = englisch, -1 = gleich in beiden */
+    static const struct { const char *name; befehl_art_t art; int sprache; } namen[] = {
+        { "help", BEFEHL_HILFE, 1 },      { "hilfe", BEFEHL_HILFE, 0 },  { "?", BEFEHL_HILFE, -1 },
+        { "status", BEFEHL_STATUS, -1 },
+        { "channel", BEFEHL_KANAL, 1 },   { "kanal", BEFEHL_KANAL, 0 },
+        { "broadcast", BEFEHL_ANALLE, 1 },{ "analle", BEFEHL_ANALLE, 0 },
+        { "led", BEFEHL_LED, -1 },
+        { "cycle", BEFEHL_ZYKLUS, 1 },    { "zyklus", BEFEHL_ZYKLUS, 0 },
+        { "reboot", BEFEHL_NEUSTART, 1 }, { "neustart", BEFEHL_NEUSTART, 0 },
     };
     befehl_t b = { .art = BEFEHL_UNBEKANNT };
     char *teil[6] = { 0 };
@@ -63,10 +64,15 @@ static inline befehl_t befehl_lesen(char *zeile)
         for (; *p && !isspace((unsigned char)*p); p++) *p = (char)tolower((unsigned char)*p);
     }
     int i = 0;
-    if (n && (!strcmp(teil[0], "de") || !strcmp(teil[0], "en"))) b.englisch = teil[i++][0] == 'e';
+    bool explizit = false;
+    if (n && (!strcmp(teil[0], "de") || !strcmp(teil[0], "en"))) { b.englisch = teil[i++][0] == 'e'; explizit = true; }
     if (i == n) return b;
     for (unsigned k = 0; k < sizeof(namen) / sizeof(*namen); k++)
-        if (!strcmp(teil[i], namen[k].name)) b.art = namen[k].art;
+        if (!strcmp(teil[i], namen[k].name)) {
+            b.art = namen[k].art;
+            /* Antwort in der Sprache des Befehlsworts, außer de/en steht ausdrücklich davor */
+            if (!explizit && namen[k].sprache >= 0) b.englisch = namen[k].sprache;
+        }
     char **a = &teil[i + 1];
     int zahl = n - i - 1;
     b.aendert = zahl > 0;

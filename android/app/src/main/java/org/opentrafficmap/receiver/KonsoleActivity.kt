@@ -50,9 +50,9 @@ class KonsoleActivity : AppCompatActivity() {
     }
 
     private fun senden(befehl: String) {
+        // Unverändert senden, damit das Terminal mit jedem Board dieses Projekts spricht
         Konsole.dazu(listOf("> $befehl"))
-        // Das Wort davor wählt die Sprache der Antwort
-        if (Konsole.senden?.invoke((if (deutsch) "de " else "en ") + befehl) != true)
+        if (Konsole.senden?.invoke(befehl) != true)
             Konsole.dazu(listOf(getString(R.string.console_not_connected)))
     }
 

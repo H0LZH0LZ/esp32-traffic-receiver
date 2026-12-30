@@ -115,7 +115,7 @@
     <!-- About -->
     <string name="about_section">Hilfe</string>
     <string name="console_title">Konsole</string>
-    <string name="console_hint">Textbefehle an das Board schicken und seine Meldungen lesen. „hilfe“ zeigt alle Befehle. Über Bluetooth lassen sich Kanal, LED und Neustart nicht ändern, weil sich dort jeder in der Nähe verbinden kann.</string>
+    <string name="console_hint">Textbefehle an das angeschlossene Board schicken und seine Meldungen lesen. „hilfe“ zeigt alle Befehle. Über Bluetooth lassen sich Kanal, LED und Neustart nicht ändern, weil sich dort jeder in der Nähe verbinden kann. Das Terminal spricht mit jedem Board dieses Projekts, auch mit dem separaten Testsender; was der aussendet, steht in dessen Projekt.</string>
     <string name="console_open">Konsole öffnen</string>
     <string name="console_input">Befehl</string>
     <string name="console_send">Senden</string>

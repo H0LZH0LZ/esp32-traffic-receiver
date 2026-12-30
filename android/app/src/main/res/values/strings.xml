@@ -118,7 +118,7 @@
 
     <string name="about_section">Help</string>
     <string name="console_title">Console</string>
-    <string name="console_hint">Send text commands to the board and read its messages. “help” lists all commands. Channel, LED and restart cannot be changed via Bluetooth because anyone nearby can connect there.</string>
+    <string name="console_hint">Send text commands to the connected board and read its messages. “help” lists all commands. Channel, LED and restart cannot be changed via Bluetooth because anyone nearby can connect there. The terminal talks to any board of this project, including the separate test sender; what that one transmits is covered in its own project.</string>
     <string name="console_open">Open console</string>
     <string name="console_input">Command</string>
     <string name="console_send">Send</string>

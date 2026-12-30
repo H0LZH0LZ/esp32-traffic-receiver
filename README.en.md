@@ -53,6 +53,20 @@ The print files are in [`gehaeuse/`](gehaeuse/): ready sliced for the Bambu Lab 
 
 Reception starts about 3 seconds after power-on, until then the LED blinks slowly. On every start the board also sends a test message (`DEADBEEF…`) over USB. If the app shows it, board and connection work.
 
+## Console
+
+The board understands text commands: in the app under **Settings → Console** or on a PC via USB, for example with `pio device monitor --echo` or the serial monitor of the Arduino IDE (115200 baud, “newline”). On a PC, put `en` in front for replies in English.
+
+| Command | Effect | Via Bluetooth |
+|---|---|---|
+| `help` | list all commands | yes |
+| `status` | version, chip, channel, reception, number of messages | yes |
+| `channel 5900` | set the frequency: 5860, 5870, 5880, 5890 or 5900 MHz | USB only |
+| `broadcast on` | only pass messages to everyone, `off` passes all of them | USB only |
+| `led off` | switch the status LED off or on | USB only |
+| `cycle 1000 1000 500 400` | reception and Bluetooth cycle in ms | yes |
+| `reboot` | restart the board | USB only |
+
 ## Changes from V2X2MAP
 
 - LED: single colour on GPIO 27, active low, instead of WS2812

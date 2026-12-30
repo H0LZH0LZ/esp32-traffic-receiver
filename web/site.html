@@ -404,6 +404,19 @@ pio run -t upload</code></pre>
    <li><b>Nachricht antippen</b> zeigt alle Einzelheiten und erklärt, worum es geht.</li>
    <li><b>MQTT</b> gibt die Daten auf Wunsch ins Internet weiter. Ab Werk ist es aus.</li>
   </ul>
+  <h3>Konsole</h3>
+  <p>Du kannst dem Board Textbefehle schicken, in der App unter <b>Einstellungen → Konsole</b> oder am PC mit jedem seriellen Monitor (115200 Baud, Zeilenende „Neue Zeile“). Ohne Angabe dahinter zeigen <code>kanal</code>, <code>analle</code>, <code>led</code> und <code>zyklus</code> den aktuellen Wert.</p>
+  <div class="tw"><table>
+   <tr><th>Befehl</th><th>Wirkung</th><th>Über Bluetooth</th></tr>
+   <tr><td><code>hilfe</code></td><td>alle Befehle zeigen</td><td>ja</td></tr>
+   <tr><td><code>status</code></td><td>Version, Chip, Kanal, Empfang, Zahl der Nachrichten</td><td>ja</td></tr>
+   <tr><td><code>kanal 5900</code></td><td>Frequenz setzen: 5860, 5870, 5880, 5890 oder 5900 MHz</td><td>nur USB</td></tr>
+   <tr><td><code>analle an</code></td><td>nur Nachrichten an alle durchlassen, <code>aus</code> lässt jede durch</td><td>nur USB</td></tr>
+   <tr><td><code>led aus</code></td><td>Status-LED aus- oder einschalten</td><td>nur USB</td></tr>
+   <tr><td><code>zyklus 1000 1000 500 400</code></td><td>Wechsel zwischen Empfang und Bluetooth in ms</td><td>ja</td></tr>
+   <tr><td><code>neustart</code></td><td>Board neu starten</td><td>nur USB</td></tr>
+  </table></div>
+  <p>Bluetooth hat kein Passwort, darum sind die meisten Änderungen dort gesperrt. Am PC stehen zwischen den Antworten unleserliche Zeichen, das sind die empfangenen Nachrichten. Für Antworten auf Englisch setzt du <code>en</code> davor. Einen Befehl zum Senden auf 5,9 GHz gibt es nicht, das Board empfängt nur.</p>
  </div>
  <div data-l="en">
   <h3>LED on the board</h3>
@@ -422,6 +435,19 @@ pio run -t upload</code></pre>
    <li><b>Tap a message</b> to see all details and an explanation.</li>
    <li><b>MQTT</b> passes the data on to the internet if you want. It is off by default.</li>
   </ul>
+  <h3>Console</h3>
+  <p>You can send text commands to the board, in the app under <b>Settings → Console</b> or on a PC with any serial monitor (115200 baud, line ending “newline”). On a PC, put <code>en</code> in front to get replies in English, for example <code>en status</code>. Without a value, <code>channel</code>, <code>broadcast</code>, <code>led</code> and <code>cycle</code> show the current setting.</p>
+  <div class="tw"><table>
+   <tr><th>Command</th><th>Effect</th><th>Via Bluetooth</th></tr>
+   <tr><td><code>help</code></td><td>list all commands</td><td>yes</td></tr>
+   <tr><td><code>status</code></td><td>version, chip, channel, reception, number of messages</td><td>yes</td></tr>
+   <tr><td><code>channel 5900</code></td><td>set the frequency: 5860, 5870, 5880, 5890 or 5900 MHz</td><td>USB only</td></tr>
+   <tr><td><code>broadcast on</code></td><td>only pass messages to everyone, <code>off</code> passes all of them</td><td>USB only</td></tr>
+   <tr><td><code>led off</code></td><td>switch the status LED off or on</td><td>USB only</td></tr>
+   <tr><td><code>cycle 1000 1000 500 400</code></td><td>reception and Bluetooth cycle in ms</td><td>yes</td></tr>
+   <tr><td><code>reboot</code></td><td>restart the board</td><td>USB only</td></tr>
+  </table></div>
+  <p>Bluetooth has no password, so most changes are blocked there. On a PC, unreadable characters appear between the replies: these are the received messages. There is no command for transmitting on 5.9 GHz, the board only receives.</p>
  </div>
 </section></div>
 

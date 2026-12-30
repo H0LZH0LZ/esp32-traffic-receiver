@@ -12,12 +12,13 @@ import java.nio.ByteOrder
  *     len       u16 LE
  *     payload   <len> bytes
  *
- * Drop everything that's not a magic-prefixed frame (ROM bootloader text, stray
- * log bytes, etc.). Same logic as bridge/its_g5_bridge.py:FrameReader.
+ * Everything between the frames is text: console replies and log lines, see [zeilen].
  */
 class FrameReader {
     private val buf = ArrayDeque<Byte>()
     private var seq = 0L
+    private val zeile = java.io.ByteArrayOutputStream()
+    private val fertig = mutableListOf<String>()
 
     /** Feed raw bytes from the serial port. Returns any complete frames found. */
     fun feed(chunk: ByteArray, len: Int = chunk.size): List<Frame> {
@@ -26,12 +27,12 @@ class FrameReader {
         while (true) {
             val mIdx = findMagic()
             if (mIdx < 0) {
-                // Keep up to 3 trailing bytes (magic could span the next read)
-                while (buf.size > 3) buf.removeFirst()
+                // Keep only what could be the beginning of a magic, the rest is text
+                while (buf.isNotEmpty() && !anfangVonMagic()) text(buf.removeFirst())
                 return out
             }
-            // Drop pre-magic noise
-            repeat(mIdx) { buf.removeFirst() }
+            // Zwischen den Nachrichten steht Text: Antworten der Konsole und Meldungen des Boards
+            repeat(mIdx) { text(buf.removeFirst()) }
             if (buf.size < HEADER_LEN) return out
             val hdr = ByteArray(HEADER_LEN)
             run {
@@ -77,6 +78,23 @@ class FrameReader {
         }
     }
 
+    /** Seit dem letzten Aufruf angekommene Textzeilen */
+    fun zeilen(): List<String> = fertig.toList().also { fertig.clear() }
+
+    private fun text(b: Byte) {
+        if (b != '\n'.code.toByte()) {
+            if (zeile.size() < MAX_ZEILE) zeile.write(b.toInt())
+            return
+        }
+        val z = zeile.toString("UTF-8").trim()
+        zeile.reset()
+        // Reste zerrissener Nachrichten sind kein Text
+        if (z.isNotEmpty() && z.none { it < ' ' || it == '\uFFFD' }) fertig += z
+    }
+
+    private fun anfangVonMagic(): Boolean =
+        buf.size < 4 && buf.withIndex().all { (i, b) -> b == "ITS5"[i].code.toByte() }
+
     private fun findMagic(): Int {
         // Linear scan; small buffers make this fine.
         val n = buf.size
@@ -98,5 +116,6 @@ class FrameReader {
     companion object {
         const val HEADER_LEN = 14
         const val MAX_PAYLOAD = 4096
+        private const val MAX_ZEILE = 400
     }
 }

@@ -14,6 +14,7 @@
 #include "esp_app_trace.h"
 #include "esp_check.h"
 #include "esp_console.h"
+#include "esp_timer.h"
 #include "esp_log.h"
 #include "esp_wifi.h"
 #include "nvs.h"
@@ -46,9 +47,11 @@ static bool is_running;
 static bool write_pcap;
 static sniffer_intf_t interf;
 static uint32_t interf_num;
-static uint32_t channel;
+static volatile uint32_t channel;
 static uint32_t filter;
-static bool only_capture_broadcast;
+static volatile bool only_capture_broadcast;
+static volatile uint32_t s_empfangen, s_letzte_ms;
+static volatile bool s_kanal_neu;
 static TaskHandle_t task;
 static QueueHandle_t work_queue;
 static SemaphoreHandle_t sem_task_over;
@@ -133,6 +136,9 @@ static void sniffer_task(void *)
                                          packet_info.microseconds) != ESP_OK) {
             ESP_LOGW(TAG, "save captured packet failed");
         }
+
+        s_letzte_ms = (uint32_t)(esp_timer_get_time() / 1000);
+        s_empfangen++;
 
         mqtt_handle_packet(&packet_info);
 
@@ -459,6 +465,20 @@ void sniffer_autostart(void)
 }
 
 static bool s_paused;
+
+bool sniffer_laeuft(void) { return is_running; }
+uint32_t sniffer_kanal(void) { return channel; }
+void sniffer_nur_an_alle(bool an) { only_capture_broadcast = an; }
+
+/* Umgestellt wird nur in coex_window_task, sonst kämen sich zwei Aufgaben am Funkteil in die Quere */
+void sniffer_kanal_setzen(uint32_t mhz) { channel = mhz; s_kanal_neu = true; }
+bool sniffer_kanal_neu(void) { bool neu = s_kanal_neu; s_kanal_neu = false; return neu; }
+
+void sniffer_zaehler(uint32_t *anzahl, uint32_t *letzte_vor_s)
+{
+    *anzahl = s_empfangen;
+    *letzte_vor_s = ((uint32_t)(esp_timer_get_time() / 1000) - s_letzte_ms) / 1000;
+}
 
 void sniffer_pause(void)
 {

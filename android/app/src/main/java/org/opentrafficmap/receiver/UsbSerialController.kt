@@ -155,6 +155,13 @@ class UsbSerialController(
         }
     }
 
+    /** Schickt Bytes an das Board, ohne zu warten. false: nicht verbunden */
+    fun senden(daten: ByteArray): Boolean {
+        val m = ioManager ?: return false
+        m.writeAsync(daten)
+        return true
+    }
+
     fun resetDevice() {
         try { port?.let { it.dtr = false; it.rts = true; Thread.sleep(100); it.rts = false } }
         catch (e: Exception) { Log.w(tag, "reset failed", e) }

@@ -81,6 +81,11 @@
             android:label="@string/settings_title"
             android:parentActivityName=".MainActivity"/>
         <activity
+            android:name=".KonsoleActivity"
+            android:label="@string/console_title"
+            android:windowSoftInputMode="adjustResize"
+            android:parentActivityName=".SettingsActivity"/>
+        <activity
             android:name=".AboutActivity"
             android:label="@string/about_title"
             android:parentActivityName=".SettingsActivity"/>

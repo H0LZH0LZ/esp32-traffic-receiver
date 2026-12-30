@@ -121,6 +121,9 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
 
+        // --- Console --------------------------------------------------------
+        binding.btnKonsole.setOnClickListener { startActivity(Intent(this, KonsoleActivity::class.java)) }
+
         // --- About / GitHub -------------------------------------------------
         binding.btnAbout.setOnClickListener { startActivity(Intent(this, AboutActivity::class.java)) }
         binding.btnGithub.setOnClickListener { openUrl(getString(R.string.github_url)) }

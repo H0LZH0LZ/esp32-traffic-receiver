@@ -5,6 +5,7 @@ idf_component_register(
         "cmd_pcap.c"
         "config.c"
         "events.c"
+        "konsole.c"
         "led.c"
         "mqtt.c"
         "ota.c"

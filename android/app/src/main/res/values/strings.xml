@@ -117,6 +117,14 @@
     <string name="own_track_hint">Draws a blue line following your movement. Cleared with Reset.</string>
 
     <string name="about_section">Help</string>
+    <string name="console_title">Console</string>
+    <string name="console_hint">Send text commands to the board and read its messages. “help” lists all commands. Channel, LED and restart cannot be changed via Bluetooth because anyone nearby can connect there.</string>
+    <string name="console_open">Open console</string>
+    <string name="console_input">Command</string>
+    <string name="console_send">Send</string>
+    <string name="console_clear">clear</string>
+    <string name="console_empty">Replies and messages from the board appear here. Connect it on the start screen via USB or BT, then tap “help”.</string>
+    <string name="console_not_connected">No board connected, or its firmware is older than 0.3.0.</string>
     <string name="about_link">Terms, help and licences</string>
     <string name="github_link">GitHub repository</string>
     <string name="github_url">https://github.com/H0LZH0LZ/esp32-traffic-receiver</string>

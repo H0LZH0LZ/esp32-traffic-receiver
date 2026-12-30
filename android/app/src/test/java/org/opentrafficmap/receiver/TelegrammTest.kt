@@ -60,4 +60,19 @@ class TelegrammTest {
             lesen(String(b))
         }
     }
+
+    /** Antworten der Konsole stehen zwischen den Nachrichten, auch wenn alles in Stücken ankommt */
+    @Test fun textZwischenNachrichten() {
+        val hex = File("../../tests/cam.hex").readText().trim()
+        val p = ByteArray(hex.length / 2) { hex.substring(it * 2, it * 2 + 2).toInt(16).toByte() }
+        val frame = "ITS5".toByteArray() + ByteArray(8) + byteArrayOf(p.size.toByte(), 0) + p
+        val strom = " ".toByteArray() + frame + " Kanal: 5900 MHz\nLäuft seit: 0:01:02\n".toByteArray() + frame + frame +
+            "[bt] ITS-G5-RX\r\nIT\n  \n".toByteArray() + frame + "Ende ITS\n".toByteArray()
+        for (stueck in listOf(1, 2, 3, 7, 64, strom.size)) {
+            val r = FrameReader(); val zeilen = mutableListOf<String>(); var n = 0
+            strom.toList().chunked(stueck).forEach { n += r.feed(it.toByteArray()).size; zeilen += r.zeilen() }
+            assertEquals("Stücke zu $stueck", 4, n)
+            assertEquals(listOf("Kanal: 5900 MHz", "Läuft seit: 0:01:02", "[bt] ITS-G5-RX", "IT", "Ende ITS"), zeilen)
+        }
+    }
 }

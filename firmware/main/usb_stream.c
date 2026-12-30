@@ -1,4 +1,5 @@
 #include "usb_stream.h"
+#include "konsole.h"
 
 #include <stdint.h>
 #include <stdio.h>
@@ -68,7 +69,7 @@ void usb_stream_write_text(const char *text, size_t len)
 {
     if (!s_ready) return;
     xSemaphoreTake(s_schreiben, portMAX_DELAY);
-    usb_serial_jtag_write_bytes((const uint8_t *)text, len, pdMS_TO_TICKS(20));
+    usb_serial_jtag_write_bytes((const uint8_t *)text, len, pdMS_TO_TICKS(len > 200 ? 100 : 20));
     xSemaphoreGive(s_schreiben);
 }
 
@@ -99,7 +100,7 @@ void usb_stream_send_test_frame(void)
  * ──────────────────────────────────────────────────────────────────────*/
 static void cfg_reply(const char *msg)
 {
-    usb_serial_jtag_write_bytes((const uint8_t *)msg, strlen(msg), pdMS_TO_TICKS(200));
+    usb_stream_write_text(msg, strlen(msg));
 }
 
 /* Map key name → config_index_t */
@@ -247,8 +248,17 @@ static void handle_cfg_command(char *line)
         return;
     }
 
-    /* Expect "CFG:key=value" */
-    if (strncmp(line, "CFG:", 4) != 0) return;
+    /* Alles außer "CFG:key=value" geht an die Konsole */
+    if (strncmp(line, "CFG:", 4) != 0) {
+        static char antwort[KONSOLE_ANTWORT_MAX];   /* nur diese Aufgabe benutzt ihn */
+        bool neustart = konsole_ausfuehren(line, true, antwort, sizeof(antwort));
+        cfg_reply(antwort);
+        if (neustart) {
+            vTaskDelay(pdMS_TO_TICKS(200));
+            esp_restart();
+        }
+        return;
+    }
     char *kv = line + 4;
     char *eq = strchr(kv, '=');
     if (!eq) { cfg_reply("CFG_ERR:no equals\n"); return; }

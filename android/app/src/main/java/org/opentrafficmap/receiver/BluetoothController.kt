@@ -360,6 +360,26 @@ class BluetoothController(
         } catch (_: SecurityException) { false }
     }
 
+    /** Befehl der Konsole. Die Antwort kommt als Text zwischen den Nachrichten. */
+    @SuppressLint("MissingPermission")
+    fun befehl(text: String): Boolean {
+        val g   = gatt ?: return false
+        val chr = g.getService(SERVICE_UUID)?.getCharacteristic(COMMAND_CHR_UUID) ?: return false
+        val buf = text.toByteArray()
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                g.writeCharacteristic(chr, buf, BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT) ==
+                    BluetoothGatt.GATT_SUCCESS
+            } else {
+                @Suppress("DEPRECATION") run {
+                    chr.writeType = BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
+                    chr.value = buf
+                    g.writeCharacteristic(chr)
+                }
+            }
+        } catch (_: SecurityException) { false }
+    }
+
     // ── helpers ────────────────────────────────────────────────────────────
 
     private fun decodeConfig(bytes: ByteArray): CycleConfig? {
@@ -394,6 +414,7 @@ class BluetoothController(
         val SERVICE_UUID:    UUID = UUID.fromString("b6e57e90-12d8-4a47-9b21-3f0000000001")
         val NOTIFY_CHR_UUID: UUID = UUID.fromString("b6e57e90-12d8-4a47-9b21-3f0000000002")
         val CONFIG_CHR_UUID: UUID = UUID.fromString("b6e57e90-12d8-4a47-9b21-3f0000000003")
+        val COMMAND_CHR_UUID: UUID = UUID.fromString("b6e57e90-12d8-4a47-9b21-3f0000000005")
         val CCCD_UUID:       UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
 
         fun runtimePermissions(): Array<String> =

@@ -8,6 +8,9 @@
 */
 #pragma once
 
+#include <stdbool.h>
+#include <stdint.h>
+
 #include "esp_eth_driver.h"
 
 #ifdef __cplusplus
@@ -58,6 +61,14 @@ void sniffer_autostart(void);
  */
 void sniffer_pause(void);
 void sniffer_resume(void);
+
+/* Für die Konsole */
+bool sniffer_laeuft(void);
+uint32_t sniffer_kanal(void);
+void sniffer_kanal_setzen(uint32_t mhz);        /* wirkt beim nächsten sniffer_resume() */
+bool sniffer_kanal_neu(void);                   /* einmal true, wenn ein Wechsel ansteht */
+void sniffer_nur_an_alle(bool an);
+void sniffer_zaehler(uint32_t *anzahl, uint32_t *letzte_vor_s);
 
 
 #ifdef __cplusplus

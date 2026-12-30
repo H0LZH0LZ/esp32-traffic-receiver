@@ -222,6 +222,7 @@ class MainActivity : AppCompatActivity() {
         if (::fused.isInitialized) stopLocationUpdates()
         if (::geiger.isInitialized) geiger.stop()
         SettingsBus.liveRecorder = null
+        Konsole.senden = null
         SettingsBus.liveBtController = null
         mainHandler.removeCallbacksAndMessages(null)
     }
@@ -230,6 +231,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun wireSettingsBus() {
         SettingsBus.liveRecorder = recorder
+        // USB zuerst: Dort darf die Konsole auch Einstellungen ändern
+        Konsole.senden = { befehl -> usb?.senden((befehl + "\n").toByteArray()) == true || bt?.befehl(befehl) == true }
         SettingsBus.onFollowChanged = SettingsBus.OnFollowChanged { on ->
             followEnabled = on
             invalidateOptionsMenu()
@@ -636,9 +639,9 @@ class MainActivity : AppCompatActivity() {
     // ---------------------------------------------------------- Frames
 
     private fun onSerialBytes(chunk: ByteArray) {
-        val frames = synchronized(reader) { reader.feed(chunk) }
-        if (frames.isEmpty()) return
-        runOnUiThread { handleFrames(frames) }
+        val (frames, zeilen) = synchronized(reader) { reader.feed(chunk) to reader.zeilen() }
+        if (frames.isEmpty() && zeilen.isEmpty()) return
+        runOnUiThread { Konsole.dazu(zeilen); handleFrames(frames) }
     }
 
     internal fun handleFrames(frames: List<Frame>) {

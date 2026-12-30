@@ -327,6 +327,27 @@
 
             <TextView
                 style="@style/Section.Header"
+                android:text="@string/console_title"/>
+
+            <LinearLayout
+                style="@style/Section.Card">
+
+                <TextView
+                    style="@style/Section.Hint"
+                    android:text="@string/console_hint"/>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnKonsole"
+                    style="@style/Widget.App.Button.Neben"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="4dp"
+                    android:text="@string/console_open"/>
+            </LinearLayout>
+
+            <TextView
+                style="@style/Section.Header"
                 android:text="@string/reset_section"/>
 
             <LinearLayout

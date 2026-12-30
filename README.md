@@ -53,6 +53,20 @@ In [`gehaeuse/`](gehaeuse/) liegen die Druckdateien: fertig gesliced für den Ba
 
 Etwa 3 Sekunden nach dem Start beginnt der Empfang, bis dahin blinkt die LED langsam. Bei jedem Start schickt das Board außerdem eine Testnachricht (`DEADBEEF…`) über USB. Kommt sie in der App an, funktionieren Board und Verbindung.
 
+## Konsole
+
+Das Board versteht Textbefehle: in der App unter **Einstellungen → Konsole** oder am PC über USB, zum Beispiel mit `pio device monitor --echo` oder dem seriellen Monitor der Arduino IDE (115200 Baud, „Neue Zeile“).
+
+| Befehl | Wirkung | Über Bluetooth |
+|---|---|---|
+| `hilfe` | alle Befehle zeigen | ja |
+| `status` | Version, Chip, Kanal, Empfang, Zahl der Nachrichten | ja |
+| `kanal 5900` | Frequenz setzen: 5860, 5870, 5880, 5890 oder 5900 MHz | nur USB |
+| `analle an` | nur Nachrichten an alle durchlassen, `aus` lässt jede durch | nur USB |
+| `led aus` | Status-LED aus- oder einschalten | nur USB |
+| `zyklus 1000 1000 500 400` | Wechsel zwischen Empfang und Bluetooth in ms | ja |
+| `neustart` | Board neu starten | nur USB |
+
 ## Was gegenüber V2X2MAP geändert ist
 
 - LED: einfarbig an GPIO 27, leuchtet bei LOW, statt WS2812

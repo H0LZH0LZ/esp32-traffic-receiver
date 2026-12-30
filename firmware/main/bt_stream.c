@@ -23,6 +23,7 @@
 #include "led.h"
 #include "usb_stream.h"
 #include "usb_vorrang.h"
+#include "konsole.h"
 
 /* Private NimBLE API: forces the controller's public address. Used here so
  * old Android stacks (Galaxy S6 / AOSP) accept the advertiser — they ignore
@@ -73,6 +74,11 @@ static const ble_uuid128_t MAC_UUID = BLE_UUID128_INIT(
     0x04, 0x00, 0x00, 0x00, 0x00, 0x3f, 0x21, 0x9b,
     0x47, 0x4a, 0xd8, 0x12, 0x90, 0x7e, 0xe5, 0xb6);
 
+/* Befehle der Konsole, Antworten kommen als Text über Notify */
+static const ble_uuid128_t CMD_UUID = BLE_UUID128_INIT(
+    0x05, 0x00, 0x00, 0x00, 0x00, 0x3f, 0x21, 0x9b,
+    0x47, 0x4a, 0xd8, 0x12, 0x90, 0x7e, 0xe5, 0xb6);
+
 typedef struct {
     uint16_t total_len;        /* HEADER_LEN + payload_len */
     uint8_t  data[];           /* preformatted ITS5 frame */
@@ -85,6 +91,7 @@ static uint16_t       s_cfg_val_handle;
 static volatile bool  s_notify_enabled;
 static bool           s_ready;
 static QueueHandle_t  s_queue;
+static volatile bool  s_durchgehend;
 
 /* Coex cycle parameters, runtime-tunable via the config characteristic.
  * Values are milliseconds; volatile because read by coex_window_task and
@@ -201,7 +208,35 @@ static int mac_access_cb(uint16_t conn_handle, uint16_t attr_handle,
     return BLE_ATT_ERR_UNLIKELY;
 }
 
+static void text_senden(const char *text, size_t len)
+{
+    if (len == 0 || s_conn_handle == BLE_HS_CONN_HANDLE_NONE || !s_notify_enabled) return;
+    qframe_t *qf = malloc(sizeof(qframe_t) + len);
+    if (qf == NULL) return;
+    qf->total_len = (uint16_t)len;
+    memcpy(qf->data, text, len);
+    if (xQueueSend(s_queue, &qf, pdMS_TO_TICKS(100)) != pdTRUE) free(qf);
+}
+
+/* Läuft immer in derselben Aufgabe (NimBLE), darum genügt ein fester Puffer */
+static int cmd_access_cb(uint16_t conn_handle, uint16_t attr_handle,
+                         struct ble_gatt_access_ctxt *ctxt, void *arg)
+{
+    (void)conn_handle; (void)attr_handle; (void)arg;
+    if (ctxt->op != BLE_GATT_ACCESS_OP_WRITE_CHR) return BLE_ATT_ERR_UNLIKELY;
+    static char antwort[KONSOLE_ANTWORT_MAX];
+    char zeile[128];
+    uint16_t n = 0;
+    if (OS_MBUF_PKTLEN(ctxt->om) >= sizeof(zeile)) return BLE_ATT_ERR_INVALID_ATTR_VALUE_LEN;
+    if (ble_hs_mbuf_to_flat(ctxt->om, zeile, sizeof(zeile) - 1, &n) != 0) return BLE_ATT_ERR_UNLIKELY;
+    zeile[n] = '\0';
+    konsole_ausfuehren(zeile, false, antwort, sizeof(antwort));
+    text_senden(antwort, strlen(antwort));
+    return 0;
+}
+
 static uint16_t s_mac_val_handle;
+static uint16_t s_cmd_val_handle;
 
 static const struct ble_gatt_chr_def chr_defs[] = {
     {
@@ -221,6 +256,12 @@ static const struct ble_gatt_chr_def chr_defs[] = {
         .access_cb  = mac_access_cb,
         .flags      = BLE_GATT_CHR_F_READ,
         .val_handle = &s_mac_val_handle,
+    },
+    {
+        .uuid       = &CMD_UUID.u,
+        .access_cb  = cmd_access_cb,
+        .flags      = BLE_GATT_CHR_F_WRITE,
+        .val_handle = &s_cmd_val_handle,
     },
     { 0 },
 };
@@ -469,10 +510,13 @@ static void coex_window_task(void *arg)
         if (!connected && usb_vorrang(&usb, usb_stream_wird_gelesen())) {
             dbg_printf("[bt] Pause, USB liest mit");
             sniffer_resume();
+            s_durchgehend = true;
             do {
                 vTaskDelay(pdMS_TO_TICKS(USB_VORRANG_PRUEFEN_MS));
+                if (sniffer_kanal_neu()) { sniffer_pause(); sniffer_resume(); }
             } while (usb_vorrang(&usb, usb_stream_wird_gelesen()) &&
                      s_conn_handle == BLE_HS_CONN_HANDLE_NONE);
+            s_durchgehend = false;
             sniffer_pause();
             continue;
         }
@@ -633,6 +677,17 @@ void bt_stream_init(void)
     ESP_LOGI(TAG, "initialized");
     dbg_printf("[bt] initialized, awaiting on_sync");
 }
+
+void bt_stream_zyklus(uint16_t ms[4]) { for (int i = 0; i < 4; i++) ms[i] = s_cycle_ms[i]; }
+
+void bt_stream_zyklus_setzen(const uint16_t ms[4])
+{
+    for (int i = 0; i < 4; i++) s_cycle_ms[i] = ms[i];
+    cfg_save();
+}
+
+bool bt_stream_verbunden(void) { return s_conn_handle != BLE_HS_CONN_HANDLE_NONE; }
+bool bt_stream_durchgehend(void) { return s_durchgehend; }
 
 void bt_stream_pause(void)
 {

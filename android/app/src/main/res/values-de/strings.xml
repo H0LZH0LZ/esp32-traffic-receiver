@@ -115,14 +115,17 @@
     <!-- About -->
     <string name="about_section">Hilfe</string>
     <string name="console_title">Konsole</string>
-    <string name="console_hint">Textbefehle an das angeschlossene Board schicken und seine Meldungen lesen. „hilfe“ zeigt alle Befehle. Über Bluetooth lassen sich Kanal, LED und Neustart nicht ändern, weil sich dort jeder in der Nähe verbinden kann. Das Terminal spricht mit jedem Board dieses Projekts, auch mit dem separaten Testsender; was der aussendet, steht in dessen Projekt.</string>
+    <string name="console_hint">Textbefehle an das angeschlossene Board schicken und seine Meldungen lesen. „hilfe“ zeigt alle Befehle. Über Bluetooth lassen sich Kanal, LED und Neustart nicht ändern, weil sich dort jeder in der Nähe verbinden kann. Das Terminal spricht mit jedem Board dieses Projekts.</string>
     <string name="console_open">Konsole öffnen</string>
     <string name="console_input">Befehl</string>
     <string name="console_send">Senden</string>
     <string name="console_clear">leeren</string>
     <string name="console_reference_title">Befehle</string>
     <string name="console_group_receiver">Empfänger</string>
-    <string name="console_group_sender">Testsender</string>
+    <string name="console_group_sender">Sender</string>
+    <string name="dev_section">Entwickleroptionen</string>
+    <string name="dev_label">Entwicklermodus</string>
+    <string name="dev_hint">Schaltet zusätzliche Funktionen für die Entwicklung frei.</string>
     <string name="console_close">Schließen</string>
     <string name="console_empty">Hier erscheinen die Antworten und Meldungen des Boards. Verbinde es auf der Startseite über USB oder BT und tippe dann auf „hilfe“.</string>
     <string name="console_not_connected">Kein Board verbunden, oder seine Firmware ist älter als 0.3.0.</string>

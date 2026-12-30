@@ -118,14 +118,17 @@
 
     <string name="about_section">Help</string>
     <string name="console_title">Console</string>
-    <string name="console_hint">Send text commands to the connected board and read its messages. “help” lists all commands. Channel, LED and restart cannot be changed via Bluetooth because anyone nearby can connect there. The terminal talks to any board of this project, including the separate test sender; what that one transmits is covered in its own project.</string>
+    <string name="console_hint">Send text commands to the connected board and read its messages. “help” lists all commands. Channel, LED and restart cannot be changed via Bluetooth because anyone nearby can connect there. The terminal talks to any board of this project.</string>
     <string name="console_open">Open console</string>
     <string name="console_input">Command</string>
     <string name="console_send">Send</string>
     <string name="console_clear">clear</string>
     <string name="console_reference_title">Commands</string>
     <string name="console_group_receiver">Receiver</string>
-    <string name="console_group_sender">Test sender</string>
+    <string name="console_group_sender">Sender</string>
+    <string name="dev_section">Developer options</string>
+    <string name="dev_label">Developer mode</string>
+    <string name="dev_hint">Unlocks additional functions for development.</string>
     <string name="console_close">Close</string>
     <string name="console_empty">Replies and messages from the board appear here. Connect it on the start screen via USB or BT, then tap “help”.</string>
     <string name="console_not_connected">No board connected, or its firmware is older than 0.3.0.</string>

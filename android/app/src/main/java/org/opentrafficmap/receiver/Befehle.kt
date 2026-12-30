@@ -2,7 +2,7 @@ package org.opentrafficmap.receiver
 
 /**
  * Alle Befehle, die man in der Konsole an ein Board dieses Projekts schicken kann:
- * die des Empfängers und die des separaten Testsenders. Rein für die Vorschläge und
+ * die des Empfängers und die des separaten Senders. Rein für die Vorschläge und
  * die Übersicht in der App gedacht – ausgeführt werden sie auf dem Board.
  */
 object Befehle {
@@ -28,18 +28,22 @@ object Befehle {
         Befehl("led", "led", " aus", " off", "Status-LED schalten (an/aus)", "Switch the status LED (on/off)"),
         Befehl("zyklus", "cycle", " 1000 1000 500 400", " 1000 1000 500 400", "Wechsel zwischen Empfang und Bluetooth in ms", "Reception/Bluetooth cycle in ms"),
         Befehl("neustart", "reboot", "", "", "Board neu starten", "Restart the board"),
-        // Testsender (separates Projekt, funkt auf 5,9 GHz)
+        // Sender (separates Projekt, funkt auf 5,9 GHz)
         Befehl("liste", "list", "", "", "Ursachen mit Nummer und Name auflisten", "List the causes with number and name", sender = true),
         Befehl("nachricht", "message", " alle", " all", "Warnung senden: Nummer, „alle“ oder „liste“", "Send a warning: number, “all” or “list”", sender = true),
         Befehl("senden", "send", "", "", "Neutrale Testrahmen senden, ohne Verkehrsinhalt", "Send neutral test frames without traffic content", sender = true),
         Befehl("stopp", "stop", "", "", "Laufenden Sendelauf beenden", "Stop a running transmission", sender = true),
     )
 
-    /** Passende Befehle zur Eingabe. Steht schon ein Leerzeichen (also bei den Argumenten), keine. */
-    fun vorschlaege(eingabe: String, de: Boolean): List<Befehl> {
+    /** Passende Befehle zur Eingabe. Steht schon ein Leerzeichen (also bei den Argumenten), keine.
+     *  Sender-Befehle nur, wenn der Entwicklermodus an ist. */
+    fun vorschlaege(eingabe: String, de: Boolean, entwickler: Boolean): List<Befehl> {
         val s = eingabe.trimStart()
         if (s.contains(' ')) return emptyList()
         val wort = s.lowercase()
-        return alle.filter { wort.isEmpty() || it.wortDe.startsWith(wort) || it.wortEn.startsWith(wort) }
+        return alle.filter {
+            (entwickler || !it.sender) &&
+                (wort.isEmpty() || it.wortDe.startsWith(wort) || it.wortEn.startsWith(wort))
+        }
     }
 }

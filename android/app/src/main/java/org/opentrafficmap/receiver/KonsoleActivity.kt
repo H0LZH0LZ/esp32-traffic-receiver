@@ -22,6 +22,7 @@ class KonsoleActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityKonsoleBinding
     private val deutsch get() = resources.configuration.locales[0].language == "de"
+    private val entwickler get() = Prefs.developerMode(this)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,6 +48,7 @@ class KonsoleActivity : AppCompatActivity() {
         super.onStart()
         Konsole.beobachter = ::zeigen
         zeigen()
+        vorschlaege()   // falls der Entwicklermodus inzwischen umgestellt wurde
     }
 
     override fun onStop() {
@@ -66,7 +68,7 @@ class KonsoleActivity : AppCompatActivity() {
         gruppe.removeAllViews()
         // Erster Chip öffnet immer die Übersicht, danach die passenden Befehle
         chip(getString(R.string.console_reference_title)) { referenz() }
-        for (b in Befehle.vorschlaege(binding.edBefehl.text?.toString() ?: "", deutsch))
+        for (b in Befehle.vorschlaege(binding.edBefehl.text?.toString() ?: "", deutsch, entwickler))
             chip(b.vorlage(deutsch).trim()) { einsetzen(b) }
     }
 
@@ -115,7 +117,7 @@ class KonsoleActivity : AppCompatActivity() {
             }
         }
         gruppe(R.string.console_group_receiver, false)
-        gruppe(R.string.console_group_sender, true)
+        if (entwickler) gruppe(R.string.console_group_sender, true)
         dialog = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.console_reference_title)
             .setView(ScrollView(this).apply { addView(liste) })

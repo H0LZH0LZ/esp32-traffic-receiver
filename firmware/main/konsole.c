@@ -70,7 +70,7 @@ bool konsole_ausfuehren(char *zeile, bool darf_aendern, char *antwort, size_t gr
     befehl_t b = befehl_lesen(zeile);
 
     if (b.art == BEFEHL_UNBEKANNT) {
-        /* Auch Befehle anderer Boards (z. B. des Testsenders) landen hier – bewusst ohne feste Liste */
+        /* Auch Befehle anderer Boards (z. B. des Senders) landen hier – bewusst ohne feste Liste */
         sag(&s, "%s", T("Unbekannter Befehl. „hilfe“ zeigt alle Befehle dieses Boards.\n",
                         "Unknown command. “help” lists this board's commands.\n"));
         return false;

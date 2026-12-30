@@ -124,6 +124,10 @@ class SettingsActivity : AppCompatActivity() {
         // --- Console --------------------------------------------------------
         binding.btnKonsole.setOnClickListener { startActivity(Intent(this, KonsoleActivity::class.java)) }
 
+        // --- Developer mode -------------------------------------------------
+        binding.swDev.isChecked = Prefs.developerMode(this)
+        binding.swDev.setOnCheckedChangeListener { _, c -> Prefs.setDeveloperMode(this, c) }
+
         // --- About / GitHub -------------------------------------------------
         binding.btnAbout.setOnClickListener { startActivity(Intent(this, AboutActivity::class.java)) }
         binding.btnGithub.setOnClickListener { openUrl(getString(R.string.github_url)) }

@@ -25,10 +25,17 @@ object Prefs {
     private const val KEY_THEME           = "theme"
     private const val KEY_OWN_TRACK       = "own_track"
     private const val KEY_COMPASS_MODE    = "compass_mode"
+    private const val KEY_DEVELOPER       = "developer_mode"
 
     const val DEFAULT_MARKER_TTL_MIN = 60   // 1 hour
     private val OLD_DEFAULTS = setOf(5, 1440) // values that should be migrated to new default
     const val MAX_MARKER_TTL_MIN     = 999_999
+
+    fun developerMode(ctx: Context): Boolean =
+        prefs(ctx).getBoolean(KEY_DEVELOPER, false)
+
+    fun setDeveloperMode(ctx: Context, on: Boolean) =
+        prefs(ctx).edit { putBoolean(KEY_DEVELOPER, on) }
 
     fun legalAccepted(ctx: Context): Boolean =
         prefs(ctx).getBoolean(KEY_LEGAL_ACCEPTED, false)

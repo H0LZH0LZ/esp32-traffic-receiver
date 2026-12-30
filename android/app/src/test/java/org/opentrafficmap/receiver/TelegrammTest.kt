@@ -79,10 +79,14 @@ class TelegrammTest {
 
     /** Vorschläge der Konsole: Wortanfang in beiden Sprachen, nichts mehr bei den Argumenten */
     @Test fun befehlsVorschlaege() {
-        assertEquals(Befehle.alle.size, Befehle.vorschlaege("", true).size)
-        assertEquals(listOf("kanal"), Befehle.vorschlaege("ka", true).map { it.wortDe })
-        assertEquals(listOf("kanal"), Befehle.vorschlaege("ch", true).map { it.wortDe })  // englisches Wort matcht auch
-        assertTrue(Befehle.vorschlaege("kanal ", true).isEmpty())
+        // Entwicklermodus an: alle Befehle, aus: nur die des Empfängers
+        assertEquals(Befehle.alle.size, Befehle.vorschlaege("", true, true).size)
+        assertEquals(Befehle.alle.count { !it.sender }, Befehle.vorschlaege("", true, false).size)
+        assertEquals(listOf("kanal"), Befehle.vorschlaege("ka", true, false).map { it.wortDe })
+        assertEquals(listOf("kanal"), Befehle.vorschlaege("ch", true, false).map { it.wortDe })  // englisches Wort matcht auch
+        assertTrue(Befehle.vorschlaege("kanal ", true, true).isEmpty())
+        assertTrue(Befehle.vorschlaege("na", true, false).isEmpty())            // nachricht nur mit Entwicklermodus
+        assertEquals(listOf("nachricht"), Befehle.vorschlaege("na", true, true).map { it.wortDe })
         assertTrue(Befehle.alle.any { it.sender && it.wortEn == "message" })
         assertEquals("nachricht alle", Befehle.alle.first { it.wortEn == "message" }.vorlage(true))
         assertEquals("message all", Befehle.alle.first { it.wortEn == "message" }.vorlage(false))

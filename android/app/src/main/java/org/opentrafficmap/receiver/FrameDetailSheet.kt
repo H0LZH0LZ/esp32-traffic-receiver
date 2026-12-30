@@ -90,28 +90,11 @@ object FrameDetailSheet {
         return sb.toString().trimEnd()
     }
 
-    private fun hexDump(data: ByteArray): String {
-        val sb = StringBuilder()
-        var off = 0
-        while (off < data.size) {
-            sb.append("%04x  ".format(off))
-            val end = minOf(off + 16, data.size)
-            for (i in off until end) {
-                sb.append("%02x ".format(data[i].toInt() and 0xFF))
-                if (i - off == 7) sb.append(' ')
-            }
-            val pad = 16 - (end - off)
-            repeat(pad) { sb.append("   ") }
-            if (pad > 8) sb.append(' ')
-            sb.append(" |")
-            for (i in off until end) {
-                val c = data[i].toInt() and 0xFF
-                sb.append(if (c in 0x20..0x7E) c.toChar() else '.')
-            }
-            sb.append("|\n")
-            off = end
-        }
-        return sb.toString().trimEnd()
+    /** 8 Bytes je Zeile, damit sie auf ein Handy im Hochformat passt */
+    private fun hexDump(data: ByteArray): String = data.toList().chunked(8).withIndex().joinToString("\n") { (zeile, bytes) ->
+        val hex  = bytes.joinToString(" ") { "%02x".format(it.toInt() and 0xFF) }
+        val text = bytes.joinToString("") { val c = it.toInt() and 0xFF; if (c in 0x20..0x7E) c.toChar().toString() else "." }
+        "%04x  %-23s  %s".format(zeile * 8, hex, text)
     }
 
     private fun compassPoint(deg: Double): String {

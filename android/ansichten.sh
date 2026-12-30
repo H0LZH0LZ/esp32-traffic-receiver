@@ -7,6 +7,9 @@ P=io.github.h0lzh0lz.trafficreceiver
 sleep 30; adb wait-for-device
 # Meldungen wie „Pixel Launcher reagiert nicht“ unterdrücken, sie verdecken sonst die Bilder
 adb shell settings put global hide_error_dialogs 1
+# Der Startbildschirm ist auf dem GitHub-Rechner überlastet und meldet sich trotzdem, also abschalten
+adb shell am force-stop com.google.android.apps.nexuslauncher || true
+adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher || true
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb shell am instrument -w $P.test/androidx.test.runner.AndroidJUnitRunner | tee ergebnis.txt || true

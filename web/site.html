@@ -137,6 +137,12 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 .pics img{border:1px solid var(--line)}
 /* Gehäuse: durchsichtige Bilder, alle gleich groß */
 .pics.frei{grid-template-columns:repeat(2,1fr)}.pics.frei img{border:0;background:none}
+/* 3D-Ansicht */
+#modell3d{min-height:300px;border:1px solid var(--line);border-radius:var(--rad);overflow:hidden}
+#modell3d canvas{display:block;width:100%;cursor:grab}#modell3d canvas:active{cursor:grabbing}
+.m3fehlt{display:none;padding:12px 16px}.fehlt .m3fehlt{display:block}
+.m3knoepfe{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.m3knoepfe .btn{font:600 14px var(--sans);cursor:pointer}.m3knoepfe .btn[aria-pressed="true"]{background:var(--acc);color:var(--accfg)}
 /* Schwarzes Gehäuse auf heller Seite, weißes auf dunkler */
 .pics img.aufdunkel{display:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pics img.aufdunkel{display:block}:root:not([data-theme="light"]) .pics img.aufhell{display:none}}
@@ -185,6 +191,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
  <a class="row" data-l="en" href="https://github.com/H0LZH0LZ/esp32-traffic-receiver/blob/main/README.en.md" target="_blank" rel="noopener"><span>GitHub<small class="note">Source code and guide</small></span><span>›</span></a>
  <a class="row" data-l="de" href="#case"><span>Gehäuse<small class="note">Zum Selberdrucken, 44 × 23 × 14 mm</small></span><span>›</span></a>
  <a class="row" data-l="en" href="#case-en"><span>Case<small class="note">To print yourself, 44 × 23 × 14 mm</small></span><span>›</span></a>
+ <a class="row" href="#modell"><span><span data-l="de">3D-Modell</span><span data-l="en">3D model</span><small class="note"><span data-l="de">Gehäuse drehen, zoomen, Deckel abnehmen</span><span data-l="en">Rotate the case, zoom, take off the lid</span></small></span><span>›</span></a>
  <p class="lh"><span data-l="de">Installieren</span><span data-l="en">Install</span></p>
  <a class="row" data-l="de" href="#browser"><span>Im Browser<small class="note">Fertige Firmware mit Chrome oder Edge aufspielen</small></span><span>›</span></a>
  <a class="row" data-l="en" href="#browser-en"><span>In the browser<small class="note">Install the ready-made firmware with Chrome or Edge</small></span><span>›</span></a>
@@ -294,6 +301,14 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   </table></div>
   <p class="small">PLA softens in a hot car. With the antenna upright the case tips over easily, so tape it down.</p>
  </div>
+ <h3 id="modell"><span data-l="de">Gehäuse in 3D ansehen</span><span data-l="en">View the case in 3D</span></h3>
+ <div id="modell3d"><p class="m3fehlt"><span data-l="de">Dieser Browser kann keine 3D-Ansicht zeigen.</span><span data-l="en">This browser cannot show the 3D view.</span></p></div>
+ <div class="m3knoepfe">
+  <button type="button" class="btn sec" id="m3deckel" aria-pressed="false"><span data-l="de">Deckel abheben</span><span data-l="en">Lift the lid</span></button>
+  <button type="button" class="btn sec" id="m3antenne" aria-pressed="false"><span data-l="de">Antenne</span><span data-l="en">Antenna</span></button>
+  <button type="button" class="btn sec" id="m3reset"><span data-l="de">Ansicht zurücksetzen</span><span data-l="en">Reset view</span></button>
+ </div>
+ <p class="small"><span data-l="de">Ziehen dreht das Modell, Mausrad oder zwei Finger zoomen. Antenne und Board sind vereinfacht gezeichnet.</span><span data-l="en">Drag to rotate the model, use the mouse wheel or two fingers to zoom. Antenna and board are simplified.</span></p>
 </section></div>
 
 <div class="grp"><h2 id="install" class="coll" role="button" tabindex="0" aria-expanded="true"><span class="num">3</span><span data-l="de">Installation</span><span data-l="en">Installation</span></h2>
@@ -403,38 +418,76 @@ pio run -t upload</code></pre>
 <div class="grp"><h2 id="tech" class="coll" role="button" tabindex="0" aria-expanded="true"><span class="num">5</span><span data-l="de">Technik</span><span data-l="en">How it works</span></h2>
 <section class="doc">
  <div data-l="de">
-  <p>Der Funk heißt <b>ITS-G5</b> und beruht auf dem WLAN-Standard IEEE 802.11p. Der ESP32-C5 kann als WLAN-Chip für 5 GHz auch knapp darüber auf 5,9 GHz mithören. Dafür nutzt die Firmware Funktionen, die der Hersteller nicht dokumentiert.</p>
-  <p>Das Board sendet auf 5,9 GHz nichts. Es reicht jede empfangene Nachricht über USB oder Bluetooth an das Handy weiter, das sie auswertet und auf der Karte einträgt.</p>
-  <p>Empfang und Bluetooth teilen sich ein Funkteil und wechseln sich ab. Über USB entgehen dem Board deshalb am wenigsten Nachrichten.</p>
-  <h3>Grün für Bus und Bahn: früher und heute</h3>
-  <p>Busse und Straßenbahnen melden sich schon seit den 1980er-Jahren per Funk an Ampeln an, meist mit dem <b>R09-Telegramm</b>. Beim V2X-Funk übernehmen das die Nachrichten <b>SREM</b> (Bitte um Vorrang) und <b>SSEM</b> (Antwort der Ampel). Vielerorts laufen beide Verfahren während der Umstellung nebeneinander.</p>
+  <h3>Kurz gesagt</h3>
+  <p>Neuere Autos, Ampeln und Baustellenanhänger senden ihre Daten offen per Funk an alle in der Nähe. Das Board hört diesen Funk mit und reicht jede Nachricht an das Handy weiter. Die App wertet sie aus und zeigt sie auf der Karte. Auf 5,9 GHz sendet das Board selbst nichts.</p>
+  <h3>Der Funk</h3>
+  <p>Die Technik heißt <b>ITS-G5</b> und beruht auf dem WLAN-Standard <b>IEEE 802.11p</b>. Der wichtigste Unterschied zum WLAN zu Hause: Es gibt kein Netz, bei dem man sich anmeldet. Jeder sendet, jeder in Reichweite kann sofort mithören. Bei Tempo 100 wäre für eine Anmeldung keine Zeit.</p>
   <div class="tw"><table>
-   <tr><th></th><th>R09-Telegramm</th><th>SREM und SSEM</th></tr>
-   <tr><td>Vorschrift</td><td>VÖV-Schriften 04.05.1 (Aufbau) und 04.05.3 (Funkübertragung)</td><td>ETSI TS 103 301</td></tr>
-   <tr><td>Funk</td><td>analoger Betriebsfunk der Verkehrsbetriebe, Daten als Tonfolge (FFSK)</td><td>ITS-G5 auf 5,9 GHz</td></tr>
-   <tr><td>Wann?</td><td>am Meldepunkt, einige Hundert Meter vor der Ampel</td><td>bei der Anfahrt, laufend aktualisierbar</td></tr>
-   <tr><td>Inhalt</td><td>bei R09.16: Meldepunkt, Linie, Kurs, Ziel, Priorität, Richtung, Zuglänge, Fahrplanlage</td><td>Fahrzeug, Kreuzung, gewünschte Fahrspur, Ankunftszeit, Priorität</td></tr>
-   <tr><td>Antwort der Ampel</td><td>keine</td><td>ja, mit SSEM</td></tr>
-   <tr><td>Mit diesem Gerät</td><td><b>nicht empfangbar</b>, anderer Funkbereich</td><td>empfangbar</td></tr>
+   <tr><td>Frequenz</td><td>5,9 GHz, voreingestellt ist der gemeinsame Kanal bei 5900 MHz</td></tr>
+   <tr><td>Kanalbreite</td><td>10 MHz statt 20 MHz und mehr beim WLAN, das macht den Funk unempfindlicher gegen Reflexionen</td></tr>
+   <tr><td>Reichweite</td><td>bei freier Sicht meist einige Hundert Meter, zwischen Häusern deutlich weniger</td></tr>
+   <tr><td>Empfänger</td><td>alle in der Nähe, eine Antwort ist nicht vorgesehen</td></tr>
   </table></div>
-  <p class="note">Meldet sich ein Bus nur mit R09 an, taucht seine Anmeldung in der App nicht auf. Dafür bräuchte es einen anderen Empfänger.</p>
-  <h3>Fachbegriffe</h3>
+  <p>Der ESP32-C5 ist ein gewöhnlicher WLAN-Chip für 2,4 und 5 GHz. Sein Funkteil lässt sich aber auch knapp über das übliche 5-GHz-Band hinaus auf 5,9 GHz und auf 802.11p einstellen. Diese Funktionen dokumentiert der Hersteller nicht.</p>
+  <h3>Der Weg einer Nachricht</h3>
+  <div class="step"><b class="n">1</b><div><b>Mithören:</b> Das Board nimmt alles auf dem Kanal auf. Beschädigte Pakete und solche, die nicht an alle gerichtet sind, verwirft es.</div></div>
+  <div class="step"><b class="n">2</b><div><b>Zwischenspeichern:</b> Bis zu 128 Nachrichten warten in einer Schlange, damit auch bei dichtem Verkehr wenig verloren geht.</div></div>
+  <div class="step"><b class="n">3</b><div><b>Weiterreichen:</b> Jede Nachricht bekommt einen kleinen Kopf mit Zeitstempel und Länge und geht unverändert über USB oder Bluetooth ans Handy.</div></div>
+  <div class="step"><b class="n">4</b><div><b>Auspacken:</b> Die App liest Absender, Position, Tempo und Richtung und erkennt an einer Nummer, um welchen Nachrichtentyp es sich handelt.</div></div>
+  <div class="step"><b class="n">5</b><div><b>Anzeigen:</b> Jeder Sender bekommt ein Symbol auf der Karte und eine Zeile in der Liste.</div></div>
+  <h3>So ist eine Nachricht verpackt</h3>
+  <p>Wie bei einem Paket im Paket steckt jede Schicht in der nächsten:</p>
+  <div class="tw"><table>
+   <tr><th>Schicht</th><th>Aufgabe</th></tr>
+   <tr><td>IEEE 802.11p</td><td>die Funkübertragung. Die Kennung <code>0x8947</code> verrät, dass ITS-Daten folgen</td></tr>
+   <tr><td>GeoNetworking</td><td>Absender, Position, Tempo und Richtung. Daraus entsteht der Punkt auf der Karte</td></tr>
+   <tr><td>Signatur</td><td>digitale Unterschrift mit Zertifikat, damit niemand falsche Warnungen verbreiten kann</td></tr>
+   <tr><td>BTP</td><td>eine Nummer für den Nachrichtentyp, zum Beispiel 2001 für CAM oder 2004 für SPATEM</td></tr>
+   <tr><td>Inhalt</td><td>die eigentliche Nachricht, etwa die Ampelphase oder die Art der Gefahr</td></tr>
+  </table></div>
+  <h3>Alle Nachrichtentypen</h3>
+  <div class="tw"><table>
+   <tr><th>Typ</th><th>Nummer</th><th>Wer sendet?</th><th>Wann?</th></tr>
+   <tr><td>CAM</td><td>2001</td><td>Fahrzeuge</td><td>ein- bis zehnmal pro Sekunde, je nach Tempo und Fahrweise</td></tr>
+   <tr><td>DENM</td><td>2002</td><td>Fahrzeuge, Baustellen</td><td>nur bei einer Gefahr, dann wiederholt</td></tr>
+   <tr><td>MAPEM</td><td>2003</td><td>Ampeln</td><td>regelmäßig, der Inhalt ändert sich kaum</td></tr>
+   <tr><td>SPATEM</td><td>2004</td><td>Ampeln</td><td>mehrmals pro Sekunde bis etwa jede Sekunde</td></tr>
+   <tr><td>IVIM</td><td>2006</td><td>Verkehrstechnik am Straßenrand</td><td>regelmäßig, solange das Schild gilt</td></tr>
+   <tr><td>SREM</td><td>2007</td><td>Busse, Bahnen, Einsatzfahrzeuge</td><td>bei der Anfahrt auf eine Ampel, als Bitte um Grün</td></tr>
+   <tr><td>SSEM</td><td>2008</td><td>Ampeln</td><td>als Antwort auf eine SREM</td></tr>
+  </table></div>
+  <h3>Warum es beim Empfang Lücken gibt</h3>
+  <p>Das Board hat nur ein Funkteil. Es kann entweder auf 5,9 GHz mithören oder auf 2,4 GHz per Bluetooth senden, nie beides zugleich. Deshalb wechselt es ständig hin und her:</p>
+  <div class="tw"><table>
+   <tr><th>Zustand</th><th>Mithören</th><th>Bluetooth</th></tr>
+   <tr><td>kein Handy verbunden</td><td>1 Sekunde</td><td>1 Sekunde</td></tr>
+   <tr><td>Handy verbunden</td><td>0,5 Sekunden</td><td>0,4 Sekunden</td></tr>
+  </table></div>
+  <p>Während der Bluetooth-Zeit gehen Nachrichten verloren. Weil Fahrzeuge ständig neue senden, fällt das auf der Karte kaum auf. Der Wechsel läuft auch weiter, wenn du USB benutzt, damit ein Handy das Board jederzeit über Bluetooth finden kann. Die Zeiten lassen sich in der App unter <b>BLE-Coex-Cycle</b> ändern.</p>
+  <h3>Sicherheit und Datenschutz</h3>
+  <ul>
+   <li><b>Offen, aber unterschrieben:</b> Die meisten Nachrichten sind nicht verschlüsselt, jeder darf sie lesen. Die Unterschrift beweist, dass der Absender echt ist. Das grüne Schloss in der App zeigt, dass es eine gibt. Geprüft wird sie nicht.</li>
+   <li><b>Wechselnde Kennungen:</b> Fahrzeuge senden kein Kennzeichen, sondern eine Nummer, die sie regelmäßig wechseln. So lässt sich niemand dauerhaft verfolgen.</li>
+   <li><b>Auf dem Handy:</b> Die App verschickt nichts, solange <b>MQTT</b> ausgeschaltet ist. Nur die Kartenbilder lädt sie aus dem Internet.</li>
+  </ul>
+  <h3>Grenzen</h3>
+  <ul>
+   <li>Nur ein Teil der Autos und Ampeln sendet überhaupt. Manche Hersteller setzen auf die Mobilfunktechnik C-V2X, die dieses Board nicht empfängt.</li>
+   <li>Bei unterschriebenen Ampelnachrichten kann die App die Farbe nicht immer auslesen und zeigt dann „Phase unbekannt“.</li>
+   <li>Metall und beschichtete Scheiben dämpfen den Empfang stark. Eine Antenne mit freier Sicht bringt am meisten.</li>
+  </ul>
+  <h3>Weitere Fachbegriffe</h3>
   <div class="tw"><table>
    <tr><th>Begriff</th><th>Bedeutung</th></tr>
    <tr><td>V2X, C2X</td><td>„Vehicle to Everything“ oder „Car to X“: Fahrzeuge funken mit anderen Fahrzeugen, Ampeln und Verkehrstechnik</td></tr>
    <tr><td>C-ITS</td><td>„Cooperative Intelligent Transport Systems“, der europäische Oberbegriff für solche vernetzten Verkehrssysteme</td></tr>
-   <tr><td>ITS-G5, IEEE 802.11p</td><td>die Funktechnik dafür: WLAN, das ohne Anmeldung an einem Netz auskommt, damit Nachrichten sofort ankommen</td></tr>
-   <tr><td>GeoNetworking, BTP</td><td>Verpackung der Nachrichten. GeoNetworking trägt Absender und Position, BTP sagt über eine Nummer, welcher Nachrichtentyp folgt</td></tr>
    <tr><td>RSU, OBU</td><td>„Roadside Unit“, das Funkgerät am Straßenrand, und „Onboard Unit“, das Funkgerät im Fahrzeug</td></tr>
    <tr><td>LSA</td><td>Lichtsignalanlage, der amtliche Name für die Ampel</td></tr>
-   <tr><td>LSA-Beeinflussung</td><td>eine Ampel schaltet für Bus, Bahn oder Einsatzfahrzeug früher oder länger Grün</td></tr>
-   <tr><td>Meldepunkt</td><td>festgelegte Stelle vor der Ampel, an der sich ein Fahrzeug an- oder abmeldet. Jeder hat eine Nummer</td></tr>
-   <tr><td>R09.14, R09.16</td><td>Varianten des R09-Telegramms. R09.16 enthält zusätzlich Zielnummer und Zuglänge</td></tr>
-   <tr><td>FFSK</td><td>„Fast Frequency Shift Keying“, auch MSK genannt: Nullen und Einsen werden als zwei Tonhöhen übertragen</td></tr>
-   <tr><td>VÖV, VDV</td><td>Verband öffentlicher Verkehrsbetriebe, heute Verband Deutscher Verkehrsunternehmen. Seine Schriften sind im Nahverkehr der gemeinsame Standard</td></tr>
-   <tr><td>RBL, ITCS</td><td>Leitsystem eines Verkehrsbetriebs, das Standort und Fahrplanlage der Fahrzeuge kennt</td></tr>
-   <tr><td>Signatur, Pseudonym</td><td>Nachrichten sind in der Regel mit einem Zertifikat unterschrieben. Fahrzeuge wechseln es regelmäßig, damit man sie nicht verfolgen kann</td></tr>
-   <tr><td>Sniffer</td><td>Empfänger, der alles mithört, statt sich mit einem Netz zu verbinden. So arbeitet dieses Board</td></tr>
+   <tr><td>Frame</td><td>eine einzelne Funknachricht mit allem Drum und Dran</td></tr>
+   <tr><td>Sniffer</td><td>Empfänger, der alles mithört, statt sich mit einem Netz zu verbinden</td></tr>
+   <tr><td>Bluetooth LE</td><td>die stromsparende Variante von Bluetooth, über die das Board mit dem Handy spricht</td></tr>
+   <tr><td>MQTT</td><td>Verfahren, um Nachrichten über einen Server im Internet an andere weiterzugeben</td></tr>
+   <tr><td>PCAP</td><td>Dateiformat der Aufzeichnung, lesbar mit dem Programm Wireshark</td></tr>
   </table></div>
   <h3>Unterschiede zu V2X2MAP</h3>
   <ul>
@@ -444,38 +497,75 @@ pio run -t upload</code></pre>
   </ul>
  </div>
  <div data-l="en">
-  <p>The radio technology is called <b>ITS-G5</b> and is based on the Wi-Fi standard IEEE 802.11p. As a 5 GHz Wi-Fi chip, the ESP32-C5 can also listen just above that band on 5.9 GHz. The firmware uses functions for this that the manufacturer does not document.</p>
-  <p>The board does not transmit on 5.9 GHz. It passes every received message on to the phone via USB or Bluetooth, which decodes it and puts it on the map.</p>
-  <p>Reception and Bluetooth share one radio and take turns. The board therefore misses the fewest messages over USB.</p>
-  <h3>Green for buses and trams: then and now</h3>
-  <p>In Germany, buses and trams have announced themselves to traffic lights by radio since the 1980s, mostly with the <b>R09 telegram</b>. In V2X radio, the messages <b>SREM</b> (request for priority) and <b>SSEM</b> (answer of the traffic light) take over. In many places both methods run side by side during the transition.</p>
+  <h3>In short</h3>
+  <p>Newer cars, traffic lights and road works trailers send their data openly by radio to everyone nearby. The board listens to this radio traffic and passes every message on to the phone. The app decodes the messages and shows them on the map. The board itself does not transmit on 5.9 GHz.</p>
+  <h3>The radio</h3>
+  <p>The technology is called <b>ITS-G5</b> and is based on the Wi-Fi standard <b>IEEE 802.11p</b>. The main difference from Wi-Fi at home: there is no network to log in to. Everyone transmits, and everyone in range can listen at once. At 100 km/h there would be no time for a login.</p>
   <div class="tw"><table>
-   <tr><th></th><th>R09 telegram</th><th>SREM and SSEM</th></tr>
-   <tr><td>Specification</td><td>VÖV documents 04.05.1 (structure) and 04.05.3 (radio transmission)</td><td>ETSI TS 103 301</td></tr>
-   <tr><td>Radio</td><td>analogue radio of the transport companies, data sent as tones (FFSK)</td><td>ITS-G5 on 5.9 GHz</td></tr>
-   <tr><td>When?</td><td>at the reporting point, a few hundred metres before the traffic light</td><td>on approach, can be updated continuously</td></tr>
-   <tr><td>Content</td><td>with R09.16: reporting point, line, run, destination, priority, direction, train length, schedule deviation</td><td>vehicle, intersection, requested lane, time of arrival, priority</td></tr>
-   <tr><td>Answer of the traffic light</td><td>none</td><td>yes, with SSEM</td></tr>
-   <tr><td>With this device</td><td><b>cannot be received</b>, different radio band</td><td>can be received</td></tr>
+   <tr><td>Frequency</td><td>5.9 GHz, the default is the shared channel at 5900 MHz</td></tr>
+   <tr><td>Channel width</td><td>10 MHz instead of 20 MHz and more with Wi-Fi, which makes the signal more robust against reflections</td></tr>
+   <tr><td>Range</td><td>usually a few hundred metres with a clear view, much less between buildings</td></tr>
+   <tr><td>Recipients</td><td>everyone nearby, no reply is intended</td></tr>
   </table></div>
-  <p class="note">If a bus only uses R09, its request does not show up in the app. That would need a different receiver.</p>
-  <h3>Technical terms</h3>
+  <p>The ESP32-C5 is an ordinary Wi-Fi chip for 2.4 and 5 GHz. Its radio can also be tuned slightly beyond the usual 5 GHz band to 5.9 GHz and to 802.11p. The manufacturer does not document these functions.</p>
+  <h3>The path of a message</h3>
+  <div class="step"><b class="n">1</b><div><b>Listening:</b> the board records everything on the channel. It drops damaged packets and those not addressed to everyone.</div></div>
+  <div class="step"><b class="n">2</b><div><b>Buffering:</b> up to 128 messages wait in a queue so that little is lost even in dense traffic.</div></div>
+  <div class="step"><b class="n">3</b><div><b>Passing on:</b> each message gets a small header with time stamp and length and goes to the phone unchanged via USB or Bluetooth.</div></div>
+  <div class="step"><b class="n">4</b><div><b>Unpacking:</b> the app reads sender, position, speed and direction and uses a number to identify the message type.</div></div>
+  <div class="step"><b class="n">5</b><div><b>Showing:</b> each sender gets a symbol on the map and a row in the list.</div></div>
+  <h3>How a message is packed</h3>
+  <p>Like a parcel inside a parcel, each layer sits inside the next:</p>
+  <div class="tw"><table>
+   <tr><th>Layer</th><th>Purpose</th></tr>
+   <tr><td>IEEE 802.11p</td><td>the radio transmission. The identifier <code>0x8947</code> tells that ITS data follows</td></tr>
+   <tr><td>GeoNetworking</td><td>sender, position, speed and direction. This becomes the point on the map</td></tr>
+   <tr><td>Signature</td><td>digital signature with a certificate so that nobody can spread false warnings</td></tr>
+   <tr><td>BTP</td><td>a number for the message type, for example 2001 for CAM or 2004 for SPATEM</td></tr>
+   <tr><td>Content</td><td>the actual message, such as the traffic light phase or the kind of hazard</td></tr>
+  </table></div>
+  <h3>All message types</h3>
+  <div class="tw"><table>
+   <tr><th>Type</th><th>Number</th><th>Who sends it?</th><th>When?</th></tr>
+   <tr><td>CAM</td><td>2001</td><td>vehicles</td><td>one to ten times per second, depending on speed and driving</td></tr>
+   <tr><td>DENM</td><td>2002</td><td>vehicles, road works</td><td>only in case of a hazard, then repeatedly</td></tr>
+   <tr><td>MAPEM</td><td>2003</td><td>traffic lights</td><td>regularly, the content hardly changes</td></tr>
+   <tr><td>SPATEM</td><td>2004</td><td>traffic lights</td><td>several times per second to about once per second</td></tr>
+   <tr><td>IVIM</td><td>2006</td><td>roadside equipment</td><td>regularly as long as the sign applies</td></tr>
+   <tr><td>SREM</td><td>2007</td><td>buses, trams, emergency vehicles</td><td>when approaching a traffic light, as a request for green</td></tr>
+   <tr><td>SSEM</td><td>2008</td><td>traffic lights</td><td>in reply to an SREM</td></tr>
+  </table></div>
+  <h3>Why there are gaps in reception</h3>
+  <p>The board has only one radio. It can either listen on 5.9 GHz or transmit via Bluetooth on 2.4 GHz, never both at once. It therefore keeps switching:</p>
+  <div class="tw"><table>
+   <tr><th>State</th><th>Listening</th><th>Bluetooth</th></tr>
+   <tr><td>no phone connected</td><td>1 second</td><td>1 second</td></tr>
+   <tr><td>phone connected</td><td>0.5 seconds</td><td>0.4 seconds</td></tr>
+  </table></div>
+  <p>Messages are lost during the Bluetooth time. As vehicles keep sending new ones, this is hardly noticeable on the map. The switching also continues when you use USB, so that a phone can find the board via Bluetooth at any time. You can change the times in the app under <b>BLE coex cycle</b>.</p>
+  <h3>Security and privacy</h3>
+  <ul>
+   <li><b>Open but signed:</b> most messages are not encrypted, anyone can read them. The signature proves that the sender is genuine. The green lock in the app shows that there is one. It is not verified.</li>
+   <li><b>Changing identifiers:</b> vehicles do not send a licence plate but a number that they change regularly, so nobody can be tracked permanently.</li>
+   <li><b>On the phone:</b> the app sends nothing as long as <b>MQTT</b> is off. It only loads the map images from the internet.</li>
+  </ul>
+  <h3>Limits</h3>
+  <ul>
+   <li>Only some cars and traffic lights transmit at all. Some manufacturers use the mobile radio technology C-V2X, which this board cannot receive.</li>
+   <li>With signed traffic light messages the app cannot always read the colour and then shows “phase unknown”.</li>
+   <li>Metal and coated windows weaken reception a lot. An antenna with a clear view helps most.</li>
+  </ul>
+  <h3>More technical terms</h3>
   <div class="tw"><table>
    <tr><th>Term</th><th>Meaning</th></tr>
    <tr><td>V2X, C2X</td><td>“Vehicle to Everything” or “Car to X”: vehicles exchange radio messages with other vehicles, traffic lights and traffic systems</td></tr>
    <tr><td>C-ITS</td><td>“Cooperative Intelligent Transport Systems”, the European umbrella term for such connected traffic systems</td></tr>
-   <tr><td>ITS-G5, IEEE 802.11p</td><td>the radio technology for it: Wi-Fi that needs no login to a network, so that messages arrive at once</td></tr>
-   <tr><td>GeoNetworking, BTP</td><td>packaging of the messages. GeoNetworking carries sender and position, BTP uses a number to say which message type follows</td></tr>
    <tr><td>RSU, OBU</td><td>“Roadside Unit”, the radio at the roadside, and “Onboard Unit”, the radio in the vehicle</td></tr>
-   <tr><td>LSA</td><td>German abbreviation for a traffic light system</td></tr>
-   <tr><td>Signal priority</td><td>a traffic light turns green earlier or stays green longer for a bus, tram or emergency vehicle</td></tr>
-   <tr><td>Reporting point</td><td>fixed place before the traffic light where a vehicle checks in or out. Each one has a number</td></tr>
-   <tr><td>R09.14, R09.16</td><td>variants of the R09 telegram. R09.16 additionally contains destination number and train length</td></tr>
-   <tr><td>FFSK</td><td>“Fast Frequency Shift Keying”, also called MSK: zeros and ones are sent as two different tones</td></tr>
-   <tr><td>VÖV, VDV</td><td>the association of German public transport companies, formerly VÖV, now VDV. Its documents are the common standard in local transport</td></tr>
-   <tr><td>RBL, ITCS</td><td>control system of a transport company that knows the position and schedule deviation of its vehicles</td></tr>
-   <tr><td>Signature, pseudonym</td><td>messages are usually signed with a certificate. Vehicles change it regularly so that they cannot be tracked</td></tr>
-   <tr><td>Sniffer</td><td>receiver that listens to everything instead of connecting to a network. This is how the board works</td></tr>
+   <tr><td>Frame</td><td>a single radio message with everything around it</td></tr>
+   <tr><td>Sniffer</td><td>receiver that listens to everything instead of connecting to a network</td></tr>
+   <tr><td>Bluetooth LE</td><td>the power-saving variant of Bluetooth that the board uses to talk to the phone</td></tr>
+   <tr><td>MQTT</td><td>method for passing messages on to others via a server on the internet</td></tr>
+   <tr><td>PCAP</td><td>file format of the recording, readable with the program Wireshark</td></tr>
   </table></div>
   <h3>Differences from V2X2MAP</h3>
   <ul>
@@ -523,6 +613,7 @@ pio run -t upload</code></pre>
    <tr><td>Diese Seite</td><td><a href="https://github.com/H0LZH0LZ/esp32-mini-cpu" target="_blank" rel="noopener">esp32-mini-cpu</a></td><td>MIT</td></tr>
    <tr><td>Schrift</td><td><a href="https://github.com/impallari/Raleway" target="_blank" rel="noopener">Raleway</a></td><td>SIL OFL 1.1</td></tr>
    <tr><td>Installation im Browser</td><td><a href="https://github.com/esphome/esp-web-tools" target="_blank" rel="noopener">ESP Web Tools</a> mit deutschen Texten</td><td>Apache 2.0</td></tr>
+   <tr><td>3D-Ansicht</td><td><a href="https://threejs.org" target="_blank" rel="noopener">three.js</a></td><td>MIT</td></tr>
   </table></div>
   <p>Das Gehäuse ist selbst konstruiert. Vorbild für sein Aussehen war <a href="https://www.printables.com/model/1793267" target="_blank" rel="noopener">Seeed XIAO ESP32C5 Case 2</a>, Dateien wurden nicht übernommen.</p>
   <p class="note">Für Empfang und Weitergabe dieser Funkdaten können Fernmelde- und Datenschutzrecht gelten. Nutzung auf eigene Verantwortung.</p>
@@ -538,6 +629,7 @@ pio run -t upload</code></pre>
    <tr><td>This page</td><td><a href="https://github.com/H0LZH0LZ/esp32-mini-cpu" target="_blank" rel="noopener">esp32-mini-cpu</a></td><td>MIT</td></tr>
    <tr><td>Font</td><td><a href="https://github.com/impallari/Raleway" target="_blank" rel="noopener">Raleway</a></td><td>SIL OFL 1.1</td></tr>
    <tr><td>Browser installation</td><td><a href="https://github.com/esphome/esp-web-tools" target="_blank" rel="noopener">ESP Web Tools</a> with German texts added</td><td>Apache 2.0</td></tr>
+   <tr><td>3D view</td><td><a href="https://threejs.org" target="_blank" rel="noopener">three.js</a></td><td>MIT</td></tr>
   </table></div>
   <p>The case is our own design. Its look was inspired by <a href="https://www.printables.com/model/1793267" target="_blank" rel="noopener">Seeed XIAO ESP32C5 Case 2</a>, no files were used.</p>
   <p class="note">Receiving and passing on this radio data may be subject to telecommunications and data protection law. Use at your own risk.</p>
@@ -596,5 +688,6 @@ $('sTheme').onchange=e=>{const m=e.target.value;if(m==='auto'){delete root.datas
 // Firmware-Stand aus dem Manifest
 fetch('manifest.json').then(r=>r.json()).then(m=>document.querySelectorAll('.fwver').forEach(s=>s.textContent=m.version)).catch(()=>{});
 </script>
+<script type="module" src="modell.js"></script>
 </body>
 </html>

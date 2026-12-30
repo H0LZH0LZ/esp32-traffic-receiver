@@ -32,7 +32,7 @@ def main():
         shutil.copytree(ROOT / src, OUT / dst)
     subprocess.run([sys.executable, str(ROOT / "tools/make_arduino.py"), str(OUT / "arduino")], check=True)
     shutil.rmtree(OUT / "arduino/TrafficReceiver")
-    for name in ("font.woff2", "font-OFL.txt"):
+    for name in ("font.woff2", "font-OFL.txt", "modell.js"):
         shutil.copy(ROOT / "web" / name, OUT)
     (OUT / ".nojekyll").touch()
     size = sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file())

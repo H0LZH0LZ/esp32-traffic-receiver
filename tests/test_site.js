@@ -55,6 +55,12 @@ async function page(browser, base, width, height, lang, scheme) {
   if (width < 1100) { await p.click('#menuBtn'); await p.waitForTimeout(350); }
   await p.selectOption('#sTheme', scheme === 'dark' ? 'light' : 'dark');
   await p.selectOption('#sLang', lang === 'de' ? 'en' : 'de');
+  // 3D-Ansicht lädt beim Hinscrollen, der Deckel lässt sich abheben
+  if (width < 1100) { await p.click('#menuBtn'); await p.waitForTimeout(350); }
+  await p.locator('#modell3d').scrollIntoViewIfNeeded();
+  await p.waitForSelector('#modell3d[data-bereit] canvas');
+  await p.click('#m3deckel');
+  check(await p.getAttribute('#m3deckel', 'aria-pressed') === 'true', at + '3D: Deckel');
   // Alle Sprünge und Dateien der Seite gibt es
   const ziele = await p.evaluate(() => [...document.querySelectorAll('main a')].map(a => a.getAttribute('href')));
   for (const z of new Set(ziele.filter(z => !z.startsWith('http'))))

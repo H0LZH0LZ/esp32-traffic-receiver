@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: projekt
+  group: projekt-${{ github.ref }}   # je Zweig, sonst brechen sich parallele Arbeiten gegenseitig ab
   cancel-in-progress: true
 
 jobs:

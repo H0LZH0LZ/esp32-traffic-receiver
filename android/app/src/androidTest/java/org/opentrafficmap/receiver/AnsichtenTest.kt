@@ -39,7 +39,9 @@ class AnsichtenTest {
 
     private fun bild(name: String, warten: Long = 2500) {
         Thread.sleep(warten)
-        val voll = inst.uiAutomation.takeScreenshot().copy(Bitmap.Config.ARGB_8888, false)
+        // Der Emulator liefert unter Last manchmal kein Bild
+        val foto = (1..10).firstNotNullOf { inst.uiAutomation.takeScreenshot() ?: run { Thread.sleep(1000); null } }
+        val voll = foto.copy(Bitmap.Config.ARGB_8888, false)
         val b = Bitmap.createScaledBitmap(voll, 540, 540 * voll.height / voll.width, true)
         val datei = File(ctx.getExternalFilesDir(null), "$name.jpg")
         datei.outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 82, it) }
@@ -88,9 +90,10 @@ class AnsichtenTest {
         in_(MainActivity::class.java) { s ->
             s.onActivity {
                 it.findViewById<org.osmdroid.views.MapView>(R.id.map).controller.run {
-                    setZoom(20.2); setCenter(org.osmdroid.util.GeoPoint(48.1474689, 11.6283176)) }
+                    setZoom(19.7); setCenter(org.osmdroid.util.GeoPoint(48.1474689, 11.6283176)) }
             }
             Thread.sleep(10_000)
+            var kreuzung = emptyList<Frame>()
             s.onActivity {
                 val roh = inst.context.assets.open("kreuzung.txt").bufferedReader().readLines().map { z ->
                     val p = ByteArray(z.length / 2) { i -> z.substring(i * 2, i * 2 + 2).toInt(16).toByte() }
@@ -100,8 +103,22 @@ class AnsichtenTest {
                 assertEquals(18, frames[0].kreuzungen!!.single().spuren.size)
                 assertEquals(6, frames[1].ampeln!!.single().gruppen.size)
                 it.handleFrames(frames)
+                kreuzung = frames
             }
+            // Warten, bis die Nachrichten in der Liste stehen, dann die Ampel auffrischen
+            for (i in 1..20) {
+                var da = 0
+                s.onActivity { a -> da = a.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.log).adapter!!.itemCount }
+                if (da == 2) break
+                Thread.sleep(500)
+            }
+            s.onActivity { it.handleFrames(kreuzung) }
             bild("$theme-kreuzung", 1500)
+            // Näher heran, als es Kartenbilder gibt
+            s.onActivity { it.findViewById<org.osmdroid.views.MapView>(R.id.map).controller.setZoom(20.7) }
+            Thread.sleep(6_000)
+            s.onActivity { it.handleFrames(kreuzung) }
+            bild("$theme-nah", 1500)
             s.onActivity {
                 it.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.log).run {
                     getChildAt(1).performClick() }

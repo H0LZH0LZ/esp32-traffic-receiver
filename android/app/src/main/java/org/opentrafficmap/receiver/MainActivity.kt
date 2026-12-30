@@ -160,6 +160,7 @@ class MainActivity : AppCompatActivity() {
         applyMapLayer(Prefs.mapLayer(this))
         binding.map.setMultiTouchControls(true)
         binding.map.maxZoomLevel = 21.5     // näher als die Kartenbilder, damit man Fahrspuren erkennt
+        binding.map.overlays.add(0, NahLader(binding.map))
         binding.map.controller.setZoom(6.0)
         binding.map.controller.setCenter(GeoPoint(51.0, 10.0))
         locationOverlay = MyLocationNewOverlay(GpsMyLocationProvider(this), binding.map)

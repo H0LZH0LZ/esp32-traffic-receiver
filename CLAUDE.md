@@ -20,6 +20,8 @@ V2X-Empfänger (ITS-G5, 5,9 GHz) für ESP32-C5-Boards im XIAO-Format. Portierung
 - `mqtt.c` startet im Original nur über LAN. Ohne LAN läuft es nie an, auch nicht im WLAN-Modus.
 - Eigener Code: `led.c`, `led_muster.h`, `tests/`. Alles andere in `firmware/main` stammt aus dem Original.
 - `.github/workflows/projekt.yml` baut bei jedem Push Firmware (`espressif/idf:v6.1`), App und Projektseite und prüft sie. Veröffentlicht wird erst, wenn das Repository öffentlich ist und unter Settings → Pages als Quelle „GitHub Actions“ steht.
+- Drei Wege auf den Chip wie in allen Projekten: Browser, Arduino IDE, PlatformIO. Die letzten beiden bauen über `tools/make_arduino.py` einen Sketch aus `firmware/main` für den Arduino-Core 3.3.12 (ESP-IDF 5.5). Ersatzdateien dafür in `arduino/`. Dort fehlen Konsole und Protokoll, weil der Arduino-Core beides auch über USB ausgibt und so den Datenstrom zur App stören würde.
+- Gesliced wurde mit Bambu Studio 2.9.2: `*.gcode.3mf` in `gehaeuse/`, 0,2 mm, 3 Wände, 25 %. ASA auf 100,5 % skaliert, rechte Düse des H2D. Ändert sich das Gehäuse, neu slicen.
 - Projektseite: `web/site.html`, zusammengestellt von `tools/build_site.py`, geprüft von `tests/test_site.js`. Bilder in `docs/img/`.
 - Gehäuse: Druckdateien in `gehaeuse/`, bearbeitbares Modell: https://claude.ai/artifact/GxVfM6XRbuhAnMU3nrsoAM. Maße des Boards stammen aus dem KiCad-Projekt von Seeed (V1.1): USB-Buchse steht 2,32 mm über, Tasten 4,24 mm neben der Mitte. Noch nicht gedruckt.
 - Im Emulator-Test landen die Bilder zusätzlich als base64 im Protokoll, weil Artefakte aus der Claude-Umgebung nicht ladbar sind.

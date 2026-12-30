@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -45,7 +46,8 @@
             android:layout_height="wrap_content"
             android:textSize="12sp"
             android:textColor="@color/text_dim"
-            android:fontFamily="monospace"/>
+            android:fontFamily="monospace"
+            app:fontFamily="monospace"/>
     </LinearLayout>
 
     <!-- Divider -->
@@ -80,7 +82,8 @@
                 android:textSize="12sp"
                 android:lineSpacingMultiplier="1.5"
                 android:textColor="@color/text"
-                android:fontFamily="monospace"/>
+                android:fontFamily="monospace"
+            app:fontFamily="monospace"/>
 
             <!-- Hex dump header -->
             <TextView
@@ -106,7 +109,8 @@
                 android:textSize="11sp"
                 android:lineSpacingMultiplier="1.4"
                 android:textColor="@color/accent"
-                android:fontFamily="monospace"/>
+                android:fontFamily="monospace"
+            app:fontFamily="monospace"/>
 
         </LinearLayout>
     </ScrollView>

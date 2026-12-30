@@ -39,7 +39,7 @@ Den Windows-Installer von V2X2MAP hier nicht benutzen, er spielt die Firmware f�
 <img src="docs/img/gehaeuse-offen.png" width="49%" alt="Gehäuse mit Antenne">
 <img src="docs/img/gehaeuse-antenne.png" width="49%" alt="Gehäuse mit Antenne">
 
-In [`gehaeuse/`](gehaeuse/) liegen die Druckdateien, als 3MF für den Bambu Lab A1 mini und als STL. **Entwurf, noch nicht gedruckt**, also zuerst einen Testdruck machen: PLA, 0,2 mm Schichthöhe, 3 Wände, 25 % Füllung, ohne Stützen. Fürs Auto besser ASA, dafür auf 100,5 % skalieren.
+In [`gehaeuse/`](gehaeuse/) liegen die Druckdateien: fertig gesliced für den Bambu Lab A1 mini (PLA Galaxy) und den H2D (ASA), dazu 3MF und STL. **Entwurf, noch nicht gedruckt**, also zuerst einen Testdruck machen: PLA, 0,2 mm Schichthöhe, 3 Wände, 25 % Füllung, ohne Stützen. Fürs Auto besser ASA, dafür auf 100,5 % skalieren.
 
 ## LED
 
@@ -65,7 +65,15 @@ Ohne LAN schickt das Board selbst nichts ins Internet. Ob Daten weitergegeben we
 
 ## Selbst bauen
 
-Mit [ESP-IDF 6.1](https://docs.espressif.com/projects/esp-idf/en/v6.1/esp32c5/get-started/index.html):
+**Arduino IDE:** `python3 tools/make_arduino.py build/arduino` erzeugt `TrafficReceiver.zip`, auf der Projektseite liegt es fertig. Im Boardverwalter „esp32 by Espressif“ installieren (geprüft mit 3.3.12), Board **XIAO_ESP32C5** wählen, **USB CDC On Boot** auf „Disabled“ stellen, hochladen.
+
+**PlatformIO:**
+
+```
+pio run -t upload
+```
+
+**[ESP-IDF 6.1](https://docs.espressif.com/projects/esp-idf/en/v6.1/esp32c5/get-started/index.html)**, damit ist die fertige Firmware gebaut:
 
 ```
 tests/run.sh

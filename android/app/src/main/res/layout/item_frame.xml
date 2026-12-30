@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
@@ -17,7 +18,8 @@
         android:layout_height="wrap_content"
         android:textColor="@color/text_dim"
         android:textSize="11sp"
-        android:fontFamily="monospace"/>
+        android:fontFamily="monospace"
+            app:fontFamily="monospace"/>
 
     <TextView
         android:id="@+id/fEt"
@@ -25,7 +27,8 @@
         android:layout_height="wrap_content"
         android:textColor="@color/text"
         android:textSize="11sp"
-        android:fontFamily="monospace"/>
+        android:fontFamily="monospace"
+            app:fontFamily="monospace"/>
 
     <TextView
         android:id="@+id/fLen"
@@ -33,7 +36,8 @@
         android:layout_height="wrap_content"
         android:textColor="@color/text_dim"
         android:textSize="11sp"
-        android:fontFamily="monospace"/>
+        android:fontFamily="monospace"
+            app:fontFamily="monospace"/>
 
     <TextView
         android:id="@+id/fHex"
@@ -43,6 +47,7 @@
         android:textColor="@color/accent"
         android:textSize="11sp"
         android:fontFamily="monospace"
+            app:fontFamily="monospace"
         android:singleLine="true"
         android:ellipsize="end"/>
 </LinearLayout>

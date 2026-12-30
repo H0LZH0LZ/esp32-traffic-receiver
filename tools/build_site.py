@@ -30,6 +30,8 @@ def main():
         (OUT / dst).write_text((ROOT / src).read_text(encoding="utf-8").replace("__VERSION__", text), encoding="utf-8")
     for src, dst in (("web/ewt", "ewt"), ("docs/img", "img"), ("gehaeuse", "gehaeuse")):
         shutil.copytree(ROOT / src, OUT / dst)
+    subprocess.run([sys.executable, str(ROOT / "tools/make_arduino.py"), str(OUT / "arduino")], check=True)
+    shutil.rmtree(OUT / "arduino/TrafficReceiver")
     for name in ("font.woff2", "font-OFL.txt"):
         shutil.copy(ROOT / "web" / name, OUT)
     (OUT / ".nojekyll").touch()

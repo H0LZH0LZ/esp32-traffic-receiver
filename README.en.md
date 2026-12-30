@@ -39,7 +39,7 @@ Do not use the V2X2MAP Windows installer here, it writes the firmware for the Wa
 <img src="docs/img/gehaeuse-offen.png" width="49%" alt="Case with antenna">
 <img src="docs/img/gehaeuse-antenne.png" width="49%" alt="Case with antenna">
 
-The print files are in [`gehaeuse/`](gehaeuse/), as 3MF for the Bambu Lab A1 mini and as STL. **Draft, not printed yet**, so make a test print first: PLA, 0.2 mm layers, 3 walls, 25 % infill, no supports. ASA is better for the car, scaled to 100.5 %.
+The print files are in [`gehaeuse/`](gehaeuse/): ready sliced for the Bambu Lab A1 mini (PLA Galaxy) and the H2D (ASA), plus 3MF and STL. **Draft, not printed yet**, so make a test print first: PLA, 0.2 mm layers, 3 walls, 25 % infill, no supports. ASA is better for the car, scaled to 100.5 %.
 
 ## LED
 
@@ -65,7 +65,15 @@ Without Ethernet the board itself sends nothing to the internet. Whether data is
 
 ## Building
 
-With [ESP-IDF 6.1](https://docs.espressif.com/projects/esp-idf/en/v6.1/esp32c5/get-started/index.html):
+**Arduino IDE:** `python3 tools/make_arduino.py build/arduino` creates `TrafficReceiver.zip`, the project page has it ready-made. In the Boards Manager install “esp32 by Espressif” (checked with 3.3.12), select the board **XIAO_ESP32C5**, set **USB CDC On Boot** to “Disabled” and upload.
+
+**PlatformIO:**
+
+```
+pio run -t upload
+```
+
+**[ESP-IDF 6.1](https://docs.espressif.com/projects/esp-idf/en/v6.1/esp32c5/get-started/index.html)**, which the ready-made firmware is built with:
 
 ```
 tests/run.sh

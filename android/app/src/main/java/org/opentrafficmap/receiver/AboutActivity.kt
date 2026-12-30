@@ -2,11 +2,11 @@ package org.opentrafficmap.receiver
 
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.res.ResourcesCompat
 import org.opentrafficmap.receiver.databinding.ActivityAboutBinding
 
 class AboutActivity : AppCompatActivity() {
@@ -18,10 +18,10 @@ class AboutActivity : AppCompatActivity() {
         Abschnitte.einrichten(binding.abschnitte)
         for ((titel, text) in Erklaerung.alle) {
             binding.typen.addView(TextView(this).apply {
-                setText(titel); setTypeface(typeface, Typeface.BOLD); textSize = 14f
+                setText(titel); typeface = ResourcesCompat.getFont(context, R.font.raleway_bold); textSize = 14f; fontFeatureSettings = "lnum"
             })
             binding.typen.addView(TextView(this).apply {
-                setText(text); textSize = 14f
+                setText(text); typeface = ResourcesCompat.getFont(context, R.font.raleway_regular); textSize = 14f; fontFeatureSettings = "lnum"
                 setPadding(0, 0, 0, (10 * resources.displayMetrics.density).toInt())
             })
         }

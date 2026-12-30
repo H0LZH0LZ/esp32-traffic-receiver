@@ -182,10 +182,14 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
  <a class="row" data-l="de" href="#case"><span>Gehäuse<small class="note">Zum Selberdrucken, 44 × 23 × 14 mm</small></span><span>›</span></a>
  <a class="row" data-l="en" href="#case-en"><span>Case<small class="note">To print yourself, 44 × 23 × 14 mm</small></span><span>›</span></a>
  <p class="lh"><span data-l="de">Installieren</span><span data-l="en">Install</span></p>
- <a class="row" href="#install"><span><span data-l="de">Firmware im Browser</span><span data-l="en">Firmware in the browser</span><small class="note"><span data-l="de">Mit Chrome oder Edge aufs Board spielen</span><span data-l="en">Put it on the board with Chrome or Edge</span></small></span><span>›</span></a>
- <a class="row" href="TrafficReceiver.apk"><span><span data-l="de">Android-App</span><span data-l="en">Android app</span><small class="note"><span data-l="de">APK laden und auf dem Handy öffnen</span><span data-l="en">Download the APK and open it on the phone</span></small></span><span>›</span></a>
- <a class="row" data-l="de" href="#espidf"><span>ESP-IDF<small class="note">Firmware selbst bauen</small></span><span>›</span></a>
- <a class="row" data-l="en" href="#espidf-en"><span>ESP-IDF<small class="note">Build the firmware yourself</small></span><span>›</span></a>
+ <a class="row" data-l="de" href="#browser"><span>Im Browser<small class="note">Fertige Firmware mit Chrome oder Edge aufspielen</small></span><span>›</span></a>
+ <a class="row" data-l="en" href="#browser-en"><span>In the browser<small class="note">Install the ready-made firmware with Chrome or Edge</small></span><span>›</span></a>
+ <a class="row" data-l="de" href="#arduino"><span>Arduino IDE<small class="note">ZIP laden, öffnen, hochladen</small></span><span>›</span></a>
+ <a class="row" data-l="en" href="#arduino-en"><span>Arduino IDE<small class="note">Get the ZIP, open it, upload</small></span><span>›</span></a>
+ <a class="row" data-l="de" href="#platformio"><span>PlatformIO<small class="note">Mit einem Befehl bauen und aufspielen</small></span><span>›</span></a>
+ <a class="row" data-l="en" href="#platformio-en"><span>PlatformIO<small class="note">Build and upload with one command</small></span><span>›</span></a>
+ <a class="row" data-l="de" href="#app"><span>Android-App<small class="note">APK laden und auf dem Handy öffnen</small></span><span>›</span></a>
+ <a class="row" data-l="en" href="#app-en"><span>Android app<small class="note">Download the APK and open it on the phone</small></span><span>›</span></a>
  <p class="lh"><span data-l="de">Vorbilder und Quellen</span><span data-l="en">Inspiration and sources</span></p>
  <a class="row" href="https://github.com/pit711/v2x2map" target="_blank" rel="noopener"><span><span data-l="de">V2X2MAP</span><span data-l="en">V2X2MAP</span><small class="note"><span data-l="de">Grundlage von Firmware und App</span><span data-l="en">Basis of the firmware and app</span></small></span><span>›</span></a>
  <a class="row" href="https://codeberg.org/opentrafficmap/its-g5-receiver-firmware" target="_blank" rel="noopener"><span><span data-l="de">OpenTrafficMap</span><span data-l="en">OpenTrafficMap</span><small class="note"><span data-l="de">Ursprung der Empfänger-Firmware</span><span data-l="en">Origin of the receiver firmware</span></small></span><span>›</span></a>
@@ -251,7 +255,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
    <figure><img src="img/gehaeuse-antenne.png" width="1200" height="900" alt=""><figcaption>Mit Antenne</figcaption></figure>
   </div>
   <p>Der Deckel rastet ohne Schrauben ein. Zwei größere Waben liegen über den Tasten B und R, die du mit einer Büroklammer drückst. Das Kabel liegt als Schlaufe über dem Board, nicht über den Tasten.</p>
-  <p><a href="gehaeuse/gehaeuse-komplett.3mf" download>3MF (Bambu Lab A1 mini)</a> · <a href="gehaeuse/gehaeuse.stl" download>Gehäuse (STL)</a> · <a href="gehaeuse/deckel.stl" download>Deckel (STL)</a></p>
+  <p><b>Fertig gesliced:</b> <a href="gehaeuse/Traffic-Receiver_A1-mini_PLA-Galaxy.gcode.3mf" download>PLA Galaxy für A1 mini</a> · <a href="gehaeuse/Traffic-Receiver_H2D_ASA.gcode.3mf" download>ASA für H2D</a><br><b>Zum Selbereinstellen:</b> <a href="gehaeuse/gehaeuse-komplett.3mf" download>3MF</a> · <a href="gehaeuse/gehaeuse.stl" download>Gehäuse (STL)</a> · <a href="gehaeuse/deckel.stl" download>Deckel (STL)</a></p>
   <div class="tw"><table>
    <tr><th>Material</th><th>Einstellungen</th></tr>
    <tr><td>PLA</td><td>0,2 mm Schichthöhe, 3 Wände, 25 % Füllung, ohne Stützen</td></tr>
@@ -276,7 +280,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
    <figure><img src="img/gehaeuse-antenne.png" width="1200" height="900" alt=""><figcaption>With antenna</figcaption></figure>
   </div>
   <p>The lid snaps on without screws. Two larger honeycomb cells sit above the buttons B and R, which you press with a paper clip. The cable lies in a loop above the board, not above the buttons.</p>
-  <p><a href="gehaeuse/gehaeuse-komplett.3mf" download>3MF (Bambu Lab A1 mini)</a> · <a href="gehaeuse/gehaeuse.stl" download>Case (STL)</a> · <a href="gehaeuse/deckel.stl" download>Lid (STL)</a></p>
+  <p><b>Ready sliced:</b> <a href="gehaeuse/Traffic-Receiver_A1-mini_PLA-Galaxy.gcode.3mf" download>PLA Galaxy for A1 mini</a> · <a href="gehaeuse/Traffic-Receiver_H2D_ASA.gcode.3mf" download>ASA for H2D</a><br><b>To slice yourself:</b> <a href="gehaeuse/gehaeuse-komplett.3mf" download>3MF</a> · <a href="gehaeuse/gehaeuse.stl" download>Case (STL)</a> · <a href="gehaeuse/deckel.stl" download>Lid (STL)</a></p>
   <div class="tw"><table>
    <tr><th>Material</th><th>Settings</th></tr>
    <tr><td>PLA</td><td>0.2 mm layers, 3 walls, 25 % infill, no supports</td></tr>
@@ -289,7 +293,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 <div class="grp"><h2 id="install" class="coll" role="button" tabindex="0" aria-expanded="true"><span class="num">3</span><span data-l="de">Installation</span><span data-l="en">Installation</span></h2>
 <section class="doc">
  <div data-l="de">
-  <h3>Firmware im Browser</h3>
+  <h3 id="browser">1. Im Browser</h3>
   <p class="warn"><b>Vorschau:</b> Diese Firmware wurde noch nicht auf dem Board getestet.</p>
   <p>Das geht mit <b>Chrome oder Edge am PC</b> (Windows, macOS, Linux) oder auf dem Chromebook.</p>
   <div class="step"><b class="n">1</b><div>Board mit einem USB-Datenkabel anschließen.</div></div>
@@ -302,18 +306,24 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   </esp-web-install-button>
   <p class="note"><b>Update:</b> Fragt das Fenster, ob das Gerät gelöscht werden soll, den Haken weglassen. Dann bleiben die Einstellungen erhalten.</p>
   <p class="small">Firmware-Stand: <span class="fwver">–</span></p>
-  <h3>Android-App</h3>
+  <h3 id="arduino">2. Mit der Arduino IDE</h3>
+  <div class="step"><b class="n">1</b><div><a href="arduino/TrafficReceiver.zip" download>TrafficReceiver.zip</a> herunterladen und entpacken.</div></div>
+  <div class="step"><b class="n">2</b><div>Im <b>Boardverwalter</b> „esp32 by Espressif“ installieren (geprüft mit 3.3.12). Weitere Bibliotheken sind nicht nötig.</div></div>
+  <div class="step"><b class="n">3</b><div><code>TrafficReceiver/TrafficReceiver.ino</code> öffnen, Board <b>XIAO_ESP32C5</b> wählen, <b>USB CDC On Boot</b> auf „Disabled“ stellen und hochladen.</div></div>
+  <h3 id="platformio">3. Mit PlatformIO</h3>
+  <p>Für eigene Änderungen. Compiler und Bibliotheken lädt PlatformIO beim ersten Bauen selbst.</p><pre><code>git clone https://github.com/H0LZH0LZ/esp32-traffic-receiver
+cd esp32-traffic-receiver
+pio run -t upload</code></pre>
+  <p class="small">Die Firmware im Browser ist mit ESP-IDF 6.1 gebaut, Arduino IDE und PlatformIO nutzen den Arduino-Core. Der Code ist derselbe.</p>
+  <h3 id="app">Android-App fürs Handy</h3>
+  <p>Sie zeigt die Nachrichten an und wird zusätzlich zur Firmware gebraucht.</p>
   <div class="step"><b class="n">1</b><div>Diese Seite auf dem Handy öffnen und <a href="TrafficReceiver.apk" download>TrafficReceiver.apk</a> laden.</div></div>
   <div class="step"><b class="n">2</b><div>Die Datei öffnen und die Installation aus dieser Quelle erlauben.</div></div>
   <div class="step"><b class="n">3</b><div>App starten, <b>BT</b> antippen und warten, bis sie <code>ITS-G5-RX</code> gefunden hat. Oder das Board per USB-Kabel anschließen und <b>USB</b> antippen.</div></div>
   <p class="small">Meldet Android bei einem Update einen Konflikt, die alte Version vorher deinstallieren.</p>
-  <h3 id="espidf">Mit ESP-IDF</h3>
-  <p>Für eigene Änderungen, mit <a href="https://docs.espressif.com/projects/esp-idf/en/v6.1/esp32c5/get-started/index.html" target="_blank" rel="noopener">ESP-IDF 6.1</a>. Arduino IDE und PlatformIO gehen hier nicht: Die Firmware ist direkt für ESP-IDF geschrieben.</p><pre><code>git clone https://github.com/H0LZH0LZ/esp32-traffic-receiver
-cd esp32-traffic-receiver/firmware
-idf.py build flash</code></pre>
  </div>
  <div data-l="en">
-  <h3>Firmware in the browser</h3>
+  <h3 id="browser-en">1. In the browser</h3>
   <p class="warn"><b>Preview:</b> this firmware has not been tested on the board yet.</p>
   <p>This works with <b>Chrome or Edge on a PC</b> (Windows, macOS, Linux) or on a Chromebook.</p>
   <div class="step"><b class="n">1</b><div>Connect the board with a USB data cable.</div></div>
@@ -326,15 +336,21 @@ idf.py build flash</code></pre>
   </esp-web-install-button>
   <p class="note"><b>Update:</b> if the dialog asks whether to erase the device, leave the box unticked. The settings are then kept.</p>
   <p class="small">Firmware version: <span class="fwver">–</span></p>
-  <h3>Android app</h3>
+  <h3 id="arduino-en">2. With the Arduino IDE</h3>
+  <div class="step"><b class="n">1</b><div>Download <a href="arduino/TrafficReceiver.zip" download>TrafficReceiver.zip</a> and unpack it.</div></div>
+  <div class="step"><b class="n">2</b><div>In the <b>Boards Manager</b> install “esp32 by Espressif” (checked with 3.3.12). No other libraries are needed.</div></div>
+  <div class="step"><b class="n">3</b><div>Open <code>TrafficReceiver/TrafficReceiver.ino</code>, select the board <b>XIAO_ESP32C5</b>, set <b>USB CDC On Boot</b> to “Disabled” and upload.</div></div>
+  <h3 id="platformio-en">3. With PlatformIO</h3>
+  <p>For your own changes. PlatformIO downloads compiler and libraries by itself on the first build.</p><pre><code>git clone https://github.com/H0LZH0LZ/esp32-traffic-receiver
+cd esp32-traffic-receiver
+pio run -t upload</code></pre>
+  <p class="small">The firmware in the browser is built with ESP-IDF 6.1, Arduino IDE and PlatformIO use the Arduino core. The code is the same.</p>
+  <h3 id="app-en">Android app for the phone</h3>
+  <p>It shows the messages and is needed in addition to the firmware.</p>
   <div class="step"><b class="n">1</b><div>Open this page on the phone and download <a href="TrafficReceiver.apk" download>TrafficReceiver.apk</a>.</div></div>
   <div class="step"><b class="n">2</b><div>Open the file and allow installation from this source.</div></div>
   <div class="step"><b class="n">3</b><div>Start the app, tap <b>BT</b> and wait until it has found <code>ITS-G5-RX</code>. Or connect the board with a USB cable and tap <b>USB</b>.</div></div>
   <p class="small">If Android reports a conflict when updating, uninstall the old version first.</p>
-  <h3 id="espidf-en">With ESP-IDF</h3>
-  <p>For your own changes, with <a href="https://docs.espressif.com/projects/esp-idf/en/v6.1/esp32c5/get-started/index.html" target="_blank" rel="noopener">ESP-IDF 6.1</a>. Arduino IDE and PlatformIO do not work here: the firmware is written directly for ESP-IDF.</p><pre><code>git clone https://github.com/H0LZH0LZ/esp32-traffic-receiver
-cd esp32-traffic-receiver/firmware
-idf.py build flash</code></pre>
  </div>
 </section></div>
 

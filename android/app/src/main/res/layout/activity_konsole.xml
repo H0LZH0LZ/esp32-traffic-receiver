@@ -32,38 +32,23 @@
             android:textSize="12sp"/>
     </ScrollView>
 
-    <LinearLayout
+    <HorizontalScrollView
+        android:id="@+id/chipsScroll"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/card"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp">
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnHilfe"
-            style="@style/Widget.App.Button.Link"
-            android:layout_width="0dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="6dp"
+        android:scrollbars="none"
+        android:clipToPadding="false">
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chips"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"/>
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnStatus"
-            style="@style/Widget.App.Button.Link"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"/>
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnKanal"
-            style="@style/Widget.App.Button.Link"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"/>
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnLeeren"
-            style="@style/Widget.App.Button.Link"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/console_clear"/>
-    </LinearLayout>
+            app:singleLine="true"
+            app:chipSpacingHorizontal="0dp"/>
+    </HorizontalScrollView>
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -72,6 +57,7 @@
         android:gravity="center_vertical"
         android:paddingStart="12dp"
         android:paddingEnd="12dp"
+        android:paddingTop="6dp"
         android:paddingBottom="12dp">
         <com.google.android.material.textfield.TextInputLayout
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"

@@ -1,6 +1,7 @@
 package org.opentrafficmap.receiver
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
@@ -74,5 +75,16 @@ class TelegrammTest {
             assertEquals("Stücke zu $stueck", 4, n)
             assertEquals(listOf("Kanal: 5900 MHz", "Läuft seit: 0:01:02", "[bt] ITS-G5-RX", "IT", "Ende ITS"), zeilen)
         }
+    }
+
+    /** Vorschläge der Konsole: Wortanfang in beiden Sprachen, nichts mehr bei den Argumenten */
+    @Test fun befehlsVorschlaege() {
+        assertEquals(Befehle.alle.size, Befehle.vorschlaege("", true).size)
+        assertEquals(listOf("kanal"), Befehle.vorschlaege("ka", true).map { it.wortDe })
+        assertEquals(listOf("kanal"), Befehle.vorschlaege("ch", true).map { it.wortDe })  // englisches Wort matcht auch
+        assertTrue(Befehle.vorschlaege("kanal ", true).isEmpty())
+        assertTrue(Befehle.alle.any { it.sender && it.wortEn == "message" })
+        assertEquals("nachricht alle", Befehle.alle.first { it.wortEn == "message" }.vorlage(true))
+        assertEquals("message all", Befehle.alle.first { it.wortEn == "message" }.vorlage(false))
     }
 }

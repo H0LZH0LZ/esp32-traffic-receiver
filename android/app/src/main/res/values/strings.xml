@@ -123,6 +123,10 @@
     <string name="console_input">Command</string>
     <string name="console_send">Send</string>
     <string name="console_clear">clear</string>
+    <string name="console_reference_title">Commands</string>
+    <string name="console_group_receiver">Receiver</string>
+    <string name="console_group_sender">Test sender</string>
+    <string name="console_close">Close</string>
     <string name="console_empty">Replies and messages from the board appear here. Connect it on the start screen via USB or BT, then tap “help”.</string>
     <string name="console_not_connected">No board connected, or its firmware is older than 0.3.0.</string>
     <string name="about_link">Terms, help and licences</string>

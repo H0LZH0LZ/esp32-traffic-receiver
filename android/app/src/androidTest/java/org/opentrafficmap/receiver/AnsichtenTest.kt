@@ -154,7 +154,8 @@ class AnsichtenTest {
                     Konsole.dazu(listOf("Firmware: 0.3.0", "Chip: ESP32-C5 Revision 1.0", "Kanal: 5900 MHz"))
                     true
                 }
-                it.findViewById<View>(R.id.btnStatus).performClick()
+                it.findViewById<android.widget.EditText>(R.id.edBefehl).setText("status")
+                it.findViewById<View>(R.id.btnSenden).performClick()
                 assertTrue(Konsole.text().startsWith("> status\nFirmware"))
             }
             bild("$theme-konsole")

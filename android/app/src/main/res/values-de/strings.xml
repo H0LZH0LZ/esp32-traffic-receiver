@@ -120,6 +120,10 @@
     <string name="console_input">Befehl</string>
     <string name="console_send">Senden</string>
     <string name="console_clear">leeren</string>
+    <string name="console_reference_title">Befehle</string>
+    <string name="console_group_receiver">Empfänger</string>
+    <string name="console_group_sender">Testsender</string>
+    <string name="console_close">Schließen</string>
     <string name="console_empty">Hier erscheinen die Antworten und Meldungen des Boards. Verbinde es auf der Startseite über USB oder BT und tippe dann auf „hilfe“.</string>
     <string name="console_not_connected">Kein Board verbunden, oder seine Firmware ist älter als 0.3.0.</string>
     <string name="about_link">Begriffe, Hilfe und Lizenzen</string>

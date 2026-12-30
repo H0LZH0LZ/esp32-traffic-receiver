@@ -1,7 +1,7 @@
-"""Erzeugt Kreuzungspläne (MAPEM) zum Prüfen und eine Beispielkreuzung für die Bilder.
+"""Erzeugt Kreuzungspläne (MAPEM) zum Prüfen und die Beispielkreuzung für die Bilder.
 
 tests/karten.txt: zufällige, normgerechte MAPEM mit dem erwarteten Ergebnis, für TelegrammTest.kt
-android/app/src/androidTest/assets/kreuzung.txt: erfundene Kreuzung mit Ampelphasen, für AnsichtenTest.kt
+android/app/src/androidTest/assets/kreuzung.txt: echte Kreuzung mit erfundenen Ampelphasen, für AnsichtenTest.kt
 Aufruf aus dem Hauptordner: pip install pycrate; python3 tools/make_kreuzung.py
 """
 import math, os, random
@@ -142,50 +142,67 @@ def pruefdaten():
 
 
 # ---- Beispielkreuzung für die Bilder ---------------------------------------
-LAT, LON, DREH = 48.13150, 11.54950, 0.0  # Theresienwiese in München, dort ist Platz
+# Denninger Straße / Vollmannstraße in München. Verlauf und Spuren stammen aus
+# OpenStreetMap (© OpenStreetMap-Mitwirkende, ODbL), Ampelphasen und Nummern sind erfunden.
+LAT, LON = 48.1474689, 11.6283176
+BREITE = 3.0
+# Je Arm im Uhrzeigersinn: Straßenmitte in Metern (Ost, Nord), Überweg und Haltelinie als
+# Abstand von der Mitte, Spuren zur Kreuzung hin von links nach rechts gesehen.
+ARME = [
+    ([(1.2, 11.0), (2.6, 23.3), (7.2, 68.6)], 11.1, 14.5, ['L', 'GR']),          # Vollmannstraße, Norden
+    ([(8.7, -2.3), (16.6, -4.4), (57.2, -16.4)], 9.0, 12.5, ['L', 'G', 'R']),    # Denninger Straße, Osten
+    ([(-1.4, -11.6), (-2.6, -21.9), (-5.8, -51.5)], 11.6, 15.0, ['L', 'GR']),    # Weltenburger Straße, Süden
+    ([(-7.4, 2.0), (-16.7, 4.4), (-40.0, 10.6), (-57.3, 15.7)], 7.7, 11.5, ['L', 'G', 'R']),  # Denninger Straße, Westen
+]
+
+
+def stelle(mitte, abstand):
+    """Punkt der Straßenmitte in diesem Abstand und Richtung nach außen"""
+    p, rest = (0.0, 0.0), abstand
+    for q in mitte:
+        l = math.dist(p, q)
+        r = ((q[0] - p[0]) / l, (q[1] - p[1]) / l)
+        if rest <= l or q is mitte[-1]:
+            return (p[0] + r[0] * rest, p[1] + r[1] * rest), r
+        p, rest = q, rest - l
 
 
 def beispiel():
-    spuren, nr = [], 0
-    arme = [0, 90, 180, 270]            # Nord, Ost, Süd, West
-    ein, aus = {}, {}
+    spuren = []
 
-    def punkte(arm, seitlich, laenge=60, start=11):
-        w = math.radians(arm + DREH)
-        # nach außen: (sin, cos), rechts davon: (cos, -sin)
-        p = [(start * math.sin(w) + seitlich * math.cos(w), start * math.cos(w) - seitlich * math.sin(w)),
-             (laenge * math.sin(w) + seitlich * math.cos(w), laenge * math.cos(w) - seitlich * math.sin(w))]
-        cm = [(round(x * 100), round(y * 100)) for x, y in p]
-        return [cm[0], (cm[1][0] - cm[0][0], cm[1][1] - cm[0][1])]
-
-    def spur(art, p, e, a):
-        nonlocal nr
-        nr += 1
-        spuren.append({'laneID': nr, 'laneAttributes': {'directionalUse': (e * 2 + a, 2), 'sharedWith': (0, 10),
+    def spur(art, orte, ein, aus):
+        cm = [(round(x * 100), round(y * 100)) for x, y in orte]
+        k = [cm[0]] + [(b[0] - a[0], b[1] - a[1]) for a, b in zip(cm, cm[1:])]
+        spuren.append({'laneID': len(spuren) + 1, 'laneAttributes': {'directionalUse': (ein * 2 + aus, 2), 'sharedWith': (0, 10),
                        'laneType': (art, (0, 8 if art == 'vehicle' else 16))},
-                       'nodeList': ('nodes', [{'delta': knoten(*q)} for q in p])})
-        return nr
+                       'nodeList': ('nodes', [{'delta': knoten(*q)} for q in k])})
+        return len(spuren)
 
-    for n, arm in enumerate(arme):
-        # von außen gesehen fährt man auf der rechten Seite hinein, das ist nach außen blickend links
-        ein[n] = [spur('vehicle', punkte(arm, -1.75), 1, 0), spur('vehicle', punkte(arm, -5.25), 1, 0)]
-        aus[n] = [spur('vehicle', punkte(arm, 1.75), 0, 1), spur('vehicle', punkte(arm, 5.25), 0, 1)]
-    for n in range(4):
-        gerade, links, rechts = aus[(n + 2) % 4][1], aus[(n + 1) % 4][0], aus[(n + 3) % 4][1]
-        g = 1 if n % 2 == 0 else 3      # Nord-Süd: Gruppe 1, links 2; Ost-West: 3 und 4
-        spuren[ein[n][0] - 1]['connectsTo'] = [{'connectingLane': {'lane': links}, 'signalGroup': g + 1}]
-        spuren[ein[n][1] - 1]['connectsTo'] = [{'connectingLane': {'lane': gerade}, 'signalGroup': g},
-                                              {'connectingLane': {'lane': rechts}, 'signalGroup': g}]
-    for n, arm in enumerate(arme):      # Fußgängerüberwege
-        w = math.radians(arm + DREH)
-        q = lambda s: (round(100 * (8.5 * math.sin(w) + s * math.cos(w))), round(100 * (8.5 * math.cos(w) - s * math.sin(w))))
-        a, b = q(-7.5), q(7.5)
-        k = spur('crosswalk', [a, (b[0] - a[0], b[1] - a[1])], 1, 1)
+    def quer(mitte, abstand, seitlich):
+        (x, y), r = stelle(mitte, abstand)
+        return x + r[1] * seitlich, y - r[0] * seitlich   # nach außen gesehen rechts
+
+    ein, aus = [], []
+    for mitte, weg, halt, plan in ARME:
+        halb = (len(plan) + 1) * BREITE / 2
+        entlang = [halt, 25, 40, 50]
+        # Rechtsverkehr: nach außen gesehen kommt man links herein und fährt rechts hinaus
+        innen = -halb + len(plan) * BREITE - BREITE / 2
+        ein.append([spur('vehicle', [quer(mitte, a, innen - k * BREITE) for a in entlang], 1, 0) for k in range(len(plan))])
+        aus.append(spur('vehicle', [quer(mitte, a, halb - BREITE / 2) for a in entlang], 0, 1))
+    for n, (_, _, _, plan) in enumerate(ARME):
+        g = 1 if n % 2 == 0 else 3      # Nord-Süd: 1, links 2. Ost-West: 3, links 4
+        ziel = {'L': (aus[(n + 1) % 4], g + 1), 'G': (aus[(n + 2) % 4], g), 'R': (aus[(n + 3) % 4], g)}
+        for nr, wohin in zip(ein[n], plan):
+            spuren[nr - 1]['connectsTo'] = [{'connectingLane': {'lane': ziel[w][0]}, 'signalGroup': ziel[w][1]} for w in wohin]
+    for n, (mitte, weg, _, plan) in enumerate(ARME):
+        halb = (len(plan) + 1) * BREITE / 2
+        k = spur('crosswalk', [quer(mitte, weg, -halb), quer(mitte, weg, halb)], 1, 1)
         spuren[k - 1]['connectsTo'] = [{'connectingLane': {'lane': k}, 'signalGroup': 5 if n % 2 == 0 else 6}]
-    m = mapem([{'name': 'Beispielkreuzung', 'id': {'region': 49, 'id': 1234}, 'revision': 1,
+    m = mapem([{'name': 'Denninger Str.', 'id': {'region': 49, 'id': 1234}, 'revision': 1,
                 'refPoint': {'lat': round(LAT * 1e7), 'long': round(LON * 1e7)}, 'laneSet': spuren}])
     rot, gruen, gelb = 'stop-And-Remain', 'permissive-Movement-Allowed', 'permissive-clearance'
-    zustand = {1: gruen, 2: rot, 3: rot, 4: rot, 5: rot, 6: gruen}
+    zustand = {1: rot, 2: rot, 3: gruen, 4: rot, 5: gruen, 6: rot}
     SPAT.set_val({'header': kopf(4), 'spat': {'intersections': [{'id': {'region': 49, 'id': 1234}, 'revision': 1, 'status': (0, 16),
         'states': [{'signalGroup': g, 'state-time-speed': [{'eventState': z}]} for g, z in zustand.items()]}]}})
     s = SPAT.to_uper()

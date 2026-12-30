@@ -84,11 +84,11 @@ class AnsichtenTest {
             }
             bild("$theme-nachricht")
         }
-        // Erfundene Kreuzung aus tools/make_kreuzung.py, auf demselben Weg wie vom Board
+        // Echte Kreuzung mit erfundenen Ampelphasen aus tools/make_kreuzung.py, auf demselben Weg wie vom Board
         in_(MainActivity::class.java) { s ->
             s.onActivity {
                 it.findViewById<org.osmdroid.views.MapView>(R.id.map).controller.run {
-                    setZoom(20.6); setCenter(org.osmdroid.util.GeoPoint(48.1315, 11.5495)) }
+                    setZoom(20.2); setCenter(org.osmdroid.util.GeoPoint(48.1474689, 11.6283176)) }
             }
             Thread.sleep(10_000)
             s.onActivity {
@@ -97,7 +97,7 @@ class AnsichtenTest {
                     "ITS5".toByteArray() + ByteArray(8) + byteArrayOf(p.size.toByte(), (p.size shr 8).toByte()) + p
                 }
                 val frames = FrameReader().feed(roh[0] + roh[1])
-                assertEquals(20, frames[0].kreuzungen!!.single().spuren.size)
+                assertEquals(18, frames[0].kreuzungen!!.single().spuren.size)
                 assertEquals(6, frames[1].ampeln!!.single().gruppen.size)
                 it.handleFrames(frames)
             }

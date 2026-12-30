@@ -97,6 +97,7 @@ dependencies {
     // MQTT (Paho Java client, async I/O runs on its own thread)
     implementation("org.eclipse.paho:org.eclipse.paho.client.mqttv3:1.2.5")
 
+    testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test:runner:1.5.2")
     androidTestImplementation("androidx.test:rules:1.5.0")
     androidTestImplementation("androidx.test:core-ktx:1.5.0")

@@ -137,6 +137,11 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 .pics img{border:1px solid var(--line)}
 /* Gehäuse: durchsichtige Bilder, alle gleich groß */
 .pics.frei{grid-template-columns:repeat(2,1fr)}.pics.frei img{border:0;background:none}
+/* Telegramm: je Schicht eine Farbe */
+.tele{font:12.5px/1.9 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:var(--rad);padding:10px 12px;margin:10px 0}
+.tele span{padding:2px 3px;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.doc .telel{display:flex;flex-wrap:wrap;gap:4px 14px;list-style:none;padding:0;font-size:12.5px}.telel i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tele .t1{background:#64748b38}.telel .t1{background:#64748b99}.tele .t2{background:#0891b238}.telel .t2{background:#0891b299}.tele .t3{background:#2563eb38}.telel .t3{background:#2563eb99}.tele .t4{background:#7c3aed38}.telel .t4{background:#7c3aed99}.tele .t5{background:#16a34a38}.telel .t5{background:#16a34a99}.tele .t6{background:#ca8a0438}.telel .t6{background:#ca8a0499}.tele .t7{background:#ea580c38}.telel .t7{background:#ea580c99}.tele .t8{background:#dc262638}.telel .t8{background:#dc262699}
 /* 3D-Ansicht */
 #modell3d{min-height:300px;border:1px solid var(--line);border-radius:var(--rad);overflow:hidden}
 #modell3d canvas{display:block;width:100%;cursor:grab}#modell3d canvas:active{cursor:grabbing}
@@ -420,6 +425,45 @@ pio run -t upload</code></pre>
  <div data-l="de">
   <h3>Kurz gesagt</h3>
   <p>Neuere Autos, Ampeln und Baustellenanhänger senden ihre Daten offen per Funk an alle in der Nähe. Das Board hört diesen Funk mit und reicht jede Nachricht an das Handy weiter. Die App wertet sie aus und zeigt sie auf der Karte. Auf 5,9 GHz sendet das Board selbst nichts.</p>
+  <h3 id="c-its-de">C-ITS: das große Ganze</h3>
+  <p><b>C-ITS</b> steht für „Cooperative Intelligent Transport Systems“, auf Deutsch kooperative intelligente Verkehrssysteme. Es ist der Oberbegriff für alles auf dieser Seite. <b>Kooperativ</b> ist dabei das entscheidende Wort: Ein Auto verlässt sich nicht nur auf die eigenen Kameras und Sensoren. Fahrzeuge, Ampeln und Baustellen teilen einander mit, wo sie sind und was sie wissen. So erfährt ein Auto auch von einem Stauende hinter der Kuppe, das keine Kamera sehen kann.</p>
+  <p><b>Wer macht mit?</b> Jeder Teilnehmer heißt in der Fachsprache <b>ITS-Station</b>:</p>
+  <ul>
+   <li><b>Fahrzeuge</b> mit eingebautem Funkgerät (OBU, „Onboard Unit“): Autos, Lkw, Busse, Bahnen, Einsatzfahrzeuge</li>
+   <li><b>Straßenrand</b> (RSU, „Roadside Unit“): Ampeln, Schilderbrücken und die fahrbaren Absperrtafeln an Tagesbaustellen</li>
+   <li><b>Zentralen</b>, etwa für die Verkehrssteuerung, meist über das Internet angebunden</li>
+   <li><b>Personen</b>: Auch tragbare Geräte sind vorgesehen, bisher aber kaum verbreitet</li>
+  </ul>
+  <p><b>Wozu dient es?</b> Zu den ersten Diensten gehören:</p>
+  <div class="tw"><table>
+   <tr><th>Dienst</th><th>Was passiert?</th><th>Nachricht</th></tr>
+   <tr><td>Gefahrenwarnung</td><td>Panne, Stauende, Unfall, Glätte oder starkes Bremsen voraus</td><td>DENM</td></tr>
+   <tr><td>Baustellenwarnung</td><td>Die Absperrtafel meldet sich, bevor man sie sieht</td><td>DENM</td></tr>
+   <tr><td>Einsatzfahrzeug naht</td><td>Das Auto zeigt, dass sich Blaulicht nähert</td><td>CAM, DENM</td></tr>
+   <tr><td>Verkehrszeichen im Auto</td><td>Tempolimits und Hinweise erscheinen auf dem Display</td><td>IVIM</td></tr>
+   <tr><td>Grüne Welle (GLOSA)</td><td>Das Auto nennt das Tempo, mit dem man bei Grün ankommt</td><td>SPATEM, MAPEM</td></tr>
+   <tr><td>Vorrang an der Ampel</td><td>Bus oder Feuerwehr bitten um Grün</td><td>SREM, SSEM</td></tr>
+  </table></div>
+  <p><b>Wie weit ist das?</b> Die EU-Kommission hat 2016 eine gemeinsame Strategie beschlossen. Unter dem Namen <b>C-Roads</b> stimmen die Länder seither ihre Technik ab, damit ein Auto aus Spanien auch eine deutsche Baustelle versteht. In Deutschland ist die Baustellenwarnung am weitesten: Sie ging 2021 in den Regelbetrieb, und die Autobahn GmbH hat nach eigenen Angaben alle ihre rund 1.200 fahrbaren Absperrtafeln ausgerüstet.</p>
+  <p><b>Zwei Funkwege.</b> Dieselbe Warnung kann auf zwei Wegen ins Auto kommen. Fachleute nennen das hybride Kommunikation:</p>
+  <div class="tw"><table>
+   <tr><th></th><th>Direktfunk (ITS-G5)</th><th>Mobilfunk</th></tr>
+   <tr><td>Weg</td><td>von Gerät zu Gerät</td><td>über Funkmast und Server</td></tr>
+   <tr><td>Reichweite</td><td>einige Hundert Meter</td><td>überall mit Netz</td></tr>
+   <tr><td>Verzögerung</td><td>sehr kurz</td><td>länger, je nach Netz</td></tr>
+   <tr><td>Stärke</td><td>Warnungen im letzten Moment</td><td>Hinweise lange im Voraus</td></tr>
+   <tr><td>Traffic Receiver</td><td><b>empfängt ihn</b></td><td>empfängt ihn nicht</td></tr>
+  </table></div>
+  <p><b>Wie ist es aufgebaut?</b> C-ITS ist in Ebenen geteilt. Jede kümmert sich um eine Aufgabe und verlässt sich auf die darunter:</p>
+  <div class="tw"><table>
+   <tr><th>Ebene</th><th>Aufgabe</th><th>Norm</th></tr>
+   <tr><td>Anwendung</td><td>warnen, anzeigen, Grün anfordern</td><td>im Auto oder in der Ampel</td></tr>
+   <tr><td>Nachrichten</td><td>Inhalt und Sendezeitpunkt festlegen</td><td>CAM: EN 302 637-2<br>DENM: EN 302 637-3</td></tr>
+   <tr><td>Transport und Netz</td><td>zum richtigen Dienst und ins richtige Gebiet bringen</td><td>BTP und GeoNetworking: EN 302 636</td></tr>
+   <tr><td>Funk</td><td>Bits übertragen</td><td>ITS-G5: IEEE 802.11p</td></tr>
+   <tr><td>Sicherheit (für alle)</td><td>unterschreiben und prüfen</td><td>TS 103 097</td></tr>
+  </table></div>
+  <p>Unser Empfänger setzt ganz unten beim Funk an, die App arbeitet sich dann nach oben. Genau diesen Weg gehen die nächsten Abschnitte.</p>
   <h3>Der Funk</h3>
   <p>Die Technik heißt <b>ITS-G5</b> und beruht auf dem WLAN-Standard <b>IEEE 802.11p</b>. Der wichtigste Unterschied zum WLAN zu Hause: Es gibt kein Netz, bei dem man sich anmeldet. Jeder sendet, jeder in Reichweite kann sofort mithören. Bei Tempo 100 wäre für eine Anmeldung keine Zeit.</p>
   <div class="tw"><table>
@@ -435,6 +479,53 @@ pio run -t upload</code></pre>
   <div class="step"><b class="n">3</b><div><b>Weiterreichen:</b> Jede Nachricht bekommt einen kleinen Kopf mit Zeitstempel und Länge und geht unverändert über USB oder Bluetooth ans Handy.</div></div>
   <div class="step"><b class="n">4</b><div><b>Auspacken:</b> Die App liest Absender, Position, Tempo und Richtung und erkennt an einer Nummer, um welchen Nachrichtentyp es sich handelt.</div></div>
   <div class="step"><b class="n">5</b><div><b>Anzeigen:</b> Jeder Sender bekommt ein Symbol auf der Karte und eine Zeile in der Liste.</div></div>
+  <h3>Alle Nachrichtentypen</h3>
+  <div class="tw"><table>
+   <tr><th>Typ</th><th>Nummer</th><th>Wer sendet?</th><th>Wann?</th></tr>
+   <tr><td>CAM</td><td>2001</td><td>Fahrzeuge</td><td>ein- bis zehnmal pro Sekunde, je nach Bewegung</td></tr>
+   <tr><td>DENM</td><td>2002</td><td>Fahrzeuge, Baustellen</td><td>nur bei einer Gefahr, dann wiederholt</td></tr>
+   <tr><td>MAPEM</td><td>2003</td><td>Ampeln</td><td>regelmäßig, der Inhalt ändert sich kaum</td></tr>
+   <tr><td>SPATEM</td><td>2004</td><td>Ampeln</td><td>mehrmals pro Sekunde bis etwa jede Sekunde</td></tr>
+   <tr><td>IVIM</td><td>2006</td><td>Verkehrstechnik am Straßenrand</td><td>regelmäßig, solange das Schild gilt</td></tr>
+   <tr><td>SREM</td><td>2007</td><td>Busse, Bahnen, Einsatzfahrzeuge</td><td>bei der Anfahrt auf eine Ampel, als Bitte um Grün</td></tr>
+   <tr><td>SSEM</td><td>2008</td><td>Ampeln</td><td>als Antwort auf eine SREM</td></tr>
+  </table></div>
+  <h3>Die Nachrichten im Einzelnen</h3>
+  <p><b>CAM, der Herzschlag.</b> Jedes Fahrzeug meldet laufend, dass es da ist. Wie oft, regelt die Norm EN 302 637-2: Eine neue CAM entsteht, sobald sich seit der letzten etwas Spürbares geändert hat, und zwar</p>
+  <ul>
+   <li>die Position um mehr als <b>4 Meter</b>,</li>
+   <li>die Richtung um mehr als <b>4 Grad</b> oder</li>
+   <li>das Tempo um mehr als <b>0,5 m/s</b> (1,8 km/h).</li>
+  </ul>
+  <p>Dabei liegen immer mindestens 0,1 Sekunden und höchstens 1 Sekunde zwischen zwei CAM. Ein stehendes Auto sendet also einmal pro Sekunde. Bei 50 km/h sind 4 Meter nach knapp 0,3 Sekunden gefahren, das ergibt rund drei CAM pro Sekunde. Ist der Funkkanal überlastet, müssen alle seltener senden. Geräte am Straßenrand senden höchstens eine CAM pro Sekunde.</p>
+  <p>Der Inhalt steckt in Behältern:</p>
+  <div class="tw"><table>
+   <tr><th>Behälter</th><th>Inhalt</th><th>Wie oft?</th></tr>
+   <tr><td>Grunddaten</td><td>Art des Teilnehmers, Position mit Genauigkeit, Höhe</td><td>in jeder CAM</td></tr>
+   <tr><td>Schnelle Daten</td><td>Richtung, Tempo, Beschleunigung, Kurvenkrümmung, Drehrate, Länge und Breite</td><td>in jeder CAM</td></tr>
+   <tr><td>Langsame Daten</td><td>Rolle, Beleuchtung, die zuletzt gefahrene Strecke</td><td>frühestens alle 0,5 Sekunden</td></tr>
+   <tr><td>Sonderfahrzeug</td><td>je nach Rolle: Linienverkehr, Sondertransport, Gefahrgut, Baustelle, Bergung, Einsatzfahrzeug, Begleitfahrzeug</td><td>frühestens alle 0,5 Sekunden</td></tr>
+  </table></div>
+  <p><b>DENM, die Warnung.</b> Sie kommt nur, wenn etwas passiert, und besteht aus bis zu vier Teilen:</p>
+  <div class="tw"><table>
+   <tr><th>Teil</th><th>Inhalt</th></tr>
+   <tr><td>Verwaltung</td><td>Kennung des Ereignisses, Zeitpunkt, Ort und Gültigkeit (ohne Angabe 10 Minuten). Ist die Gefahr vorbei, wird die Warnung unter derselben Kennung aufgehoben</td></tr>
+   <tr><td>Lage</td><td>die Ursache als Zahl mit Unterursache, zum Beispiel 3 für Baustelle, 27 für Stauende, 94 für stehendes Fahrzeug oder 95 für Einsatzfahrzeug</td></tr>
+   <tr><td>Ort</td><td>die Anfahrtswege, damit nur gewarnt wird, wer wirklich darauf zufährt</td></tr>
+   <tr><td>Zusatz</td><td>etwa gesperrte Fahrstreifen und Tempolimit bei Baustellen</td></tr>
+  </table></div>
+  <p><b>MAPEM und SPATEM, das Ampelpaar.</b> Die beiden ergeben nur zusammen Sinn. Die <b>MAPEM</b> ist der Plan der Kreuzung: Sie beschreibt jede Fahrspur und nennt die <b>Signalgruppe</b>, die für sie gilt. Die <b>SPATEM</b> sagt zu jeder Signalgruppe, was sie gerade zeigt, und oft auch, wann sie umschaltet. Erst beides zusammen ergibt: „Deine Spur hat noch 12 Sekunden Rot.“</p>
+  <div class="tw"><table>
+   <tr><th>Zustand in der SPATEM</th><th>Bedeutung</th></tr>
+   <tr><td>stop-And-Remain</td><td>Rot</td></tr>
+   <tr><td>pre-Movement</td><td>Rot-Gelb, gleich wird es grün</td></tr>
+   <tr><td>permissive-Movement-Allowed</td><td>Grün, aber Gegenverkehr und Fußgänger beachten</td></tr>
+   <tr><td>protected-Movement-Allowed</td><td>Grün mit freier Fahrt, zum Beispiel ein grüner Pfeil</td></tr>
+   <tr><td>permissive- und protected-clearance</td><td>Gelb, Kreuzung räumen</td></tr>
+  </table></div>
+  <p>Die App liest derzeit nur die erste Signalgruppe einer Kreuzung aus. Die gezeigte Farbe gilt also nicht unbedingt für deine Spur.</p>
+  <p><b>SREM und SSEM, Bitte und Antwort.</b> Ein Bus schickt der Ampel eine SREM: wer er ist, an welche Kreuzung er kommt, von wo nach wo er fährt und wann er da ist. Die Ampel antwortet mit einer SSEM, ob die Bitte angenommen, abgelehnt oder noch in Arbeit ist.</p>
+  <p><b>IVIM, das Schild im Auto.</b> Sie überträgt Verkehrszeichen samt dem Bereich, in dem sie gelten.</p>
   <h3>So ist eine Nachricht verpackt</h3>
   <p>Wie bei einem Paket im Paket steckt jede Schicht in der nächsten:</p>
   <div class="tw"><table>
@@ -445,17 +536,43 @@ pio run -t upload</code></pre>
    <tr><td>BTP</td><td>eine Nummer für den Nachrichtentyp, zum Beispiel 2001 für CAM oder 2004 für SPATEM</td></tr>
    <tr><td>Inhalt</td><td>die eigentliche Nachricht, etwa die Ampelphase oder die Art der Gefahr</td></tr>
   </table></div>
-  <h3>Alle Nachrichtentypen</h3>
+  <h3 id="telegramm-de">Ein Telegramm Byte für Byte</h3>
+  <p>So sieht eine CAM aus, wenn man sie nicht hübsch aufbereitet. Das Beispiel ist nachgebaut, folgt aber genau dem echten Aufbau: ein Auto in München, 48 km/h, Fahrtrichtung Osten. Es sind 119 Bytes, jedes als zweistellige Hexadezimalzahl geschrieben. Die Farben zeigen die Schichten. Genau so sehen die <b>Rohdaten</b> aus, wenn du in der App eine Nachricht antippst.</p>
+  <div class="tele" role="img" aria-label="119 Bytes einer CAM in Hexadezimalschreibweise"><span class="t1">88 00 00 00 ff ff ff ff ff ff 02 12 34 56 78 9a ff ff ff ff ff ff 10 00 23 00</span> <span class="t2">aa aa 03 00 00 00 89 47</span> <span class="t3">11 00 05 01</span> <span class="t4">20 50 02 80 00 2d 01 00</span> <span class="t5">14 00 02 12 34 56 78 9a 1a 2b 3c 4d 1c b1 1f 90 06 e6 34 70 85 35 03 20 00 00 00 00</span> <span class="t6">07 d1 00 00</span> <span class="t7">02 02 12 34 56 78</span> <span class="t8">30 39 00 5a 4a c1 12 0e 46 00 ce 01 2c 0c 86 40 4a 38 10 00 32 01 22 9a 89 02 c0 8a 80 53 ff e1 ff fa 00</span> </div>
+  <ul class="telel"><li><i class="t1"></i>Funk-Kopf</li><li><i class="t2"></i>Kennung</li><li><i class="t3"></i>GeoNetworking: Grundkopf</li><li><i class="t4"></i>GeoNetworking: gemeinsamer Kopf</li><li><i class="t5"></i>GeoNetworking: Absender und Position</li><li><i class="t6"></i>BTP</li><li><i class="t7"></i>CAM: Kopf</li><li><i class="t8"></i>CAM: Inhalt</li></ul>
   <div class="tw"><table>
-   <tr><th>Typ</th><th>Nummer</th><th>Wer sendet?</th><th>Wann?</th></tr>
-   <tr><td>CAM</td><td>2001</td><td>Fahrzeuge</td><td>ein- bis zehnmal pro Sekunde, je nach Tempo und Fahrweise</td></tr>
-   <tr><td>DENM</td><td>2002</td><td>Fahrzeuge, Baustellen</td><td>nur bei einer Gefahr, dann wiederholt</td></tr>
-   <tr><td>MAPEM</td><td>2003</td><td>Ampeln</td><td>regelmäßig, der Inhalt ändert sich kaum</td></tr>
-   <tr><td>SPATEM</td><td>2004</td><td>Ampeln</td><td>mehrmals pro Sekunde bis etwa jede Sekunde</td></tr>
-   <tr><td>IVIM</td><td>2006</td><td>Verkehrstechnik am Straßenrand</td><td>regelmäßig, solange das Schild gilt</td></tr>
-   <tr><td>SREM</td><td>2007</td><td>Busse, Bahnen, Einsatzfahrzeuge</td><td>bei der Anfahrt auf eine Ampel, als Bitte um Grün</td></tr>
-   <tr><td>SSEM</td><td>2008</td><td>Ampeln</td><td>als Antwort auf eine SREM</td></tr>
+   <tr><th>Bytes</th><th>Wert</th><th>Bedeutung</th></tr>
+   <tr><td><b>Funk-Kopf</b></td><td>26 Bytes</td><td>IEEE 802.11p</td></tr>
+   <tr><td>0–1</td><td><code>88 00</code></td><td>Art des Funkpakets: Daten mit Vorrangstufe</td></tr>
+   <tr><td>4–9</td><td><code>ff ff ff ff ff ff</code></td><td>Empfänger. Nur <code>ff</code> heißt: an alle</td></tr>
+   <tr><td>10–15</td><td><code>02 12 34 56 78 9a</code></td><td>Funkadresse des Absenders, wechselt regelmäßig</td></tr>
+   <tr><td><b>Kennung</b></td><td>8 Bytes</td><td>LLC/SNAP</td></tr>
+   <tr><td>32–33</td><td><code>89 47</code></td><td>„Es folgt GeoNetworking“. Daran erkennt die App ITS-Nachrichten</td></tr>
+   <tr><td><b>GeoNetworking</b></td><td>40 Bytes</td><td>Grundkopf, gemeinsamer Kopf, Position</td></tr>
+   <tr><td>34</td><td><code>11</code></td><td>Version 1, danach folgt der gemeinsame Kopf. Bei unterschriebenen Nachrichten steht hier <code>12</code></td></tr>
+   <tr><td>36</td><td><code>05</code></td><td>Lebensdauer: 1 Sekunde</td></tr>
+   <tr><td>37</td><td><code>01</code></td><td>noch 1 Sprung, wird also nicht weitergereicht</td></tr>
+   <tr><td>39</td><td><code>50</code></td><td>Verteilung: an alle direkten Nachbarn. Warnungen nutzen <code>4x</code>, an alle in einem Gebiet</td></tr>
+   <tr><td>42–43</td><td><code>00 2d</code></td><td>Länge des Rests: 45 Bytes</td></tr>
+   <tr><td>46–53</td><td><code>14 00 02 12 34 56 78 9a</code></td><td>Adresse: Die <code>14</code> enthält den Typ 5 für Pkw, am Ende steht die Funkadresse</td></tr>
+   <tr><td>54–57</td><td><code>1a 2b 3c 4d</code></td><td>Zeitstempel in Millisekunden</td></tr>
+   <tr><td>58–61</td><td><code>1c b1 1f 90</code></td><td>Breitengrad: 481 370 000 ÷ 10 000 000 = <b>48,137°</b></td></tr>
+   <tr><td>62–65</td><td><code>06 e6 34 70</code></td><td>Längengrad: 115 750 000 ÷ 10 000 000 = <b>11,575°</b></td></tr>
+   <tr><td>66–67</td><td><code>85 35</code></td><td>Das erste Bit sagt „Position ist genau“, der Rest ist das Tempo: 1333 × 0,01 m/s = 13,33 m/s = <b>48 km/h</b></td></tr>
+   <tr><td>68–69</td><td><code>03 20</code></td><td>Richtung: 800 × 0,1° = <b>80°</b>, also fast genau Osten</td></tr>
+   <tr><td><b>BTP</b></td><td>4 Bytes</td><td>Zustellung an den richtigen Dienst</td></tr>
+   <tr><td>74–75</td><td><code>07 d1</code></td><td>2001, also eine <b>CAM</b></td></tr>
+   <tr><td><b>CAM</b></td><td>41 Bytes</td><td>die eigentliche Nachricht</td></tr>
+   <tr><td>78</td><td><code>02</code></td><td>Version 2 des Nachrichtenformats</td></tr>
+   <tr><td>79</td><td><code>02</code></td><td>Nachrichtenart 2, noch einmal CAM. 1 wäre DENM</td></tr>
+   <tr><td>80–83</td><td><code>12 34 56 78</code></td><td>Kennung der Station, wechselt ebenfalls</td></tr>
+   <tr><td>84–85</td><td><code>30 39</code></td><td>Zeit der Messung: 12 345 Millisekunden. Der Zähler beginnt nach gut 65 Sekunden von vorn</td></tr>
+   <tr><td>86–118</td><td>33 Bytes</td><td>Grunddaten und schnelle Daten, siehe unten</td></tr>
   </table></div>
+  <p><b>Warum die Position doppelt vorkommt:</b> GeoNetworking braucht sie, um Nachrichten in ein Gebiet zu bringen, die CAM für die Anwendung. Unsere App liest Position, Tempo und Richtung aus dem GeoNetworking-Teil. Das hat einen Vorteil: Er ist bei allen Nachrichtentypen gleich, und jeder Wert steht an festen Bytes.</p>
+  <p><b>Der Inhalt ist auf Bits gepackt.</b> Die letzten 33 Bytes lassen sich nicht mehr einfach ablesen. Sie sind nicht geheim, aber mit dem Verfahren <b>ASN.1 UPER</b> so dicht wie möglich gepackt: Jeder Wert bekommt nur so viele Bits, wie er höchstens braucht, und der nächste beginnt mitten im Byte. Der Breitengrad belegt 31 statt 32 Bits, eine Ja-Nein-Angabe nur ein einziges. Fehlt ein freiwilliger Teil, kostet das genau ein Bit. So passen in 33 Bytes unter anderem Position mit Genauigkeit, Höhe, Richtung, Tempo, Fahrzeuglänge 4,5 m, Breite 1,8 m und Beschleunigung. Der Preis: Wer ein Feld lesen will, muss alle davor kennen.</p>
+  <p><b>Und die Unterschrift?</b> Das Beispiel ist der Übersicht halber nicht unterschrieben. Auf der Straße sind es fast alle. Dann liegt um den Teil ab dem gemeinsamen Kopf ein Umschlag: vorn der unterschriebene Inhalt, dahinter die Art der Nachricht, die Uhrzeit, das Zertifikat oder eine Kurzform davon und die Unterschrift. Das Telegramm wird dadurch deutlich länger. Die App findet den inneren Teil und liest ihn genauso.</p>
+  <p><b>Auf dem Weg zum Handy</b> setzt das Board 14 Bytes davor: <code>49 54 53 35</code> (das sind die Buchstaben „ITS5“, damit die App den Anfang findet), 4 Bytes Sekunden, 4 Bytes Mikrosekunden und 2 Bytes Länge. Hier steht das kleinste Byte zuerst, im Funk ist es umgekehrt.</p>
   <h3>Warum es beim Empfang Lücken gibt</h3>
   <p>Das Board hat nur ein Funkteil. Es kann entweder auf 5,9 GHz mithören oder auf 2,4 GHz per Bluetooth senden, nie beides zugleich. Deshalb wechselt es ständig hin und her:</p>
   <div class="tw"><table>
@@ -468,6 +585,7 @@ pio run -t upload</code></pre>
   <h3>Sicherheit und Datenschutz</h3>
   <ul>
    <li><b>Offen, aber unterschrieben:</b> Die meisten Nachrichten sind nicht verschlüsselt, jeder darf sie lesen. Die Unterschrift beweist, dass der Absender echt ist. Das grüne Schloss in der App zeigt, dass es eine gibt. Geprüft wird sie nicht.</li>
+   <li><b>Wer unterschreiben darf:</b> Hinter C-ITS steht eine europäische Zertifikatsstelle in Stufen. Eine Behörde kennt das Fahrzeug und lässt es zu, eine zweite stellt ihm viele kurzlebige Zertifikate ohne Namen aus. So ist jede Nachricht echt, aber niemand sieht ihr an, von wem sie stammt. Im Zertifikat steht auch, was der Absender darf: Ein normales Auto kann sich nicht als Feuerwehr ausgeben.</li>
    <li><b>Wechselnde Kennungen:</b> Fahrzeuge senden kein Kennzeichen, sondern eine Nummer, die sie regelmäßig wechseln. So lässt sich niemand dauerhaft verfolgen.</li>
    <li><b>Auf dem Handy:</b> Die App verschickt nichts, solange <b>MQTT</b> ausgeschaltet ist. Nur die Kartenbilder lädt sie aus dem Internet.</li>
   </ul>
@@ -481,8 +599,6 @@ pio run -t upload</code></pre>
   <div class="tw"><table>
    <tr><th>Begriff</th><th>Bedeutung</th></tr>
    <tr><td>V2X, C2X</td><td>„Vehicle to Everything“ oder „Car to X“: Fahrzeuge funken mit anderen Fahrzeugen, Ampeln und Verkehrstechnik</td></tr>
-   <tr><td>C-ITS</td><td>„Cooperative Intelligent Transport Systems“, der europäische Oberbegriff für solche vernetzten Verkehrssysteme</td></tr>
-   <tr><td>RSU, OBU</td><td>„Roadside Unit“, das Funkgerät am Straßenrand, und „Onboard Unit“, das Funkgerät im Fahrzeug</td></tr>
    <tr><td>LSA</td><td>Lichtsignalanlage, der amtliche Name für die Ampel</td></tr>
    <tr><td>Frame</td><td>eine einzelne Funknachricht mit allem Drum und Dran</td></tr>
    <tr><td>Sniffer</td><td>Empfänger, der alles mithört, statt sich mit einem Netz zu verbinden</td></tr>
@@ -490,6 +606,7 @@ pio run -t upload</code></pre>
    <tr><td>MQTT</td><td>Verfahren, um Nachrichten über einen Server im Internet an andere weiterzugeben</td></tr>
    <tr><td>PCAP</td><td>Dateiformat der Aufzeichnung, lesbar mit dem Programm Wireshark</td></tr>
   </table></div>
+  <p class="small"><b>Quellen:</b> <a href="https://www.etsi.org/deliver/etsi_en/302600_302699/30263702/" target="_blank" rel="noopener">ETSI EN 302 637-2</a> (CAM), <a href="https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX%3A52016DC0766" target="_blank" rel="noopener">C-ITS-Strategie der EU</a>, <a href="https://www.autobahn.de/digitales-innovation/digitale-autobahn/c-its" target="_blank" rel="noopener">Autobahn GmbH zu C-ITS</a>, <a href="https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Publikationen/TechnischeRichtlinien/TR03164/BSI-TR-03164_Part1.pdf?__blob=publicationFile&amp;v=5" target="_blank" rel="noopener">BSI TR-03164</a> (Zertifikate)</p>
   <h3>Unterschiede zu V2X2MAP</h3>
   <ul>
    <li>Firmware für das XIAO ESP32-C5 mit einfarbiger LED und 8 MB Flash, ohne LAN, SD-Karte und Temperatursensor</li>
@@ -500,6 +617,45 @@ pio run -t upload</code></pre>
  <div data-l="en">
   <h3>In short</h3>
   <p>Newer cars, traffic lights and road works trailers send their data openly by radio to everyone nearby. The board listens to this radio traffic and passes every message on to the phone. The app decodes the messages and shows them on the map. The board itself does not transmit on 5.9 GHz.</p>
+  <h3 id="c-its-en">C-ITS: the big picture</h3>
+  <p><b>C-ITS</b> stands for “Cooperative Intelligent Transport Systems”. It is the umbrella term for everything on this page. <b>Cooperative</b> is the key word: a car does not rely only on its own cameras and sensors. Vehicles, traffic lights and road works tell each other where they are and what they know. This way a car also learns about the end of a traffic jam behind a hilltop that no camera can see.</p>
+  <p><b>Who takes part?</b> In technical language, each participant is called an <b>ITS station</b>:</p>
+  <ul>
+   <li><b>Vehicles</b> with a built-in radio (OBU, “Onboard Unit”): cars, lorries, buses, trams, emergency vehicles</li>
+   <li><b>Roadside</b> (RSU, “Roadside Unit”): traffic lights, sign gantries and the mobile warning trailers at short-term road works</li>
+   <li><b>Control centres</b>, for example for traffic management, usually connected via the internet</li>
+   <li><b>People</b>: portable devices are also planned for but hardly in use so far</li>
+  </ul>
+  <p><b>What is it for?</b> The first services include:</p>
+  <div class="tw"><table>
+   <tr><th>Service</th><th>What happens?</th><th>Message</th></tr>
+   <tr><td>Hazard warning</td><td>breakdown, end of a jam, accident, ice or hard braking ahead</td><td>DENM</td></tr>
+   <tr><td>Road works warning</td><td>the warning trailer reports itself before you can see it</td><td>DENM</td></tr>
+   <tr><td>Emergency vehicle approaching</td><td>the car shows that blue lights are coming closer</td><td>CAM, DENM</td></tr>
+   <tr><td>Road signs in the car</td><td>speed limits and notices appear on the display</td><td>IVIM</td></tr>
+   <tr><td>Green wave (GLOSA)</td><td>the car names the speed at which you will arrive on green</td><td>SPATEM, MAPEM</td></tr>
+   <tr><td>Priority at traffic lights</td><td>a bus or fire engine asks for green</td><td>SREM, SSEM</td></tr>
+  </table></div>
+  <p><b>How far along is it?</b> The European Commission adopted a common strategy in 2016. Under the name <b>C-Roads</b>, the countries have been aligning their technology so that a car from Spain also understands road works in Germany. In Germany the road works warning is the most advanced: it went into regular operation in 2021, and the motorway operator Autobahn GmbH says it has equipped all of its roughly 1,200 mobile warning trailers.</p>
+  <p><b>Two radio paths.</b> The same warning can reach the car in two ways. Experts call this hybrid communication:</p>
+  <div class="tw"><table>
+   <tr><th></th><th>Direct radio (ITS-G5)</th><th>Mobile network</th></tr>
+   <tr><td>Path</td><td>from device to device</td><td>via radio mast and server</td></tr>
+   <tr><td>Range</td><td>a few hundred metres</td><td>wherever there is coverage</td></tr>
+   <tr><td>Delay</td><td>very short</td><td>longer, depending on the network</td></tr>
+   <tr><td>Strength</td><td>last-second warnings</td><td>information well in advance</td></tr>
+   <tr><td>Traffic Receiver</td><td><b>receives it</b></td><td>does not receive it</td></tr>
+  </table></div>
+  <p><b>How is it structured?</b> C-ITS is divided into layers. Each one handles one task and relies on the one below:</p>
+  <div class="tw"><table>
+   <tr><th>Layer</th><th>Purpose</th><th>Standard</th></tr>
+   <tr><td>Application</td><td>warn, display, request green</td><td>in the car or traffic light</td></tr>
+   <tr><td>Messages</td><td>define content and time of sending</td><td>CAM: EN 302 637-2<br>DENM: EN 302 637-3</td></tr>
+   <tr><td>Transport and network</td><td>deliver to the right service and area</td><td>BTP and GeoNetworking: EN 302 636</td></tr>
+   <tr><td>Radio</td><td>transmit bits</td><td>ITS-G5: IEEE 802.11p</td></tr>
+   <tr><td>Security (for all)</td><td>sign and verify</td><td>TS 103 097</td></tr>
+  </table></div>
+  <p>Our receiver starts at the very bottom with the radio, and the app then works its way up. The next sections follow exactly this path.</p>
   <h3>The radio</h3>
   <p>The technology is called <b>ITS-G5</b> and is based on the Wi-Fi standard <b>IEEE 802.11p</b>. The main difference from Wi-Fi at home: there is no network to log in to. Everyone transmits, and everyone in range can listen at once. At 100 km/h there would be no time for a login.</p>
   <div class="tw"><table>
@@ -515,6 +671,53 @@ pio run -t upload</code></pre>
   <div class="step"><b class="n">3</b><div><b>Passing on:</b> each message gets a small header with time stamp and length and goes to the phone unchanged via USB or Bluetooth.</div></div>
   <div class="step"><b class="n">4</b><div><b>Unpacking:</b> the app reads sender, position, speed and direction and uses a number to identify the message type.</div></div>
   <div class="step"><b class="n">5</b><div><b>Showing:</b> each sender gets a symbol on the map and a row in the list.</div></div>
+  <h3>All message types</h3>
+  <div class="tw"><table>
+   <tr><th>Type</th><th>Number</th><th>Who sends it?</th><th>When?</th></tr>
+   <tr><td>CAM</td><td>2001</td><td>vehicles</td><td>one to ten times per second, depending on movement</td></tr>
+   <tr><td>DENM</td><td>2002</td><td>vehicles, road works</td><td>only in case of a hazard, then repeatedly</td></tr>
+   <tr><td>MAPEM</td><td>2003</td><td>traffic lights</td><td>regularly, the content hardly changes</td></tr>
+   <tr><td>SPATEM</td><td>2004</td><td>traffic lights</td><td>several times per second to about once per second</td></tr>
+   <tr><td>IVIM</td><td>2006</td><td>roadside equipment</td><td>regularly as long as the sign applies</td></tr>
+   <tr><td>SREM</td><td>2007</td><td>buses, trams, emergency vehicles</td><td>when approaching a traffic light, as a request for green</td></tr>
+   <tr><td>SSEM</td><td>2008</td><td>traffic lights</td><td>in reply to an SREM</td></tr>
+  </table></div>
+  <h3>The messages in detail</h3>
+  <p><b>CAM, the heartbeat.</b> Every vehicle keeps reporting that it is there. The standard EN 302 637-2 defines how often: a new CAM is created as soon as something noticeable has changed since the last one, namely</p>
+  <ul>
+   <li>the position by more than <b>4 metres</b>,</li>
+   <li>the heading by more than <b>4 degrees</b> or</li>
+   <li>the speed by more than <b>0.5 m/s</b> (1.8 km/h).</li>
+  </ul>
+  <p>There are always at least 0.1 seconds and at most 1 second between two CAMs. A stationary car therefore sends once per second. At 50 km/h, 4 metres are covered in just under 0.3 seconds, which gives about three CAMs per second. If the radio channel is overloaded, everyone has to send less often. Roadside devices send at most one CAM per second.</p>
+  <p>The content is arranged in containers:</p>
+  <div class="tw"><table>
+   <tr><th>Container</th><th>Content</th><th>How often?</th></tr>
+   <tr><td>Basic</td><td>type of participant, position with accuracy, altitude</td><td>in every CAM</td></tr>
+   <tr><td>High frequency</td><td>heading, speed, acceleration, curvature, yaw rate, length and width</td><td>in every CAM</td></tr>
+   <tr><td>Low frequency</td><td>role, lights, the path driven recently</td><td>every 0.5 seconds at the earliest</td></tr>
+   <tr><td>Special vehicle</td><td>depending on the role: public transport, special transport, dangerous goods, road works, recovery, emergency vehicle, escort vehicle</td><td>every 0.5 seconds at the earliest</td></tr>
+  </table></div>
+  <p><b>DENM, the warning.</b> It is only sent when something happens and has up to four parts:</p>
+  <div class="tw"><table>
+   <tr><th>Part</th><th>Content</th></tr>
+   <tr><td>Management</td><td>identifier of the event, time, place and validity (10 minutes if not stated). When the hazard is over, the warning is cancelled under the same identifier</td></tr>
+   <tr><td>Situation</td><td>the cause as a number with a sub-cause, for example 3 for road works, 27 for the end of a jam, 94 for a stationary vehicle or 95 for an emergency vehicle</td></tr>
+   <tr><td>Location</td><td>the approach paths, so that only those actually heading towards it are warned</td></tr>
+   <tr><td>Extras</td><td>such as closed lanes and speed limits at road works</td></tr>
+  </table></div>
+  <p><b>MAPEM and SPATEM, the traffic light pair.</b> The two only make sense together. The <b>MAPEM</b> is the plan of the intersection: it describes each lane and names the <b>signal group</b> that applies to it. The <b>SPATEM</b> says for each signal group what it is showing right now and often also when it will change. Only both together tell you: “Your lane has 12 more seconds of red.”</p>
+  <div class="tw"><table>
+   <tr><th>State in the SPATEM</th><th>Meaning</th></tr>
+   <tr><td>stop-And-Remain</td><td>red</td></tr>
+   <tr><td>pre-Movement</td><td>red and amber, about to turn green</td></tr>
+   <tr><td>permissive-Movement-Allowed</td><td>green, but watch oncoming traffic and pedestrians</td></tr>
+   <tr><td>protected-Movement-Allowed</td><td>green with free passage, for example a green arrow</td></tr>
+   <tr><td>permissive- and protected-clearance</td><td>amber, clear the intersection</td></tr>
+  </table></div>
+  <p>The app currently reads only the first signal group of an intersection. The colour shown does not necessarily apply to your lane.</p>
+  <p><b>SREM and SSEM, request and reply.</b> A bus sends an SREM to the traffic light: who it is, which intersection it is approaching, from where to where it is going and when it will be there. The traffic light replies with an SSEM saying whether the request is granted, rejected or still being processed.</p>
+  <p><b>IVIM, the sign in the car.</b> It transmits road signs together with the area where they apply.</p>
   <h3>How a message is packed</h3>
   <p>Like a parcel inside a parcel, each layer sits inside the next:</p>
   <div class="tw"><table>
@@ -525,17 +728,43 @@ pio run -t upload</code></pre>
    <tr><td>BTP</td><td>a number for the message type, for example 2001 for CAM or 2004 for SPATEM</td></tr>
    <tr><td>Content</td><td>the actual message, such as the traffic light phase or the kind of hazard</td></tr>
   </table></div>
-  <h3>All message types</h3>
+  <h3 id="telegramm-en">A telegram byte by byte</h3>
+  <p>This is what a CAM looks like without any nice formatting. The example is made up but follows the real structure exactly: a car in Munich, 48 km/h, heading east. It has 119 bytes, each written as a two-digit hexadecimal number. The colours show the layers. The <b>raw data</b> looks just like this when you tap a message in the app.</p>
+  <div class="tele" role="img" aria-label="119 bytes of a CAM in hexadecimal notation"><span class="t1">88 00 00 00 ff ff ff ff ff ff 02 12 34 56 78 9a ff ff ff ff ff ff 10 00 23 00</span> <span class="t2">aa aa 03 00 00 00 89 47</span> <span class="t3">11 00 05 01</span> <span class="t4">20 50 02 80 00 2d 01 00</span> <span class="t5">14 00 02 12 34 56 78 9a 1a 2b 3c 4d 1c b1 1f 90 06 e6 34 70 85 35 03 20 00 00 00 00</span> <span class="t6">07 d1 00 00</span> <span class="t7">02 02 12 34 56 78</span> <span class="t8">30 39 00 5a 4a c1 12 0e 46 00 ce 01 2c 0c 86 40 4a 38 10 00 32 01 22 9a 89 02 c0 8a 80 53 ff e1 ff fa 00</span> </div>
+  <ul class="telel"><li><i class="t1"></i>Radio header</li><li><i class="t2"></i>Identifier</li><li><i class="t3"></i>GeoNetworking: basic header</li><li><i class="t4"></i>GeoNetworking: common header</li><li><i class="t5"></i>GeoNetworking: sender and position</li><li><i class="t6"></i>BTP</li><li><i class="t7"></i>CAM: header</li><li><i class="t8"></i>CAM: content</li></ul>
   <div class="tw"><table>
-   <tr><th>Type</th><th>Number</th><th>Who sends it?</th><th>When?</th></tr>
-   <tr><td>CAM</td><td>2001</td><td>vehicles</td><td>one to ten times per second, depending on speed and driving</td></tr>
-   <tr><td>DENM</td><td>2002</td><td>vehicles, road works</td><td>only in case of a hazard, then repeatedly</td></tr>
-   <tr><td>MAPEM</td><td>2003</td><td>traffic lights</td><td>regularly, the content hardly changes</td></tr>
-   <tr><td>SPATEM</td><td>2004</td><td>traffic lights</td><td>several times per second to about once per second</td></tr>
-   <tr><td>IVIM</td><td>2006</td><td>roadside equipment</td><td>regularly as long as the sign applies</td></tr>
-   <tr><td>SREM</td><td>2007</td><td>buses, trams, emergency vehicles</td><td>when approaching a traffic light, as a request for green</td></tr>
-   <tr><td>SSEM</td><td>2008</td><td>traffic lights</td><td>in reply to an SREM</td></tr>
+   <tr><th>Bytes</th><th>Value</th><th>Meaning</th></tr>
+   <tr><td><b>Radio header</b></td><td>26 bytes</td><td>IEEE 802.11p</td></tr>
+   <tr><td>0–1</td><td><code>88 00</code></td><td>kind of radio packet: data with a priority level</td></tr>
+   <tr><td>4–9</td><td><code>ff ff ff ff ff ff</code></td><td>recipient. Only <code>ff</code> means: to everyone</td></tr>
+   <tr><td>10–15</td><td><code>02 12 34 56 78 9a</code></td><td>radio address of the sender, changes regularly</td></tr>
+   <tr><td><b>Identifier</b></td><td>8 bytes</td><td>LLC/SNAP</td></tr>
+   <tr><td>32–33</td><td><code>89 47</code></td><td>“GeoNetworking follows”. This is how the app recognises ITS messages</td></tr>
+   <tr><td><b>GeoNetworking</b></td><td>40 bytes</td><td>basic header, common header, position</td></tr>
+   <tr><td>34</td><td><code>11</code></td><td>version 1, followed by the common header. Signed messages have <code>12</code> here</td></tr>
+   <tr><td>36</td><td><code>05</code></td><td>lifetime: 1 second</td></tr>
+   <tr><td>37</td><td><code>01</code></td><td>1 hop left, so it is not passed on</td></tr>
+   <tr><td>39</td><td><code>50</code></td><td>distribution: to all direct neighbours. Warnings use <code>4x</code>, to everyone in an area</td></tr>
+   <tr><td>42–43</td><td><code>00 2d</code></td><td>length of the rest: 45 bytes</td></tr>
+   <tr><td>46–53</td><td><code>14 00 02 12 34 56 78 9a</code></td><td>address: the <code>14</code> contains type 5 for a passenger car, the radio address is at the end</td></tr>
+   <tr><td>54–57</td><td><code>1a 2b 3c 4d</code></td><td>time stamp in milliseconds</td></tr>
+   <tr><td>58–61</td><td><code>1c b1 1f 90</code></td><td>latitude: 481,370,000 ÷ 10,000,000 = <b>48.137°</b></td></tr>
+   <tr><td>62–65</td><td><code>06 e6 34 70</code></td><td>longitude: 115,750,000 ÷ 10,000,000 = <b>11.575°</b></td></tr>
+   <tr><td>66–67</td><td><code>85 35</code></td><td>the first bit says “position is accurate”, the rest is the speed: 1333 × 0.01 m/s = 13.33 m/s = <b>48 km/h</b></td></tr>
+   <tr><td>68–69</td><td><code>03 20</code></td><td>heading: 800 × 0.1° = <b>80°</b>, almost exactly east</td></tr>
+   <tr><td><b>BTP</b></td><td>4 bytes</td><td>delivery to the right service</td></tr>
+   <tr><td>74–75</td><td><code>07 d1</code></td><td>2001, so it is a <b>CAM</b></td></tr>
+   <tr><td><b>CAM</b></td><td>41 bytes</td><td>the actual message</td></tr>
+   <tr><td>78</td><td><code>02</code></td><td>version 2 of the message format</td></tr>
+   <tr><td>79</td><td><code>02</code></td><td>message type 2, CAM once more. 1 would be DENM</td></tr>
+   <tr><td>80–83</td><td><code>12 34 56 78</code></td><td>station identifier, also changes</td></tr>
+   <tr><td>84–85</td><td><code>30 39</code></td><td>time of measurement: 12,345 milliseconds. The counter starts over after about 65 seconds</td></tr>
+   <tr><td>86–118</td><td>33 bytes</td><td>basic and high frequency data, see below</td></tr>
   </table></div>
+  <p><b>Why the position appears twice:</b> GeoNetworking needs it to deliver messages to an area, the CAM needs it for the application. Our app reads position, speed and heading from the GeoNetworking part. This has an advantage: it is the same for all message types, and each value sits at fixed bytes.</p>
+  <p><b>The content is packed bit by bit.</b> The last 33 bytes can no longer simply be read off. They are not secret, but packed as tightly as possible using a method called <b>ASN.1 UPER</b>: each value gets only as many bits as it needs at most, and the next one starts in the middle of a byte. The latitude takes 31 bits instead of 32, a yes-or-no value just one. If an optional part is missing, that costs exactly one bit. This way 33 bytes hold, among other things, position with accuracy, altitude, heading, speed, vehicle length 4.5 m, width 1.8 m and acceleration. The price: to read one field you have to know all the ones before it.</p>
+  <p><b>And the signature?</b> The example is unsigned to keep it simple. On the road almost all messages are signed. In that case an envelope surrounds everything from the common header onwards: first the signed content, then the type of message, the time, the certificate or a short form of it, and the signature. This makes the telegram considerably longer. The app finds the inner part and reads it in the same way.</p>
+  <p><b>On the way to the phone</b> the board puts 14 bytes in front: <code>49 54 53 35</code> (the letters “ITS5”, so that the app finds the beginning), 4 bytes of seconds, 4 bytes of microseconds and 2 bytes of length. Here the smallest byte comes first, on the radio it is the other way round.</p>
   <h3>Why there are gaps in reception</h3>
   <p>The board has only one radio. It can either listen on 5.9 GHz or transmit via Bluetooth on 2.4 GHz, never both at once. It therefore keeps switching:</p>
   <div class="tw"><table>
@@ -548,6 +777,7 @@ pio run -t upload</code></pre>
   <h3>Security and privacy</h3>
   <ul>
    <li><b>Open but signed:</b> most messages are not encrypted, anyone can read them. The signature proves that the sender is genuine. The green lock in the app shows that there is one. It is not verified.</li>
+   <li><b>Who may sign:</b> C-ITS is backed by a European certificate system in stages. One authority knows the vehicle and admits it, a second one issues it many short-lived certificates without a name. Every message is genuine, but nobody can tell from it who sent it. The certificate also states what the sender may do: an ordinary car cannot pose as a fire engine.</li>
    <li><b>Changing identifiers:</b> vehicles do not send a licence plate but a number that they change regularly, so nobody can be tracked permanently.</li>
    <li><b>On the phone:</b> the app sends nothing as long as <b>MQTT</b> is off. It only loads the map images from the internet.</li>
   </ul>
@@ -561,14 +791,13 @@ pio run -t upload</code></pre>
   <div class="tw"><table>
    <tr><th>Term</th><th>Meaning</th></tr>
    <tr><td>V2X, C2X</td><td>“Vehicle to Everything” or “Car to X”: vehicles exchange radio messages with other vehicles, traffic lights and traffic systems</td></tr>
-   <tr><td>C-ITS</td><td>“Cooperative Intelligent Transport Systems”, the European umbrella term for such connected traffic systems</td></tr>
-   <tr><td>RSU, OBU</td><td>“Roadside Unit”, the radio at the roadside, and “Onboard Unit”, the radio in the vehicle</td></tr>
    <tr><td>Frame</td><td>a single radio message with everything around it</td></tr>
    <tr><td>Sniffer</td><td>receiver that listens to everything instead of connecting to a network</td></tr>
    <tr><td>Bluetooth LE</td><td>the power-saving variant of Bluetooth that the board uses to talk to the phone</td></tr>
    <tr><td>MQTT</td><td>method for passing messages on to others via a server on the internet</td></tr>
    <tr><td>PCAP</td><td>file format of the recording, readable with the program Wireshark</td></tr>
   </table></div>
+  <p class="small"><b>Sources:</b> <a href="https://www.etsi.org/deliver/etsi_en/302600_302699/30263702/" target="_blank" rel="noopener">ETSI EN 302 637-2</a> (CAM), <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A52016DC0766" target="_blank" rel="noopener">EU strategy on C-ITS</a>, <a href="https://www.autobahn.de/digitales-innovation/digitale-autobahn/c-its" target="_blank" rel="noopener">Autobahn GmbH on C-ITS</a> (German), <a href="https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Publikationen/TechnischeRichtlinien/TR03164/BSI-TR-03164_Part1.pdf?__blob=publicationFile&amp;v=5" target="_blank" rel="noopener">BSI TR-03164</a> (certificates)</p>
   <h3>Differences from V2X2MAP</h3>
   <ul>
    <li>Firmware for the XIAO ESP32-C5 with a single-colour LED and 8 MB flash, without Ethernet, SD card and temperature sensor</li>

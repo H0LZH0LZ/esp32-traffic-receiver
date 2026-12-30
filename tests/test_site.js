@@ -61,6 +61,9 @@ async function page(browser, base, width, height, lang, scheme) {
   await p.waitForSelector('#modell3d[data-bereit] canvas');
   await p.click('#m3deckel');
   check(await p.getAttribute('#m3deckel', 'aria-pressed') === 'true', at + '3D: Deckel');
+  // Das Telegramm auf der Seite ist dasselbe, das der Decoder der App im Test liest
+  const tele = await p.locator('.tele:visible').first().textContent();
+  check(tele.replace(/\s/g, '') === fs.readFileSync(path.join(__dirname, 'cam.hex'), 'utf8').trim(), at + 'Telegramm weicht ab');
   // Alle Sprünge und Dateien der Seite gibt es
   const ziele = await p.evaluate(() => [...document.querySelectorAll('main a')].map(a => a.getAttribute('href')));
   for (const z of new Set(ziele.filter(z => !z.startsWith('http'))))

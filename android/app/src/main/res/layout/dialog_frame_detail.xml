@@ -65,6 +65,13 @@
             android:layout_height="wrap_content"
             android:padding="16dp">
 
+            <TextView
+                android:id="@+id/detailErklaerung"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="14sp"
+                android:layout_marginBottom="12dp"/>
+
             <!-- Metadata rows (monospace two-column text) -->
             <TextView
                 android:id="@+id/detailMeta"

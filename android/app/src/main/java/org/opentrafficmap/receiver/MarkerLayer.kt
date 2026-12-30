@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Typeface
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import androidx.core.content.ContextCompat
@@ -90,11 +91,16 @@ class MarkerLayer(private val map: MapView, private val context: Context) {
             val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 textSize  = 10 * dm.density
                 textAlign = Paint.Align.CENTER
-                color     = 0xFFFFFFFF.toInt()
-                setShadowLayer(1.5f * dm.density, 0f, 0.5f * dm.density, 0xFF000000.toInt())
+                typeface  = Typeface.DEFAULT_BOLD
             }
-            canvas.drawText("%.0f km/h".format(speedMps!! * 3.6),
-                             iconPx / 2f, iconPx + 11 * dm.density, paint)
+            val text = "%.0f km/h".format(speedMps!! * 3.6)
+            val y    = iconPx + 11 * dm.density
+            // Dunkler Rand um weiße Schrift, lesbar auf heller und dunkler Karte
+            paint.style = Paint.Style.STROKE; paint.strokeWidth = 3 * dm.density
+            paint.strokeJoin = Paint.Join.ROUND; paint.color = 0xFF1C1C1E.toInt()
+            canvas.drawText(text, iconPx / 2f, y, paint)
+            paint.style = Paint.Style.FILL; paint.color = 0xFFFFFFFF.toInt()
+            canvas.drawText(text, iconPx / 2f, y, paint)
         }
 
         return BitmapDrawable(context.resources, bm)

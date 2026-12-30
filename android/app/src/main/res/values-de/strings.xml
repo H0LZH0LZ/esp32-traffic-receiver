@@ -114,7 +114,7 @@
 
     <!-- About -->
     <string name="about_section">Hilfe</string>
-    <string name="about_link">Lizenzen / Über die App</string>
+    <string name="about_link">Begriffe, Hilfe und Lizenzen</string>
     <string name="github_link">GitHub-Repository</string>
     <string name="about_version">Version %1$s (Build %2$d)</string>
     <string name="about_blurb">Open-Source-Empfänger und Live-Map für ITS-G5- (V2X-) Fahrzeug- und Infrastrukturdaten. Hardware: ESP32-C5-Sniffer + USB- und BLE-Bridge.</string>
@@ -133,7 +133,7 @@
     <string name="detail_type_denm">DENM – Gefahrenhinweis</string>
     <string name="detail_type_mapem">MAPEM – Kreuzungsgeometrie</string>
     <string name="detail_type_spatem">SPATEM – Ampelphasen</string>
-    <string name="detail_type_ivim">IVIM – Fahrzeuginfo</string>
+    <string name="detail_type_ivim">IVIM – Verkehrszeichen</string>
     <string name="detail_type_srem">SREM – Signalanfrage</string>
     <string name="detail_type_ssem">SSEM – Signalstatus</string>
     <string name="detail_type_tlm">TLM – Ampelsteuerung</string>
@@ -193,7 +193,7 @@
     <string name="msgtype_denm">DENM – Gefahrenmeldung</string>
     <string name="msgtype_mapem">MAPEM – Kreuzungsgeometrie</string>
     <string name="msgtype_spatem">SPATEM – Ampelphase &amp; Timing</string>
-    <string name="msgtype_ivim">IVIM – Fahrzeuginformation</string>
+    <string name="msgtype_ivim">IVIM – Verkehrszeichen und Hinweise</string>
     <string name="msgtype_srem">SREM – Signalanfrage</string>
     <string name="msgtype_ssem">SSEM – Signalstatus</string>
     <string name="msgtype_tlm">TLM – Verkehrslicht</string>
@@ -218,4 +218,25 @@
     <string name="reset_section">Zurücksetzen</string>
     <string name="hex_dump">Rohdaten (Hex)</string>
     <string name="about_license_raleway">Schrift Raleway — SIL Open Font License 1.1</string>
+
+    <!-- Erklärungen zu Fachbegriffen -->
+    <string name="hint_map_cache">Lädt die Karte für den gerade sichtbaren Ausschnitt aufs Handy, damit sie auch ohne Internet da ist.</string>
+    <string name="mqtt_hint">MQTT ist ein Verfahren, um Nachrichten über das Internet weiterzugeben. Eingeschaltet schickt die App alles Empfangene an die Server unten. Voreingestellt ist das Gemeinschaftsprojekt OpenTrafficMap. Ausgeschaltet verlässt nichts dein Handy.</string>
+    <string name="mqtt_broker_hint_text">Ein Broker ist der Server, der die Nachrichten annimmt.</string>
+    <string name="mqtt_node_hint">Die Node-ID ist der Name, unter dem dein Empfänger beim Server erscheint.</string>
+    <string name="rec_hint">Speichert alle empfangenen Nachrichten (Frames) in einer Datei. Sie lässt sich am PC mit dem Programm Wireshark öffnen.</string>
+    <string name="ble_hint">Das Board hat nur ein Funkteil. Es wechselt deshalb ständig zwischen dem Empfang der Verkehrsnachrichten (Sniff) und Bluetooth (BLE). Hier stellst du ein, wie lange es jeweils dabei bleibt. Normalerweise musst du nichts ändern, über USB ist es ohne Bedeutung.</string>
+    <string name="reset_hint">Löscht die Markierungen auf der Karte und die Liste. Einstellungen bleiben erhalten.</string>
+    <string name="glossary_header">Begriffe erklärt</string>
+    <string name="glossary_radio"><b>V2X</b>: „Vehicle to Everything“, Autos und Verkehrstechnik funken miteinander.\n\n<b>ITS-G5</b>: die Funktechnik dafür in Europa, eine Art WLAN auf 5,9 GHz.\n\n<b>Frame / Paket</b>: eine einzelne empfangene Nachricht.\n\n<b>RSU</b>: „Roadside Unit“, ein Sender am Straßenrand, zum Beispiel an einer Ampel.\n\n<b>Schloss</b>: Grün heißt, die Nachricht ist digital unterschrieben und ihr Absender damit prüfbar. Die App prüft die Unterschrift nicht. Rot heißt ohne Unterschrift.\n\n<b>Nummer (#…)</b>: Kennung des Senders. Fahrzeuge wechseln sie regelmäßig, damit man sie nicht verfolgen kann.</string>
+    <string name="glossary_types_header">Nachrichtentypen</string>
+    <string name="erkl_cam">Ein Fahrzeug meldet ein- bis mehrmals pro Sekunde, wo es ist, wie schnell es fährt und in welche Richtung.</string>
+    <string name="erkl_denm">Warnung vor einer Gefahr, zum Beispiel Panne, Baustelle, Stauende oder Glätte.</string>
+    <string name="erkl_mapem">Aufbau einer Kreuzung: welche Fahrspuren es gibt und wohin sie führen.</string>
+    <string name="erkl_spatem">Eine Ampel meldet, welche Farbe sie zeigt und wann sie umschaltet.</string>
+    <string name="erkl_ivim">Verkehrszeichen und Hinweise als Funknachricht, zum Beispiel ein Tempolimit.</string>
+    <string name="erkl_srem">Ein Bus oder Einsatzfahrzeug bittet eine Ampel um Vorrang.</string>
+    <string name="erkl_ssem">Antwort der Ampel auf eine Bitte um Vorrang.</string>
+    <string name="erkl_rtcmem">Korrekturdaten, mit denen Fahrzeuge ihre Position genauer bestimmen.</string>
+    <string name="erkl_unknown">Die App kann den Inhalt nicht zuordnen. Oft ist die Nachricht verpackt oder verschlüsselt.</string>
 </resources>

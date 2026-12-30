@@ -117,7 +117,7 @@
     <string name="own_track_hint">Draws a blue line following your movement. Cleared with Reset.</string>
 
     <string name="about_section">Help</string>
-    <string name="about_link">Licenses / About this app</string>
+    <string name="about_link">Terms, help and licences</string>
     <string name="github_link">GitHub repository</string>
     <string name="github_url">https://github.com/H0LZH0LZ/esp32-traffic-receiver</string>
 
@@ -132,7 +132,7 @@
     <string name="detail_type_denm">DENM – Hazard warning</string>
     <string name="detail_type_mapem">MAPEM – Intersection map</string>
     <string name="detail_type_spatem">SPATEM – Signal phases</string>
-    <string name="detail_type_ivim">IVIM – Vehicle info</string>
+    <string name="detail_type_ivim">IVIM – Road signs</string>
     <string name="detail_type_srem">SREM – Signal request</string>
     <string name="detail_type_ssem">SSEM – Signal status</string>
     <string name="detail_type_tlm">TLM – Traffic light</string>
@@ -192,7 +192,7 @@
     <string name="msgtype_denm">DENM – Hazard warning</string>
     <string name="msgtype_mapem">MAPEM – Intersection map</string>
     <string name="msgtype_spatem">SPATEM – Signal phase &amp; timing</string>
-    <string name="msgtype_ivim">IVIM – In-vehicle info</string>
+    <string name="msgtype_ivim">IVIM – Road signs and notices</string>
     <string name="msgtype_srem">SREM – Signal request</string>
     <string name="msgtype_ssem">SSEM – Signal status</string>
     <string name="msgtype_tlm">TLM – Traffic light</string>
@@ -231,4 +231,25 @@
     <string name="reset_section">Reset</string>
     <string name="hex_dump">Raw data (hex)</string>
     <string name="about_license_raleway">Raleway font — SIL Open Font License 1.1</string>
+
+    <!-- Erklärungen zu Fachbegriffen -->
+    <string name="hint_map_cache">Downloads the visible part of the map to the phone so that it is available without internet.</string>
+    <string name="mqtt_hint">MQTT is a method for passing messages on over the internet. When on, the app sends everything it receives to the servers below. The default is the community project OpenTrafficMap. When off, nothing leaves your phone.</string>
+    <string name="mqtt_broker_hint_text">A broker is the server that accepts the messages.</string>
+    <string name="mqtt_node_hint">The node ID is the name your receiver has on the server.</string>
+    <string name="rec_hint">Saves all received messages (frames) to a file. You can open it on a PC with the program Wireshark.</string>
+    <string name="ble_hint">The board has only one radio. It therefore keeps switching between receiving traffic messages (sniff) and Bluetooth (BLE). Here you set how long it stays with each. Normally there is no need to change anything, and it does not matter over USB.</string>
+    <string name="reset_hint">Deletes the markers on the map and the list. Settings are kept.</string>
+    <string name="glossary_header">Terms explained</string>
+    <string name="glossary_radio"><b>V2X</b>: “Vehicle to Everything”, cars and traffic systems talking to each other by radio.\n\n<b>ITS-G5</b>: the radio technology used for this in Europe, a kind of Wi-Fi on 5.9 GHz.\n\n<b>Frame / packet</b>: a single received message.\n\n<b>RSU</b>: “Roadside Unit”, a transmitter at the roadside, for example on a traffic light.\n\n<b>Lock</b>: green means the message is digitally signed, so its sender can be verified. The app does not verify the signature. Red means not signed.\n\n<b>Number (#…)</b>: identifier of the sender. Vehicles change it regularly so that they cannot be tracked.</string>
+    <string name="glossary_types_header">Message types</string>
+    <string name="erkl_cam">A vehicle reports where it is, how fast it is going and in which direction, once to several times per second.</string>
+    <string name="erkl_denm">Warning of a hazard, for example a breakdown, road works, the end of a traffic jam or a slippery road.</string>
+    <string name="erkl_mapem">Layout of an intersection: which lanes there are and where they lead.</string>
+    <string name="erkl_spatem">A traffic light reports which colour it shows and when it will change.</string>
+    <string name="erkl_ivim">Road signs and notices as a radio message, for example a speed limit.</string>
+    <string name="erkl_srem">A bus or emergency vehicle asks a traffic light for priority.</string>
+    <string name="erkl_ssem">The traffic light’s answer to a priority request.</string>
+    <string name="erkl_rtcmem">Correction data that lets vehicles determine their position more precisely.</string>
+    <string name="erkl_unknown">The app cannot identify the content. Often the message is wrapped or encrypted.</string>
 </resources>

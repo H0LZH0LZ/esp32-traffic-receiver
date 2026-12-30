@@ -23,6 +23,7 @@ object FrameDetailSheet {
             .backgroundTintList = android.content.res.ColorStateList.valueOf(f.msgType.color)
         view.findViewById<TextView>(R.id.detailTitle).text = titleFor(context, f)
         view.findViewById<TextView>(R.id.detailSize).text  = "${f.len} B"
+        view.findViewById<TextView>(R.id.detailErklaerung).setText(Erklaerung.zu(f.msgType))
         view.findViewById<TextView>(R.id.detailMeta).text  = buildMeta(context, f)
         view.findViewById<TextView>(R.id.detailHex).text   = hexDump(f.payload)
 

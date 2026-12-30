@@ -2,8 +2,10 @@ package org.opentrafficmap.receiver
 
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import org.opentrafficmap.receiver.databinding.ActivityAboutBinding
 
@@ -14,6 +16,15 @@ class AboutActivity : AppCompatActivity() {
         setContentView(binding.root)
         binding.toolbar.setNavigationOnClickListener { finish() }
         Abschnitte.einrichten(binding.abschnitte)
+        for ((titel, text) in Erklaerung.alle) {
+            binding.typen.addView(TextView(this).apply {
+                setText(titel); setTypeface(typeface, Typeface.BOLD); textSize = 14f
+            })
+            binding.typen.addView(TextView(this).apply {
+                setText(text); textSize = 14f
+                setPadding(0, 0, 0, (10 * resources.displayMetrics.density).toInt())
+            })
+        }
 
         try {
             @Suppress("DEPRECATION")

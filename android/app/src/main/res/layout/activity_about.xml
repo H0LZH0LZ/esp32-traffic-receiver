@@ -67,6 +67,28 @@
 
             <TextView
                 style="@style/Section.Header"
+                android:text="@string/glossary_header"/>
+
+            <LinearLayout
+                style="@style/Section.Card">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/glossary_radio"
+                    android:textSize="14sp"/>
+            </LinearLayout>
+
+            <TextView
+                style="@style/Section.Header"
+                android:text="@string/glossary_types_header"/>
+
+            <LinearLayout
+                android:id="@+id/typen"
+                style="@style/Section.Card">
+            </LinearLayout>
+
+            <TextView
+                style="@style/Section.Header"
                 android:text="@string/hw_section"/>
 
             <LinearLayout

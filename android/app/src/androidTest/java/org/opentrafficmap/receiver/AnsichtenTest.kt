@@ -79,6 +79,10 @@ class AnsichtenTest {
                 log.getChildAt(0).performClick()
             }
             bild("$theme-aufgeklappt")
+            s.onActivity {
+                it.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.log).getChildAt(1).performClick()
+            }
+            bild("$theme-nachricht")
         }
         in_(SettingsActivity::class.java) { s ->
             bild("$theme-einstellungen")
@@ -90,8 +94,22 @@ class AnsichtenTest {
                 (liste.parent as androidx.core.widget.NestedScrollView).scrollTo(0, liste.height)
             }
             bild("$theme-einstellungen-unten")
+            s.onActivity {
+                val liste = it.findViewById<android.view.ViewGroup>(R.id.abschnitte)
+                val mqtt = it.findViewById<View>(R.id.swMqtt).parent as View
+                (liste.parent as androidx.core.widget.NestedScrollView).scrollTo(0, mqtt.top - 150)
+            }
+            bild("$theme-mqtt")
         }
-        in_(AboutActivity::class.java) { bild("$theme-ueber") }
+        in_(AboutActivity::class.java) { s ->
+            bild("$theme-ueber")
+            s.onActivity {
+                val typen = it.findViewById<android.view.ViewGroup>(R.id.typen)
+                assertEquals(2 * Erklaerung.alle.size, typen.childCount)
+                ((typen.parent as View).parent as androidx.core.widget.NestedScrollView).scrollTo(0, typen.top - 150)
+            }
+            bild("$theme-begriffe")
+        }
     }
 
     @Test fun deutschHell() = alle("de", "light")

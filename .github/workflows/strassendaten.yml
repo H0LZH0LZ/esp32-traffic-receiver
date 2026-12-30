@@ -1,0 +1,23 @@
+# Einmalige Abfrage bei OpenStreetMap für die Beispielkreuzung (tools/make_kreuzung.py)
+name: Straßendaten
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/strassendaten.yml]
+jobs:
+  laden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          cat > a.ql <<'Q'
+          [out:json][timeout:60];
+          way["highway"~"^(primary|secondary|tertiary)$"]["lanes"](48.10,11.50,48.19,11.64)->.w;
+          node(w.w)["highway"~"^(traffic_signals|crossing)$"]->.n;
+          .w out body;
+          node(w.w)->.k;
+          .k out skel;
+          .n out body;
+          Q
+          for i in 1 2 3; do curl -sS -m 80 -A "esp32 map example" --data-urlencode data@a.ql https://overpass-api.de/api/interpreter -o a.json && head -c 1 a.json | grep -q "{" && break; head -c 300 a.json; sleep 15; done
+          ls -l a.json; echo DATEN-ANFANG; gzip -9c a.json | base64 -w 200; echo DATEN-ENDE
